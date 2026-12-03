@@ -1,5 +1,7 @@
 # 本机演示后台（API）
 
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md)
+
 后台为网页和安卓手持机提供订单、库存和质检数据。它使用 Node.js、Prisma 6 和 SQLite。首次安装需要 npm 软件包和适用于本机的 Prisma 引擎。如果本机没有缓存，需要联网下载。安装完成并生成演示数据后，业务计算可在本机离线运行。
 
 ## 首次使用

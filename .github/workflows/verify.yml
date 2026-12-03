@@ -3,6 +3,8 @@ name: Verify demo
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -137,6 +139,25 @@ jobs:
             await browser.close();
           }
           JS
+
+      - name: Start a first-time visitor's trial and check three languages on desktop and mobile
+        run: |
+          fresh_repo="$RUNNER_TEMP/browser-trial-checkout"
+          mkdir "$fresh_repo"
+          git archive HEAD | tar -x -C "$fresh_repo"
+          cd "$fresh_repo"
+          test ! -e node_modules
+          test ! -e apps/api/prisma/dev.db
+          setsid npm run demo:browser &
+          trial_pid=$!
+          trap 'kill -TERM -- "-$trial_pid" 2>/dev/null || true; wait "$trial_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..180}; do
+            kill -0 "$trial_pid" || exit 1
+            if curl -fsS http://127.0.0.1:3000/api/v1/health -o /dev/null 2>/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:3000/api/v1/health -o /dev/null
+          node scripts/verify-browser-trial.mjs
 
   android:
     runs-on: ubuntu-24.04

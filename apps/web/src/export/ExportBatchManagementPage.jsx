@@ -1,7 +1,10 @@
-import { getShipmentCopy } from "./shipment-copy.mjs";
+import { getShipmentCopy, recordedExportDateLabel } from "./shipment-copy.mjs";
+import { firstCaseDeliveryView } from "./first-case-display.mjs";
+import { LocaleContext } from "../i18n/language-menu.mjs";
+import { getRouteTypeLabel } from "../sales-order-export-routes/sales-order-export-route-utils.mjs";
 import RecordDialog from "../components/RecordDialog.jsx";
 import { LedgerOptionsNotice, useLedgerOptions } from "../options/useLedgerOptions";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import ResponsiveRecordTable, { RecordCell } from "../components/ResponsiveRecordTable";
 import "./export-item-lines.css";
 import { apiRequest } from "../api";
@@ -39,7 +42,6 @@ import {
   exportActionSuccessText,
   exportBatchHasInventoryMovement,
   exportBatchToForm,
-  exportBoundaryText,
   exportInventoryImpactText,
   exportInventoryEmptyText,
   exportInventoryHelpText,
@@ -295,7 +297,13 @@ function ExportBatchForm({
   transportModeOptions,
 }) {
   const formRoute = salesOrderExportRoutes.find((route) => route.id === form.salesOrderExportRouteId);
-  const domestic = ["transfer_delivery", "domestic_transfer_then_export"].includes(formRoute?.routeType);
+  const formKind = {
+    transfer_delivery: "domestic",
+    domestic_transfer_then_export: "domestic",
+    direct_export: "direct",
+  }[formRoute?.routeType];
+  const domestic = formKind === "domestic";
+  const copy = getShipmentCopy(formKind);
   function update(field, value) {
     const nextForm = { ...form, [field]: value };
     if (field === "salesOrderId") {
@@ -370,7 +378,7 @@ function ExportBatchForm({
         <input value={form.buyerName} onChange={(event) => update("buyerName", event.target.value)} />
       </label>
       <label>
-        目的国家/地区
+        {copy.destination}
         <input value={form.destinationCountryOrRegion} onChange={(event) => update("destinationCountryOrRegion", event.target.value)} />
       </label>
       <label>
@@ -381,7 +389,7 @@ function ExportBatchForm({
         </select>
       </label>
       <label>
-        出口批次状态
+        台账登记状态
         <select disabled={locked} value={form.exportStatus} onChange={(event) => update("exportStatus", event.target.value)}>
           <option value="">请选择</option>
           <OptionList options={domestic ? exportStatusOptions.filter((option) => option.value !== "已出口" || form.exportStatus === "已出口") : exportStatusOptions} />
@@ -395,20 +403,20 @@ function ExportBatchForm({
         </select>
       </label>
       <label>
-        单证状态
+        {copy.documents}
         <select value={form.documentStatus} onChange={(event) => update("documentStatus", event.target.value)}>
           <option value="">请选择</option>
           <OptionList options={documentStatusOptions} />
         </select>
       </label>
       <label>
-        计划出口日期
+        计划出货日期
         <input type="date" value={form.plannedExportDate} onChange={(event) => update("plannedExportDate", event.target.value)} />
       </label>
-      <label>
-        实际出口日期
-        <input disabled={domestic && !form.actualExportDate} type="date" value={form.actualExportDate} onChange={(event) => update("actualExportDate", event.target.value)} />
-      </label>
+      {(!domestic || form.actualExportDate) && <label>
+        {domestic ? "原单登记的出口日期" : "实际出口日期"}
+        <input type="date" value={form.actualExportDate} onChange={(event) => update("actualExportDate", event.target.value)} />
+      </label>}
       <label>
         成品出库日期
         <input disabled={locked} type="date" value={form.outboundDate} onChange={(event) => update("outboundDate", event.target.value)} />
@@ -425,7 +433,7 @@ function ExportBatchForm({
         </select>
       </label>
       <label>
-        物流/提单/运单号
+        {copy.logistics}
         <input value={form.logisticsNo} onChange={(event) => update("logisticsNo", event.target.value)} />
       </label>
       <label>
@@ -436,7 +444,7 @@ function ExportBatchForm({
         备注
         <textarea value={form.remark} onChange={(event) => update("remark", event.target.value)} />
       </label>
-      <div className="field-help wide-field">{exportBoundaryText}</div>
+      <div className="field-help wide-field">{copy.documentHelp}</div>
       {locked ? <div className="field-help wide-field">该出口批次已生成库存流水，批次号、手册、出库日期和出库状态等关键字段不可修改。</div> : null}
       {errors.length ? (
         <div className="form-error wide-field">
@@ -553,64 +561,73 @@ function ExportItemForm({ errors, form, item, productItems, salesOrderItems, set
 }
 
 function ExportBatchTable({ actionPermissions, batches, loading, onCopy, onDelete, onEdit, onSelect, selectedId }) {
+  const locale = useContext(LocaleContext);
   if (loading) return <div className="section-empty">正在加载出口批次...</div>;
   if (!batches.length) return <div className="section-empty">暂无数据</div>;
 
   return (
     <ResponsiveRecordTable
       label="出货批次列表"
-      columns={["出货批次号", "买方", "订单交付路线", "目的国家/地区", "台账登记状态", "实际出库日期", "操作"]}
+      columns={["出货批次号", "买方", "订单交付路线", "交付目的地", "台账登记状态", "实际出库日期", "操作"]}
     >
-      {batches.map((batch) => (
-        <tr role="row" className={selectedId === batch.id ? "selected-row" : ""} key={batch.id}>
-          <RecordCell label="出货批次号">{batch.exportBatchNo}</RecordCell>
-          <RecordCell label="买方">{display(batch.buyerName)}</RecordCell>
-          <RecordCell label="订单交付路线">{display(batch.salesOrderExportRoute?.routeNo || batch.salesOrderExportRouteNoSnapshot)}</RecordCell>
-          <RecordCell label="目的国家/地区">{display(batch.destinationCountryOrRegion)}</RecordCell>
-          <RecordCell label="台账登记状态"><span className={getStatusClass(batch.exportStatus)}>{batch.exportStatus}</span></RecordCell>
-          <RecordCell label="实际出库日期">{formatDate(batch.outboundDate)}</RecordCell>
-          <RecordCell actions>
-            <div className="table-actions">
-              <button aria-haspopup="dialog" className={`link-button ${getActionButtonClassName("viewDetail")}`} onClick={() => onSelect(batch)} type="button">详情</button>
-              {actionPermissions.editRecord ? (
-                <button className={`link-button ${getActionButtonClassName("editRecord")}`} onClick={() => onEdit(batch)} type="button">编辑</button>
-              ) : null}
-              {actionPermissions.copyPreviousBatch ? (
-                <button className={`link-button ${getActionButtonClassName("copyPreviousBatch")}`} onClick={() => onCopy(batch)} type="button">复制</button>
-              ) : null}
-              {actionPermissions.disableRecord ? (
-                <button className={`link-button danger ${getActionButtonClassName("disableRecord")}`} onClick={() => onDelete(batch)} type="button">停用</button>
-              ) : null}
-            </div>
-          </RecordCell>
-        </tr>
-      ))}
+      {batches.map((batch) => {
+        const view = firstCaseDeliveryView(batch, locale);
+        return (
+          <tr role="row" className={selectedId === batch.id ? "selected-row" : ""} key={batch.id}>
+            <RecordCell label="出货批次号">{batch.exportBatchNo}</RecordCell>
+            <RecordCell label="买方">{display(view.buyerName)}</RecordCell>
+            <RecordCell label="订单交付路线">{display(batch.salesOrderExportRoute?.routeNo || batch.salesOrderExportRouteNoSnapshot)}</RecordCell>
+            <RecordCell label={getShipmentCopy(batch.shipmentKind).destination}>{display(view.destinationCountryOrRegion)}</RecordCell>
+            <RecordCell label="台账登记状态"><span className={getStatusClass(batch.exportStatus)}>{batch.exportStatus}</span></RecordCell>
+            <RecordCell label="实际出库日期">{formatDate(batch.outboundDate)}</RecordCell>
+            <RecordCell actions>
+              <div className="table-actions">
+                <button aria-haspopup="dialog" className={`link-button ${getActionButtonClassName("viewDetail")}`} onClick={() => onSelect(batch)} type="button">详情</button>
+                {actionPermissions.editRecord ? (
+                  <button className={`link-button ${getActionButtonClassName("editRecord")}`} onClick={() => onEdit(batch)} type="button">编辑</button>
+                ) : null}
+                {actionPermissions.copyPreviousBatch ? (
+                  <button className={`link-button ${getActionButtonClassName("copyPreviousBatch")}`} onClick={() => onCopy(batch)} type="button">复制</button>
+                ) : null}
+                {actionPermissions.disableRecord ? (
+                  <button className={`link-button danger ${getActionButtonClassName("disableRecord")}`} onClick={() => onDelete(batch)} type="button">停用</button>
+                ) : null}
+              </div>
+            </RecordCell>
+          </tr>
+        );
+      })}
     </ResponsiveRecordTable>
   );
 }
 
-function DetailGrid({ batch }) {
+function RecordedExportDate({ batch }) {
+  const label = recordedExportDateLabel(batch);
+  return label && <div><span>{label}</span><strong>{formatDate(batch.actualExportDate)}</strong></div>;
+}
+
+function DetailGrid({ batch, copy }) {
   return (
     <div className="detail-grid">
       <div><span>出货批次号</span><strong>{batch.exportBatchNo}</strong></div>
-      <div><span>交付方式</span><strong>{getShipmentCopy(batch.shipmentKind).label}</strong></div>
+      <div><span>交付方式</span><strong>{copy.label}</strong></div>
       <div><span>所属手册</span><strong>{getManualLabel(batch.manual)}</strong></div>
       <div><span>关联项目</span><strong>{getProjectLabel(batch.project)}</strong></div>
       <div><span>关联客户</span><strong>{getCustomerLabel(batch.customer)}</strong></div>
       <div><span>来源销售订单</span><strong>{display(batch.salesOrder?.orderNo || batch.salesOrderNoSnapshot)}</strong></div>
       <div><span>订单交付路线</span><strong>{display(batch.salesOrderExportRoute?.routeNo || batch.salesOrderExportRouteNoSnapshot)}</strong></div>
       <div><span>买方名称</span><strong>{display(batch.buyerName)}</strong></div>
-      <div><span>目的国家/地区</span><strong>{display(batch.destinationCountryOrRegion)}</strong></div>
+      <div><span>{copy.destination}</span><strong>{display(batch.destinationCountryOrRegion)}</strong></div>
       <div><span>贸易术语</span><strong>{display(batch.tradeTerm)}</strong></div>
       <div><span>台账登记状态</span><strong className={getStatusClass(batch.exportStatus)}>{batch.exportStatus}</strong></div>
       <div><span>报关状态</span><strong className={getStatusClass(batch.customsDeclarationStatus)}>{batch.customsDeclarationStatus}</strong></div>
-      <div><span>单证状态</span><strong className={getStatusClass(batch.documentStatus)}>{batch.documentStatus}</strong></div>
+      <div><span>{copy.documents}</span><strong className={getStatusClass(batch.documentStatus)}>{batch.documentStatus}</strong></div>
       <div><span>计划出货日期</span><strong>{formatDate(batch.plannedExportDate)}</strong></div>
-      <div><span>台账登记的出口日期</span><strong>{formatDate(batch.actualExportDate)}</strong></div>
+      <RecordedExportDate batch={batch} />
       <div><span>成品出库日期</span><strong>{formatDate(batch.outboundDate)}</strong></div>
       <div><span>报关单号</span><strong>{display(batch.declarationNo)}</strong></div>
       <div><span>运输方式</span><strong>{display(batch.transportMode)}</strong></div>
-      <div><span>物流/提单/运单号</span><strong>{display(batch.logisticsNo)}</strong></div>
+      <div><span>{copy.logistics}</span><strong>{display(batch.logisticsNo)}</strong></div>
       <div><span>出库库存地点</span><strong>{display(batch.stockLocation)}</strong></div>
       <div><span>关务确认人/时间</span><strong>{display(batch.customsConfirmedBy?.name)} / {formatDateTime(batch.customsConfirmedAt)}</strong></div>
       <div><span>备注</span><strong>{display(batch.remark)}</strong></div>
@@ -618,7 +635,7 @@ function DetailGrid({ batch }) {
   );
 }
 
-function SalesOrderExportRouteSection({ batch }) {
+function SalesOrderExportRouteSection({ batch, copy }) {
   const route = batch.salesOrderExportRoute;
   return (
     <section className="sub-panel">
@@ -634,9 +651,9 @@ function SalesOrderExportRouteSection({ batch }) {
         <div className="detail-grid">
           <div><span>路径编号</span><strong>{display(route.routeNo)}</strong></div>
           <div><span>路径名称</span><strong>{display(route.routeName)}</strong></div>
-          <div><span>路径类型</span><strong>{display(route.routeType)}</strong></div>
+          <div><span>路径类型</span><strong>{getRouteTypeLabel(route.routeType)}</strong></div>
           <div><span>路径状态</span><strong>{display(route.routeStatus)}</strong></div>
-          <div><span>目的国</span><strong>{display(route.destinationCountry)}</strong></div>
+          <div><span>{copy.routeDestination}</span><strong>{display(route.destinationCountry)}</strong></div>
           <div><span>贸易术语</span><strong>{display(route.tradeTerm)}</strong></div>
           <div><span>计划数量</span><strong>{formatQuantity(route.plannedQuantity)} {route.unit || ""}</strong></div>
           <div><span>已执行快照</span><strong>{formatQuantity(route.executedQuantity)} {route.unit || ""}</strong></div>
@@ -836,22 +853,22 @@ function InventoryMovementsSection({ movements }) {
   );
 }
 
-function StatusSection({ batch }) {
+function StatusSection({ batch, copy }) {
   return (
     <section className="sub-panel">
       <div className="section-title-row">
         <div>
           <h3>出货、报关与单证状态</h3>
-          <p>{exportStatusSectionHelpText}</p>
+          <p>{batch.shipmentKind === "domestic" ? "报关和交接资料的更新不会改变本批成品的出库数量。" : exportStatusSectionHelpText}</p>
         </div>
       </div>
       <div className="detail-grid">
         <div><span>台账登记状态</span><strong className={getStatusClass(batch.exportStatus)}>{batch.exportStatus}</strong></div>
         <div><span>报关状态</span><strong className={getStatusClass(batch.customsDeclarationStatus)}>{batch.customsDeclarationStatus}</strong></div>
-        <div><span>单证状态</span><strong className={getStatusClass(batch.documentStatus)}>{batch.documentStatus}</strong></div>
+        <div><span>{copy.documents}</span><strong className={getStatusClass(batch.documentStatus)}>{batch.documentStatus}</strong></div>
         <div><span>报关单号</span><strong>{display(batch.declarationNo)}</strong></div>
-        <div><span>台账登记的出口日期</span><strong>{formatDate(batch.actualExportDate)}</strong></div>
-        <div><span>物流/提单/运单号</span><strong>{display(batch.logisticsNo)}</strong></div>
+        <RecordedExportDate batch={batch} />
+        <div><span>{copy.logistics}</span><strong>{display(batch.logisticsNo)}</strong></div>
       </div>
     </section>
   );
@@ -926,16 +943,19 @@ function shipmentQuantityText(batch) {
 }
 
 function ShipmentDetailDialog({ detail, detailReader, onClose, actions, actionPermissions = {}, onDelete, onEdit, onNew }) {
+  const locale = useContext(LocaleContext);
   const selectedBatch = detail?.batch;
-  const shipmentCopy = getShipmentCopy(selectedBatch?.shipmentKind ?? detail?.target.shipmentKind);
-  const inventoryMovements = useMemo(() => collectExportInventoryMovements(selectedBatch), [selectedBatch]);
+  const copy = getShipmentCopy(selectedBatch?.shipmentKind ?? detail?.target.shipmentKind);
+  const shipmentExplanation = copy.note;
+  const displayBatch = firstCaseDeliveryView(selectedBatch, locale);
+  const inventoryMovements = useMemo(() => collectExportInventoryMovements(selectedBatch, locale), [selectedBatch, locale]);
   return (
-      <RecordDialog open={Boolean(detail)} title={shipmentCopy.title} onClose={onClose}>
+      <RecordDialog open={Boolean(detail)} title={copy.title} onClose={onClose}>
       <section className="detail-panel">
         <div className="section-title-row">
           <div>
             <h3>{selectedBatch?.exportBatchNo || detail?.target.exportBatchNo}</h3>
-            <p>{shipmentCopy.note}</p>
+            <p>{shipmentExplanation}</p>
           </div>
           {actions}
         </div>
@@ -950,12 +970,12 @@ function ShipmentDetailDialog({ detail, detailReader, onClose, actions, actionPe
               <SummaryCard label="出货明细" value={`${selectedBatch.exportItemCount || 0} 条`} />
               <SummaryCard label="出货数量" value={shipmentQuantityText(selectedBatch)} />
               <SummaryCard label="台账登记状态" value={selectedBatch.exportStatus || "-"} />
-              <SummaryCard label="单证状态" value={selectedBatch.documentStatus || "-"} />
+              <SummaryCard label={copy.documents} value={selectedBatch.documentStatus || "-"} />
             </div>
-            <div className="field-help">{exportBoundaryText}</div>
+            <div className="field-help">{copy.documentHelp}</div>
             <div className="inline-warning">{exportInventoryImpactText}</div>
-            <DetailGrid batch={selectedBatch} />
-            <SalesOrderExportRouteSection batch={selectedBatch} />
+            <DetailGrid batch={displayBatch} copy={copy} />
+            <SalesOrderExportRouteSection batch={displayBatch} copy={copy} />
             {detail.summariesPending ? <p role="status">正在读取…</p> : <>
               {detail.shippingFailed ? <p className="section-error" role="alert"><span>船务节点摘要加载失败</span> <button className="ghost-button compact" type="button" onClick={() => detailReader.refresh(detail.target)}>重新加载</button></p>
                 : <ShippingNodeSummarySection summary={detail.shipping} batchId={selectedBatch.id} />}
@@ -974,8 +994,8 @@ function ShipmentDetailDialog({ detail, detailReader, onClose, actions, actionPe
               onNew={onNew}
             />
             <InventoryMovementsSection movements={inventoryMovements} />
-            <StatusSection batch={selectedBatch} />
-            <NotesSection batch={selectedBatch} />
+            <StatusSection batch={selectedBatch} copy={copy} />
+            <NotesSection batch={displayBatch} />
           </>
         ) : null}
       </section>
@@ -1554,7 +1574,7 @@ export default function ExportBatchManagementPage({ initialBatchId = "" }) {
             <CustomerSelect customers={customers} value={filters.customerId} onChange={(value) => updateFilter("customerId", value)} placeholder="全部客户" />
           </label>
           <label>
-            目的国家/地区
+            交付目的地
             <input value={filters.destinationCountryOrRegion} onChange={(event) => updateFilter("destinationCountryOrRegion", event.target.value)} />
           </label>
           <label>

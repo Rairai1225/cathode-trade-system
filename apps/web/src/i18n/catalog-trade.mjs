@@ -1,5 +1,15 @@
 // Interface text for sales, purchasing, shipping, insurance and trade workflows.
 export default {
+  "境内收货方或地点": ["Domestic recipient or delivery location", "中国国内の納入先・納入場所"],
+  "路线交接地点": ["Handover location on the route", "経路上の引渡場所"],
+  "交付目的地": ["Delivery destination", "納入先"],
+  "交接资料状态": ["Handover documents", "引渡書類の状況"],
+  "出货资料状态": ["Shipment documents", "出荷書類の状況"],
+  "运输单号": ["Transport reference", "運送伝票番号"],
+  "请按本次境内交货核对出库单、运输记录和交接凭据。": ["Check the warehouse dispatch note, transport record and handover receipt for this domestic delivery.", "今回の国内引渡しについて、出庫伝票、輸送記録、受領書を確認してください。"],
+  "请根据订单和原始单据核对交付方式，再确认需要哪些资料。": ["Check the delivery method against the order and source documents to identify the paperwork needed.", "受注と原票で引渡方法を確かめ、必要な書類を確認してください。"],
+  "原单登记的出口日期": ["Export date entered on the source record", "原票に記載された輸出日"],
+  "报关和交接资料的更新不会改变本批成品的出库数量。": ["Updating a declaration or handover document does not change the quantity dispatched.", "申告や引渡書類を更新しても、このロットの出庫数量は変わりません。"],
   "这里登记出货和单证进度。商业发票、装箱单、提单和报关单需在相应业务渠道办理。": ["Record shipments and track documents here. Use the relevant business channels for commercial invoices, packing lists, bills of lading and customs declarations.", "ここでは出荷と書類の進捗を記録します。インボイス、梱包明細書、船荷証券、申告書はそれぞれの窓口で手配してください。"],
   "仓库确认出库后，系统扣减成品库存并重算手册余额。关务更新报关或单证状态时，库存不变。": ["Confirming dispatch deducts finished goods from stock and recalculates the handbook balance. Updating declarations or documents leaves stock unchanged.", "出庫を確定すると製品在庫が減り、手冊残高が再計算されます。通関担当による申告・書類状況の更新で在庫は変わりません。"],
   "在这里核对这批货的产品、出库数量和库位。记录来自仓库的出库确认。": ["Check the products, quantities and storage locations recorded when the warehouse confirmed dispatch.", "倉庫の出庫確定時に記録された製品、数量、保管場所を確認できます。"],
