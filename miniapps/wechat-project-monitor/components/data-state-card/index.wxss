@@ -1,0 +1,38 @@
+.data-state {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+  margin: 0 0 24rpx;
+  padding: 24rpx;
+  border: 1rpx solid #dfe5e2;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.data-state--compact {
+  padding: 18rpx 22rpx;
+}
+
+.data-state--attention {
+  border-color: #ead9ae;
+  background: #fffbf1;
+}
+
+.data-state--error {
+  border-color: #e8c8c8;
+  background: #fff7f7;
+}
+
+.data-state__title {
+  color: #173c31;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.data-state__description {
+  color: #66736f;
+  font-size: 26rpx;
+  line-height: 1.55;
+}

@@ -1,0 +1,28 @@
+.proc-allocations { container-type: inline-size; }
+.proc-allocations > h4, .proc-allocations > p { margin: 0; }
+.proc-line-select { display: grid; gap: .4rem; max-width: 34rem; }
+.proc-quantity-grid { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+.proc-quantity-grid div { min-width: 0; padding: .8rem .9rem; background: var(--surface-soft, #f1f5f3); border-radius: .55rem; }
+.proc-quantity-grid dt { color: #4b615d; font-size: .82rem; }
+.proc-quantity-grid dd { margin: .25rem 0 0; font-size: 1.18rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.proc-batch-list { padding: 0; margin: 0; list-style: none; border-block-start: 1px solid #dce5e0; }
+.proc-allocation-batch { padding: .68rem .25rem; border-block-end: 1px solid #dce5e0; overflow-wrap: anywhere; }
+.proc-allocation-batch > div, .proc-allocation-batch details li { display: flex; align-items: baseline; gap: .4rem 1.1rem; flex-wrap: wrap; }
+.proc-allocation-batch > div > strong { margin-inline-end: auto; }
+.proc-allocation-batch summary { cursor: pointer; width: fit-content; color: #175949; padding: .45rem 0 .1rem; font-size: .88rem; }
+.proc-allocation-batch details ul { padding: 0; margin: .3rem 0 0; }
+.proc-allocation-batch details li { padding-block: .35rem; font-size: .84rem; color: #415a54; }
+.proc-allocations > button { justify-self: start; }
+.proc-allocation-note { font-size: .83rem; }
+.proc-assignment fieldset { min-width: 0; border: 1px solid #c7d8cf; border-radius: .65rem; padding: 1rem; margin: 0; }
+.proc-assignment legend { padding-inline: .35rem; font-weight: 650; }
+.proc-form-remaining { margin: .1rem 0 .8rem; font-size: .88rem; color: #426158; }
+.proc-assignment-fields { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: .85rem; }
+.proc-assignment-fields label { display: grid; gap: .35rem; align-content: start; min-width: 0; }
+.proc-assignment-fields input, .proc-assignment-fields select, .proc-line-select select { width: 100%; min-width: 0; }
+.proc-assignment .button-row { margin-top: 1rem; }
+@container (max-width: 38rem) {
+  .proc-quantity-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .proc-assignment-fields { grid-template-columns: minmax(0,1fr); }
+  .proc-allocation-batch > div > strong { flex-basis: 100%; }
+}

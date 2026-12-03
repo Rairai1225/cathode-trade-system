@@ -1,0 +1,243 @@
+.topic-page {
+  padding-bottom: 52rpx;
+}
+
+.topic-hero,
+.topic-card,
+.topic-boundary,
+.topic-report {
+  margin-bottom: 24rpx;
+  padding: 26rpx;
+  border: 1rpx solid #dce4df;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.topic-hero--danger,
+.topic-card--danger {
+  border-color: #efb4ad;
+  background: #fff8f7;
+}
+
+.topic-hero--warning,
+.topic-card--warning {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.topic-hero__eyebrow,
+.topic-card__label,
+.topic-card__time,
+.topic-boundary__item,
+.topic-report__notice {
+  display: block;
+  color: #6f7d77;
+  font-size: 23rpx;
+  line-height: 1.45;
+}
+
+.topic-hero__eyebrow {
+  margin-bottom: 12rpx;
+  color: #52615b;
+  font-weight: 700;
+}
+
+.topic-hero__head,
+.topic-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.topic-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.topic-hero__title,
+.topic-card__title,
+.topic-report__title {
+  min-width: 0;
+  color: #1b332a;
+  font-size: 32rpx;
+  font-weight: 800;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.topic-hero__status,
+.topic-card__badge {
+  flex: none;
+  max-width: 210rpx;
+  padding: 7rpx 12rpx;
+  border-radius: 8rpx;
+  background: #edf4f1;
+  color: #1f6b4f;
+  font-size: 23rpx;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+  word-break: break-word;
+}
+
+.topic-hero--danger .topic-hero__status,
+.topic-card--danger .topic-card__badge {
+  background: #fcebea;
+  color: #b42318;
+}
+
+.topic-hero--warning .topic-hero__status,
+.topic-card--warning .topic-card__badge {
+  background: #fff4df;
+  color: #a15c00;
+}
+
+.topic-hero__summary,
+.topic-card__summary,
+.topic-card__value,
+.topic-report__body {
+  display: block;
+  margin-top: 14rpx;
+  color: #46564f;
+  font-size: 26rpx;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+.topic-hero__source,
+.topic-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx 18rpx;
+  margin-top: 16rpx;
+  color: #6f7d77;
+  font-size: 23rpx;
+  line-height: 1.4;
+}
+
+.topic-state-banner {
+  margin-top: 16rpx;
+  padding: 18rpx 20rpx;
+  border: 1rpx solid #f0c37a;
+  border-radius: 10rpx;
+  background: #fffaf0;
+  color: #6b4e16;
+  font-size: 24rpx;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.topic-state-banner__detail {
+  display: block;
+  margin-top: 8rpx;
+  color: #7a5b1b;
+  font-size: 23rpx;
+  font-weight: 500;
+}
+
+.topic-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16rpx;
+  margin-bottom: 26rpx;
+}
+
+.topic-stat {
+  padding: 20rpx;
+  border: 1rpx solid #dce4df;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.topic-stat--warning {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.topic-stat--danger {
+  border-color: #efb4ad;
+  background: #fff8f7;
+}
+
+.topic-stat__label,
+.topic-stat__unit {
+  color: #52615b;
+  font-size: 23rpx;
+}
+
+.topic-stat__value {
+  display: inline-block;
+  margin-top: 12rpx;
+  color: #1b332a;
+  font-size: 40rpx;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.topic-stat__unit {
+  margin-left: 6rpx;
+}
+
+.topic-list {
+  margin-bottom: 26rpx;
+}
+
+.topic-card__value {
+  color: #1b332a;
+  font-size: 34rpx;
+  font-weight: 800;
+}
+
+.topic-row {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #edf1ef;
+}
+
+.topic-row__label {
+  flex: none;
+  width: 180rpx;
+  color: #6f7d77;
+  font-size: 24rpx;
+  line-height: 1.45;
+}
+
+.topic-row__value {
+  flex: 1;
+  min-width: 0;
+  color: #1b332a;
+  font-size: 25rpx;
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.topic-boundary__item {
+  position: relative;
+  padding-left: 24rpx;
+  color: #596963;
+  font-size: 24rpx;
+}
+
+.topic-boundary__item::before {
+  position: absolute;
+  top: 16rpx;
+  left: 0;
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: #9aaba3;
+  content: "";
+}
+
+.topic-boundary__item + .topic-boundary__item {
+  margin-top: 12rpx;
+}
+
+.topic-report__body {
+  white-space: pre-wrap;
+  color: #1f2f29;
+  font-size: 25rpx;
+}

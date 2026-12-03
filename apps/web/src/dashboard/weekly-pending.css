@@ -1,0 +1,65 @@
+.weekly-pending {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+  padding-block: .85rem;
+  border-block: 1px solid var(--hairline);
+}
+.weekly-pending h4, .weekly-pending p { margin: 0; }
+.weekly-pending-note, .weekly-pending li p {
+  color: var(--muted-ink);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+.weekly-pending ul { padding: 0; margin: 0; list-style: none; }
+.weekly-pending-groups > li { border-top: 1px solid var(--hairline); }
+.weekly-pending-trigger, .weekly-pending-restricted {
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: .65rem;
+  align-items: center;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  text-align: left;
+  padding: .6rem .35rem;
+  font: inherit;
+}
+.weekly-pending-trigger { cursor: pointer; }
+.weekly-pending-trigger[aria-expanded="true"] { color: var(--deep-teal); }
+.weekly-pending-trigger:focus-visible { outline: 2px solid var(--deep-teal); outline-offset: -2px; }
+.weekly-pending-trigger > span, .weekly-pending-restricted span { color: var(--muted-ink); font-size: .875rem; }
+.weekly-matches { padding: .25rem .5rem .65rem; }
+.weekly-matches li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .35rem 1rem;
+  flex-wrap: wrap;
+  padding: .55rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.weekly-matches li > div { min-width: 0; flex: 1 1 16rem; overflow-wrap: anywhere; }
+.weekly-matches a { color: var(--deep-teal); text-decoration: underline; }
+.weekly-pending-trigger:hover { background: var(--paper); }
+
+.weekly-summary-metrics button.summary-card { text-align: start; cursor: pointer; font: inherit; }
+.weekly-summary-metrics button.summary-card:focus-visible { outline: 2px solid var(--deep-teal); outline-offset: 2px; }
+
+/* Size the badge to its text instead of stretching it across the date row. */
+.weekly-summary-panel .weekly-summary-headline > .status-badge {
+  align-self: center;
+  justify-self: start;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 1.6rem;
+  line-height: 1.3;
+  padding: .18rem .65rem;
+  text-align: center;
+}
+.weekly-matches ul { list-style: none; padding: 0; margin: 0; }
+.weekly-matches li p { margin: .35rem 0 0; line-height: 1.6; }

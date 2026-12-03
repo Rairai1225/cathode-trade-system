@@ -1,0 +1,41 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view class="page profile-page">
+  <view class="locale-toolbar"><picker mode="selector" range="{{languageNames}}" value="{{languageIndex}}" bindchange="onLanguageChange" aria-label="{{ui.t('界面语言', lang)}}"><view class="locale-trigger"><text aria-hidden="true">🌐</text><text>{{languageNames[languageIndex]}}</text></view></picker></view>
+  <view class="profile-hero">
+    <text class="profile-hero__eyebrow">{{ui.t('当前模式', lang)}}</text>
+    <view class="profile-hero__head">
+      <text class="profile-hero__title">{{ui.t(header.title, lang)}}</text>
+      <text class="profile-hero__stage">{{ui.t(header.stageLabel, lang)}}</text>
+    </view>
+    <text class="profile-hero__summary">{{ui.t(header.summary, lang)}}</text>
+  </view>
+
+  <view class="profile-summary-grid">
+    <view wx:for="{{profileSummaryCards}}" wx:key="id" class="profile-summary-card">
+      <text class="profile-summary-card__title">{{ui.t(item.title, lang)}}</text>
+      <text class="profile-summary-card__summary">{{ui.t(item.summary, lang)}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{showcaseEntry}}" class="profile-boundary-toggle" aria-role="button" aria-label="{{ui.t(showcaseEntry.title, lang)}} · {{ui.t(showcaseEntry.actionLabel, lang)}}" data-route="{{showcaseEntry.route}}" bindtap="onShowcaseTap">
+    <text>{{ui.t(showcaseEntry.title, lang)}}</text>
+    <text>{{ui.t(showcaseEntry.actionLabel, lang)}}</text>
+  </view>
+
+  <view class="profile-boundary-toggle" aria-role="button" aria-expanded="{{showFullBoundary}}" aria-label="{{ui.t(fullBoundary.title, lang)}} · {{ui.t(showFullBoundary ? '收起' : '展开', lang)}}" bindtap="onBoundaryToggle">
+    <text>{{ui.t(fullBoundary.title, lang)}}</text>
+    <text>{{ui.t(showFullBoundary ? '收起' : '展开', lang)}}</text>
+  </view>
+
+  <view wx:if="{{showFullBoundary}}" class="profile-dialog-backdrop" catchtouchmove="onDialogBackdropMove">
+    <view class="profile-dialog" aria-role="dialog" aria-label="{{ui.t(fullBoundary.title, lang)}}">
+      <view class="profile-dialog__heading">
+        <text>{{ui.t(fullBoundary.title, lang)}}</text>
+        <button class="profile-dialog__close" bindtap="onBoundaryToggle">{{ui.t('关闭', lang)}}</button>
+      </view>
+      <scroll-view class="profile-dialog__body" scroll-y="true">
+        <text wx:for="{{fullBoundary.items}}" wx:key="*this" class="profile-panel__item">{{ui.t(item, lang)}}</text>
+      </scroll-view>
+    </view>
+  </view>
+</view>

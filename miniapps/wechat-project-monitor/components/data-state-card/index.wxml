@@ -1,0 +1,8 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view
+  wx:if="{{state && state.stateCode !== 'ready'}}"
+  class="data-state data-state--{{state.tone}} {{compact ? 'data-state--compact' : 'data-state--full'}}"
+>
+  <text class="data-state__title">{{ui.t(state.title, lang)}}</text>
+  <text wx:if="{{state.description}}" class="data-state__description">{{ui.t(state.description, lang)}}</text>
+</view>

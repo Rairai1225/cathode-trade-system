@@ -1,0 +1,44 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view class="todo-card todo-card--{{todo.level}} todo-card--{{todo.status}} todo-card--{{variant}}">
+  <view class="todo-card__head">
+    <view class="todo-card__title-block">
+      <text class="todo-card__title">{{ui.record(todo.title, lang, demoCopy)}}</text>
+      <view class="todo-card__badges">
+        <text class="todo-card__level">{{ui.t(todo.levelText, lang)}}</text>
+        <text wx:if="{{todo.sourceText}}" class="todo-card__source">{{ui.t(todo.sourceText, lang)}}</text>
+        <text class="todo-card__type">{{ui.t(todo.todoTypeLabel, lang)}}</text>
+        <text wx:if="{{todo.overdueText}}" class="todo-card__overdue">{{ui.t(todo.overdueText, lang)}}</text>
+        <text wx:if="{{todo.dueThisWeekText}}" class="todo-card__due-week">{{ui.t(todo.dueThisWeekText, lang)}}</text>
+      </view>
+    </view>
+    <text class="todo-card__status">{{ui.t(todo.statusLabel, lang)}}</text>
+  </view>
+
+  <view class="todo-card__meta">
+    <text>{{ui.t('责任部门：{0}', lang, todo.departmentLabel)}}</text>
+    <text>{{ui.field('责任人：{0}', lang, todo.owner, demoCopy)}}</text>
+    <text>{{ui.t('截止：{0}', lang, todo.dueDate)}}</text>
+  </view>
+
+  <text class="todo-card__summary">{{ui.record(todo.summary, lang, demoCopy)}}</text>
+  <text wx:if="{{todo.impact}}" class="todo-card__impact">{{ui.field('影响：{0}', lang, todo.impact, demoCopy)}}</text>
+  <text class="todo-card__action">{{ui.field('建议关注：{0}', lang, todo.suggestedAction, demoCopy)}}</text>
+
+  <view class="todo-card__relations">
+    <view class="todo-card__relation">
+      <text class="todo-card__relation-label">{{ui.t('关联节点', lang)}}</text>
+      <text class="todo-card__relation-value">{{ui.t(todo.relatedNodeLabel, lang)}}</text>
+    </view>
+    <view class="todo-card__relation">
+      <text class="todo-card__relation-label">{{ui.t('关联手册', lang)}}</text>
+      <text class="todo-card__relation-value">{{ui.record(todo.manualNo, lang, demoCopy)}}</text>
+    </view>
+    <view class="todo-card__relation">
+      <text class="todo-card__relation-label">{{ui.t('关联批次', lang)}}</text>
+      <text class="todo-card__relation-value">{{ui.record(todo.batchNo, lang, demoCopy)}}</text>
+    </view>
+  </view>
+
+  <text wx:if="{{todo.needExecutiveAttention}}" class="todo-card__executive">{{ui.t('需领导协调', lang)}}</text>
+  <text class="todo-card__time">{{ui.t('更新时间：{0}', lang, todo.updatedAt)}}</text>
+</view>

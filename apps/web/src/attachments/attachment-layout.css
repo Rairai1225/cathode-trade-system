@@ -1,0 +1,23 @@
+.document-template-workbench,
+.document-template-workbench .page-heading,
+.document-template-workbench .page-heading > .action-row {
+  min-inline-size: 0;
+}
+
+.document-template-workbench .template-select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+@media (max-width: 600px) {
+  .document-template-workbench .page-heading > .action-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    inline-size: 100%;
+  }
+
+  .document-template-workbench .page-heading .template-select {
+    inline-size: 100%;
+  }
+}

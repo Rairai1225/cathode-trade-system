@@ -1,0 +1,31 @@
+{
+  "name": "apps-web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "dev:lan": "vite --host 0.0.0.0",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test src/**/*.test.mjs",
+    "test:e2e": "playwright test --config=playwright.config.cjs",
+    "test:e2e:codex": "playwright test --config=playwright.config.cjs",
+    "playwright:doctor": "node scripts/playwright-doctor.mjs",
+    "visual:check": "playwright test --config=playwright.config.cjs",
+    "check": "npm run test && vite build"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^6.0.2",
+    "clsx": "^2.1.1",
+    "dayjs": "^1.11.21",
+    "lucide-react": "^1.17.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "react-hot-toast": "^2.6.0",
+    "vite": "^8.0.14"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0"
+  }
+}

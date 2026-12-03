@@ -1,0 +1,189 @@
+.todo-card {
+  margin-bottom: 22rpx;
+  padding: 26rpx;
+  border: 1rpx solid #dce4df;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.todo-card--P0,
+.todo-card--overdue {
+  border-color: #efb4ad;
+  background: #fff8f7;
+}
+
+.todo-card--P1 {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.todo-card--priority {
+  box-shadow: 0 8rpx 22rpx rgba(57, 78, 68, 0.08);
+}
+
+.todo-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.todo-card__title-block {
+  flex: 1;
+  min-width: 0;
+}
+
+.todo-card__title {
+  display: block;
+  color: #1b332a;
+  font-size: 31rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.todo-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 12rpx;
+}
+
+.todo-card__level,
+.todo-card__source,
+.todo-card__type,
+.todo-card__overdue,
+.todo-card__due-week,
+.todo-card__status,
+.todo-card__executive {
+  display: inline-flex;
+  align-items: center;
+  padding: 6rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 23rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.todo-card__level,
+.todo-card__due-week {
+  background: #fff4df;
+  color: #a15c00;
+}
+
+.todo-card__source {
+  background: #edf4f1;
+  color: #1f6b4f;
+}
+
+.todo-card--P0 .todo-card__level {
+  background: #fcebea;
+  color: #b42318;
+}
+
+.todo-card__type {
+  background: #edf4f1;
+  color: #1f6b4f;
+}
+
+.todo-card__overdue,
+.todo-card__executive {
+  background: #fcebea;
+  color: #b42318;
+}
+
+.todo-card__status {
+  flex: none;
+  max-width: 190rpx;
+  background: #eef1f0;
+  color: #52615b;
+  word-break: break-word;
+  text-align: center;
+}
+
+.todo-card--overdue .todo-card__status,
+.todo-card--blocked .todo-card__status,
+.todo-card--danger .todo-card__status {
+  background: #fcebea;
+  color: #b42318;
+}
+
+.todo-card--pending .todo-card__status,
+.todo-card--processing .todo-card__status,
+.todo-card--warning .todo-card__status {
+  background: #fff4df;
+  color: #a15c00;
+}
+
+.todo-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx 18rpx;
+  margin-top: 14rpx;
+  color: #68766f;
+  font-size: 24rpx;
+}
+
+.todo-card__summary,
+.todo-card__impact,
+.todo-card__action,
+.todo-card__executive,
+.todo-card__time {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 26rpx;
+  line-height: 1.5;
+}
+
+.todo-card__summary {
+  color: #46564f;
+}
+
+.todo-card__impact {
+  color: #6b4e16;
+}
+
+.todo-card__action {
+  color: #1f6b4f;
+}
+
+.todo-card__relations {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+
+.todo-card__relation {
+  padding: 16rpx;
+  border: 1rpx solid #dce4df;
+  border-radius: 10rpx;
+  background: #ffffff;
+}
+
+.todo-card__relation-label,
+.todo-card__relation-value {
+  display: block;
+}
+
+.todo-card__relation-label {
+  color: #68766f;
+  font-size: 22rpx;
+}
+
+.todo-card__relation-value {
+  margin-top: 8rpx;
+  color: #1b332a;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: break-all;
+}
+
+.todo-card__executive {
+  max-width: 100%;
+}
+
+.todo-card__time {
+  color: #6f7d77;
+  font-size: 23rpx;
+}

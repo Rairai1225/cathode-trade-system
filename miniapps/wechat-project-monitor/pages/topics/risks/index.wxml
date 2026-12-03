@@ -1,0 +1,56 @@
+<wxs module="ui" src="../../../utils/strings.wxs" />
+<view class="page topic-page">
+  <view class="locale-toolbar"><picker mode="selector" range="{{languageNames}}" value="{{languageIndex}}" bindchange="onLanguageChange" aria-label="{{ui.t('界面语言', lang)}}"><view class="locale-trigger"><text aria-hidden="true">🌐</text><text>{{languageNames[languageIndex]}}</text></view></picker></view>
+  <demo-banner compact="{{true}}" lang="{{lang}}" />
+
+  <data-state-card lang="{{lang}}" state="{{pageState}}" compact="{{pageState.showNotice}}" />
+
+  <view wx:if="{{pageState.showContent}}">
+
+  <view class="topic-hero topic-hero--{{header.tone}}">
+    <text class="topic-hero__eyebrow">{{ui.t('专题驾驶舱', lang)}}</text>
+    <view class="topic-hero__head">
+      <text class="topic-hero__title">{{ui.t(header.title, lang)}}</text>
+      <text class="topic-hero__status">{{ui.t(header.statusLabel, lang)}}</text>
+    </view>
+    <text class="topic-hero__summary">{{ui.record(header.summary, lang, demoCopy)}}</text>
+    <view class="topic-hero__source">
+      <text wx:if="{{isLoading}}">{{ui.t('正在读取数据', lang)}}</text>
+      <text>{{ui.t('更新时间：{0}', lang, header.updatedAt)}}</text>
+    </view>
+  </view>
+
+  <section-title lang="{{lang}}" title="风险详情" subtitle="只看原因、影响和建议关注。" />
+  <view class="topic-card topic-card--{{selectedRisk.tone}}">
+    <view class="topic-card__head">
+      <text class="topic-card__title">{{ui.record(selectedRisk.title, lang, demoCopy)}}</text>
+      <text class="topic-card__badge">{{ui.t(selectedRisk.badge, lang)}}</text>
+    </view>
+    <text class="topic-card__summary">{{ui.field('风险原因：{0}', lang, selectedRisk.reason, demoCopy)}}</text>
+    <text class="topic-card__summary">{{ui.field('影响范围：{0}', lang, selectedRisk.scope, demoCopy)}}</text>
+    <text wx:if="{{selectedRisk.attention}}" class="topic-card__summary">{{ui.field('建议关注：{0}', lang, selectedRisk.attention, demoCopy)}}</text>
+    <text class="topic-card__time">{{ui.t(selectedRisk.sourceText, lang)}}</text>
+  </view>
+
+  <section-title lang="{{lang}}" title="关键字段" subtitle="用于手机端快速判断。" />
+  <view class="topic-card">
+    <view wx:for="{{detailRows}}" wx:key="id" class="topic-row">
+      <text class="topic-row__label">{{ui.t(item.label, lang)}}</text>
+      <text class="topic-row__value">{{item.id === 'owner' ? ui.record(item.value, lang, demoCopy) : ui.t(item.value, lang)}}</text>
+    </view>
+  </view>
+
+  <section-title lang="{{lang}}" title="其他风险" subtitle="同页查看其他高优先级风险。" />
+  <view wx:for="{{otherRisks}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
+    <view class="topic-card__head">
+      <text class="topic-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
+      <text class="topic-card__badge">{{ui.t(item.badge, lang)}}</text>
+    </view>
+    <text class="topic-card__summary">{{ui.record(item.summary, lang, demoCopy)}}</text>
+    <text class="topic-card__time">{{ui.t('更新时间：{0}', lang, item.updatedAt)}}</text>
+  </view>
+  <view wx:if="{{!otherRisks.length}}" class="empty-note">{{ui.t('当前暂无其他风险摘要。', lang)}}</view>
+
+  </view>
+
+</view>

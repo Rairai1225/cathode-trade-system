@@ -1,0 +1,54 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/progress/index",
+    "pages/pathDetail/index",
+    "pages/risks/index",
+    "pages/todos/index",
+    "pages/profile/index",
+    "pages/alerts/index",
+    "pages/showcase/index",
+    "pages/topics/manual/index",
+    "pages/topics/documents/index",
+    "pages/topics/risks/index",
+    "pages/topics/todos/index",
+    "pages/topics/weekly/index"
+  ],
+  "window": {
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#182c31",
+    "navigationBarTitleText": "移动监控端",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f6f5f0"
+  },
+  "tabBar": {
+    "color": "#52615e",
+    "selectedColor": "#145e55",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/progress/index",
+        "text": "路径"
+      },
+      {
+        "pagePath": "pages/risks/index",
+        "text": "提醒"
+      },
+      {
+        "pagePath": "pages/todos/index",
+        "text": "资料"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "说明"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

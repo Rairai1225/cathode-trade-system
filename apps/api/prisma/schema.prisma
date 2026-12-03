@@ -1,0 +1,2791 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id         String   @id @default(cuid())
+  name       String
+  email      String   @unique
+  phone      String?
+  department String?
+  role       String
+  roleCode   String?
+  roleId     String?
+  status     String   @default("启用")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  roleRef                           Role?                     @relation(fields: [roleId], references: [id])
+  ownedCustomers                    Customer[]                @relation("CustomerOwner")
+  ownedProjects                     Project[]                 @relation("ProjectOwner")
+  assignedDocuments                 ManualDocumentChecklist[] @relation("DocumentAssignee")
+  tasks                             TaskItem[]                @relation("TaskAssignee")
+  risks                             RiskItem[]                @relation("RiskOwner")
+  uploads                           Attachment[]
+  purchaseImportBatches             ImportBatch[]             @relation("ImportBatchPurchaseOwner")
+  customsImportBatches              ImportBatch[]             @relation("ImportBatchCustomsOwner")
+  warehouseImportBatches            ImportBatch[]             @relation("ImportBatchWarehouseOwner")
+  confirmedMovements                InventoryMovement[]       @relation("InventoryMovementConfirmer")
+  requestedInventoryReversals       InventoryReversalRecord[] @relation("InventoryReversalRequester")
+  confirmedInventoryReversals       InventoryReversalRecord[] @relation("InventoryReversalConfirmer")
+  changedQrStatusRecords            QrStatusChangeRecord[]    @relation("QrStatusChangeChanger")
+  confirmedQrStatusRecords          QrStatusChangeRecord[]    @relation("QrStatusChangeConfirmer")
+  printedLabelPrintRecords          LabelPrintRecord[]        @relation("LabelPrintRecordPrintedBy")
+  reprintApprovedLabelPrintRecords  LabelPrintRecord[]        @relation("LabelPrintRecordReprintApprovedBy")
+  voidedLabelPrintRecords           LabelPrintRecord[]        @relation("LabelPrintRecordVoidedBy")
+  voidApprovedLabelPrintRecords     LabelPrintRecord[]        @relation("LabelPrintRecordVoidApprovedBy")
+  createdLabelPrintRecords          LabelPrintRecord[]        @relation("LabelPrintRecordCreatedBy")
+  updatedLabelPrintRecords          LabelPrintRecord[]        @relation("LabelPrintRecordUpdatedBy")
+  processConfirmedOutsourcingOrders OutsourcingOrder[]        @relation("OutsourcingOrderProcessConfirmer")
+  customsConfirmedOutsourcingOrders OutsourcingOrder[]        @relation("OutsourcingOrderCustomsConfirmer")
+  processConfirmedProductionRecords ProductionRecord[]        @relation("ProductionRecordProcessConfirmer")
+  customsConfirmedProductionRecords ProductionRecord[]        @relation("ProductionRecordCustomsConfirmer")
+  customsConfirmedExportBatches     ExportBatch[]             @relation("ExportBatchCustomsConfirmer")
+  scanEvents                        ScanEvent[]               @relation("ScanEventOperator")
+  scanEventConfirmations            ScanEventConfirmation[]   @relation("ScanEventConfirmationConfirmer")
+  mobileWechatBindings              MobileWechatBinding[]     @relation("MobileWechatBindingUser")
+  authorizedMobileWechatBindings    MobileWechatBinding[]     @relation("MobileWechatBindingAuthorizer")
+  loginLogs                         LoginLog[]
+  operationLogs                     OperationLog[]
+  businessLogs                      BusinessLog[]
+  createdProjectMaterialItems       ProjectMaterialItem[]    @relation("ProjectMaterialItemCreator")
+  updatedProjectMaterialItems       ProjectMaterialItem[]    @relation("ProjectMaterialItemUpdater")
+  createdSalesOrderExportRoutes     SalesOrderExportRoute[]  @relation("SalesOrderExportRouteCreator")
+  updatedSalesOrderExportRoutes     SalesOrderExportRoute[]  @relation("SalesOrderExportRouteUpdater")
+  responsibleShippingNodes          ShippingNode[]           @relation("ShippingNodeResponsibleUser")
+  createdShippingNodes              ShippingNode[]           @relation("ShippingNodeCreator")
+  updatedShippingNodes              ShippingNode[]           @relation("ShippingNodeUpdater")
+  responsibleInsuranceRecords       InsuranceRecord[]        @relation("InsuranceRecordResponsibleUser")
+  createdInsuranceRecords           InsuranceRecord[]        @relation("InsuranceRecordCreatedBy")
+  updatedInsuranceRecords           InsuranceRecord[]        @relation("InsuranceRecordUpdatedBy")
+  responsibleQualityInspectionReleases QualityInspectionRelease[] @relation("QualityInspectionReleaseResponsibleUser")
+  submittedQualityInspectionReleases   QualityInspectionRelease[] @relation("QualityInspectionReleaseSubmittedBy")
+  decidedQualityInspectionReleases     QualityInspectionRelease[] @relation("QualityInspectionReleaseDecidedBy")
+  revokedQualityInspectionReleases     QualityInspectionRelease[] @relation("QualityInspectionReleaseRevokedBy")
+  createdQualityInspectionReleases     QualityInspectionRelease[] @relation("QualityInspectionReleaseCreatedBy")
+  updatedQualityInspectionReleases     QualityInspectionRelease[] @relation("QualityInspectionReleaseUpdatedBy")
+  ownedSalesOrders                  SalesOrder[]             @relation("SalesOrderOwner")
+  customsOwnedSalesOrders           SalesOrder[]             @relation("SalesOrderCustomsOwner")
+  warehouseOwnedSalesOrders         SalesOrder[]             @relation("SalesOrderWarehouseOwner")
+  ownedImportProcurements           ImportProcurement[]      @relation("ImportProcurementOwner")
+  customsOwnedImportProcurements    ImportProcurement[]      @relation("ImportProcurementCustomsOwner")
+  warehouseOwnedImportProcurements  ImportProcurement[]      @relation("ImportProcurementWarehouseOwner")
+  inspectedQualityReports           QualityInspectionReport[] @relation("QualityInspectionInspector")
+  reviewedQualityReports            QualityInspectionReport[] @relation("QualityInspectionReviewer")
+  discoveredExceptionCases          ExceptionHandlingCase[]   @relation("ExceptionCaseDiscoverer")
+  responsibleExceptionCases         ExceptionHandlingCase[]   @relation("ExceptionCaseResponsible")
+  closedExceptionCases              ExceptionHandlingCase[]   @relation("ExceptionCaseCloser")
+  operatedExceptionActions          ExceptionHandlingAction[] @relation("ExceptionActionOperator")
+
+  @@index([roleCode])
+  @@index([roleId])
+  @@map("users")
+}
+
+model MobileWechatBinding {
+  id              String    @id @default(cuid())
+  userId          String
+  openidHash      String    @unique
+  unionidHash     String?   @unique
+  bindingStatus   String    @default("pending")
+  mobileRole      String?
+  departmentScope String?
+  visibleScope    String?
+  authorizedById  String?
+  authorizedAt    DateTime?
+  expiresAt       DateTime?
+  disabledAt      DateTime?
+  rejectedAt      DateTime?
+  lastLoginAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user         User            @relation("MobileWechatBindingUser", fields: [userId], references: [id], onDelete: Restrict)
+  authorizedBy User?           @relation("MobileWechatBindingAuthorizer", fields: [authorizedById], references: [id], onDelete: SetNull)
+  sessions     MobileSession[]
+
+  @@index([userId])
+  @@index([bindingStatus])
+  @@index([mobileRole])
+  @@index([expiresAt])
+  @@index([authorizedById])
+  @@map("mobile_wechat_bindings")
+}
+
+model MobileSession {
+  id               String    @id @default(cuid())
+  bindingId        String
+  tokenId          String    @unique
+  sessionId        String?   @unique
+  issuedAt         DateTime  @default(now())
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  revokedReason    String?
+  lastUsedAt       DateTime?
+  userAgentSummary String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  binding MobileWechatBinding @relation(fields: [bindingId], references: [id], onDelete: Restrict)
+
+  @@index([bindingId])
+  @@index([expiresAt])
+  @@index([revokedAt])
+  @@index([lastUsedAt])
+  @@map("mobile_sessions")
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String?
+  status      String   @default("启用")
+  isSystem    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users       User[]
+  permissions RolePermission[]
+
+  @@index([status])
+  @@map("roles")
+}
+
+model Permission {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  category    String
+  menuKey     String?
+  actionKey   String?
+  description String?
+  status      String   @default("启用")
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  roles RolePermission[]
+
+  @@index([category])
+  @@index([menuKey])
+  @@index([actionKey])
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String   @id @default(cuid())
+  roleId       String
+  permissionId String
+  createdAt    DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@unique([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model LoginLog {
+  id            String   @id @default(cuid())
+  userId        String?
+  email         String
+  roleCode      String?
+  roleName      String?
+  loginResult   String
+  failureReason String?
+  ipAddress     String?
+  userAgent     String?
+  createdAt     DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([email])
+  @@index([roleCode])
+  @@index([loginResult])
+  @@index([createdAt])
+  @@map("login_logs")
+}
+
+model OperationLog {
+  id               String   @id @default(cuid())
+  userId           String?
+  userNameSnapshot String?
+  email            String?
+  roleCode         String?
+  roleName         String?
+  module           String?
+  operationType    String?
+  actionCode       String?
+  actionName       String?
+  targetType       String?
+  targetId         String?
+  targetCode       String?
+  result           String
+  failureReason    String?
+  remark           String?
+  createdAt        DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([roleCode])
+  @@index([module])
+  @@index([actionCode])
+  @@index([result])
+  @@index([createdAt])
+  @@map("operation_logs")
+}
+
+model BusinessLog {
+  id                String   @id @default(cuid())
+  userId            String?
+  userNameSnapshot  String?
+  email             String?
+  roleCode          String?
+  roleName          String?
+  module            String?
+  businessEventType String?
+  actionCode        String?
+  actionName        String?
+  targetType        String?
+  targetId          String?
+  targetCode        String?
+  result            String
+  failureReason     String?
+  beforeSnapshot    String?
+  afterSnapshot     String?
+  remark            String?
+  createdAt         DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([roleCode])
+  @@index([module])
+  @@index([actionCode])
+  @@index([result])
+  @@index([createdAt])
+  @@map("business_logs")
+}
+
+model Customer {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  name            String
+  countryOrRegion String
+  customerType    String
+  ownerId         String?
+  status          String
+  remark          String?
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  owner            User?                     @relation("CustomerOwner", fields: [ownerId], references: [id])
+  subjectRelations CustomerSubjectRelation[] @relation("MainCustomer")
+  contacts         Contact[]
+  projects         Project[]
+  exportBatches    ExportBatch[]
+  salesOrders      SalesOrder[]
+
+  @@map("customers")
+}
+
+model CustomerSubjectRelation {
+  id                         String    @id @default(cuid())
+  mainCustomerId             String
+  subjectName                String
+  subjectCountryOrRegion     String
+  subjectType                String
+  isFinalUserOrActualFactory Boolean   @default(false)
+  isDomesticRelatedProcessor Boolean   @default(false)
+  inconsistencyReason        String?
+  riskNote                   String?
+  status                     String    @default("启用")
+  deletedAt                  DateTime?
+  remark                     String?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+
+  mainCustomer Customer @relation("MainCustomer", fields: [mainCustomerId], references: [id])
+
+  @@map("customer_subject_relations")
+}
+
+model Contact {
+  id         String    @id @default(cuid())
+  customerId String
+  name       String
+  role       String
+  phone      String?
+  email      String?
+  isPrimary  Boolean   @default(false)
+  status     String    @default("启用")
+  deletedAt  DateTime?
+  remark     String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@map("contacts")
+}
+
+model Project {
+  id                        String    @id @default(cuid())
+  code                      String    @unique
+  name                      String
+  customerId                String
+  ownerId                   String?
+  status                    String
+  involvedProductNote       String
+  futureExportOrderExpected Boolean   @default(false)
+  futureExportOrderNote     String?
+  remark                    String?
+  deletedAt                 DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  customer      Customer           @relation(fields: [customerId], references: [id])
+  owner         User?              @relation("ProjectOwner", fields: [ownerId], references: [id])
+  manuals       ProcessingManual[]
+  importBatches ImportBatch[]
+  exportBatches ExportBatch[]
+  salesOrders   SalesOrder[]
+  materialItems ProjectMaterialItem[]
+  salesOrderExportRoutes SalesOrderExportRoute[]
+
+  @@map("projects")
+}
+
+model ProcessingManual {
+  id                              String    @id @default(cuid())
+  manualNo                        String    @unique
+  unifiedNo                       String    @unique
+  dataStatus                      String
+  supervisingCustoms              String
+  operatingEnterprise             String
+  operatingEnterpriseCustomsCode  String
+  processingEnterprise            String
+  processingEnterpriseCustomsCode String
+  validFrom                       DateTime
+  validTo                         DateTime
+  verificationDeadline            DateTime
+  involvesDomesticMaterials       Boolean   @default(false)
+  involvesOutsourcedProcessing    Boolean   @default(false)
+  outsourcedFilingStatus          String
+  consumptionDeclarationStatus    String
+  changeCount                     Int       @default(0)
+  returnOrCorrectionNotes         String?
+  status                          String
+  futureExportOrderExpected       Boolean   @default(false)
+  remark                          String?
+  projectId                       String?
+  deletedAt                       DateTime?
+  createdAt                       DateTime  @default(now())
+  updatedAt                       DateTime  @updatedAt
+
+  project            Project?                  @relation(fields: [projectId], references: [id])
+  documents          ManualDocumentChecklist[]
+  flowRecords        ManualFlowRecord[]
+  consumptions       Consumption[]
+  balanceItems       ManualBalanceItem[]
+  importBatches      ImportBatch[]
+  importProcurements ImportProcurement[]
+  salesOrderExportRoutes SalesOrderExportRoute[]
+  inventoryMovements InventoryMovement[]
+  outsourcingOrders  OutsourcingOrder[]
+  productionRecords  ProductionRecord[]
+  exportBatches      ExportBatch[]
+  salesOrders        SalesOrder[]
+  salesOrderItems    SalesOrderItem[]
+  projectMaterialItems ProjectMaterialItem[]
+  internalQrCodes    InternalQrCode[]
+  scanEvents         ScanEvent[]
+  batchCodes         BatchCode[]
+  qualityInspectionReports QualityInspectionReport[]
+  exceptionCases     ExceptionHandlingCase[]
+
+  @@map("processing_manuals")
+}
+
+model ManualBalanceItem {
+  id                         String    @id @default(cuid())
+  manualId                   String
+  itemKind                   String
+  materialId                 String?
+  productItemId              String?
+  balanceDirection           String
+  registeredUnit             String?
+  registeredQuantity         Decimal   @default(0)
+  importedQuantity           Decimal   @default(0)
+  inboundQuantity            Decimal   @default(0)
+  outsourcedQuantity         Decimal   @default(0)
+  outsourcingPendingQuantity Decimal   @default(0)
+  productionInputQuantity    Decimal   @default(0)
+  productionOutputQuantity   Decimal   @default(0)
+  outboundQuantity           Decimal   @default(0)
+  declaredExportQuantity     Decimal   @default(0)
+  currentStockQuantity       Decimal   @default(0)
+  remainingQuantity          Decimal   @default(0)
+  balanceStatus              String
+  reconciliationNote         String?
+  lastCalculatedAt           DateTime?
+  deletedAt                  DateTime?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+
+  manual      ProcessingManual @relation(fields: [manualId], references: [id])
+  material    Material?        @relation(fields: [materialId], references: [id])
+  productItem ProductItem?     @relation(fields: [productItemId], references: [id])
+
+  @@index([manualId])
+  @@index([materialId])
+  @@index([productItemId])
+  @@index([balanceStatus])
+  @@map("manual_balance_items")
+}
+
+model ManualDocumentChecklist {
+  id                    String    @id @default(cuid())
+  manualId              String
+  documentName          String
+  documentCategory      String
+  responsibleDepartment String
+  responsibleUserId     String?
+  deadline              DateTime
+  preparationStatus     String
+  isRequired            Boolean   @default(true)
+  relatedAttachmentNote String?
+  remark                String?
+  deletedAt             DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  manual          ProcessingManual @relation(fields: [manualId], references: [id])
+  responsibleUser User?            @relation("DocumentAssignee", fields: [responsibleUserId], references: [id])
+
+  @@map("manual_document_checklists")
+}
+
+model Material {
+  id               String    @id @default(cuid())
+  code             String    @unique
+  name             String
+  materialType     String
+  materialSource   String
+  specification    String?
+  hsCode           String
+  unit             String
+  includedInManual Boolean   @default(true)
+  status           String    @default("启用")
+  remark           String?
+  deletedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  consumptions          Consumption[]
+  balanceItems          ManualBalanceItem[]
+  importBatches         ImportBatch[]
+  importProcurementItems ImportProcurementItem[]
+  inventoryMovements    InventoryMovement[]
+  outsourcingIssueItems OutsourcingIssueItem[]
+  productionInputItems  ProductionInputItem[]
+  packageRules          PackageRule[]
+  supplierLabelRecords  SupplierLabelRecord[]
+  internalQrCodes       InternalQrCode[]
+  scanEvents            ScanEvent[]
+  batchCodes            BatchCode[]
+  qualityInspectionReports QualityInspectionReport[]
+  exceptionCases     ExceptionHandlingCase[]
+  projectMaterialItems ProjectMaterialItem[]
+
+  @@map("materials")
+}
+
+model ProductItem {
+  id                      String    @id @default(cuid())
+  code                    String    @unique
+  name                    String
+  itemType                String
+  particleType            String
+  specification           String?
+  hsCode                  String?
+  unit                    String
+  includedInManual        Boolean   @default(true)
+  isExportFinishedProduct Boolean   @default(false)
+  status                  String    @default("启用")
+  remark                  String?
+  deletedAt               DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  routeTemplates         RouteTemplate[]
+  consumptions           Consumption[]
+  balanceItems           ManualBalanceItem[]
+  inventoryMovements     InventoryMovement[]
+  outsourcingReturnItems OutsourcingReturnItem[]
+  outsourcingReturnPlans OutsourcingReturnPlan[]
+  productionInputItems   ProductionInputItem[]
+  productionOutputItems  ProductionOutputItem[]
+  exportBatchItems       ExportBatchItem[]
+  salesOrderItems        SalesOrderItem[]
+  projectMaterialItems   ProjectMaterialItem[]
+  salesOrderExportRoutes SalesOrderExportRoute[]
+  packageRules           PackageRule[]
+  internalQrCodes        InternalQrCode[]
+  scanEvents             ScanEvent[]
+  batchCodes             BatchCode[]
+  qualityInspectionReports QualityInspectionReport[]
+  exceptionCases     ExceptionHandlingCase[]
+
+  @@map("product_items")
+}
+
+model Supplier {
+  id                         String    @id @default(cuid())
+  supplierCode               String    @unique
+  supplierName               String
+  supplierShortName          String?
+  supplierType               String?
+  countryOrRegion            String?
+  unifiedSocialCreditCode    String?
+  contactPerson              String?
+  contactPhone               String?
+  contactEmail               String?
+  address                    String?
+  mainMaterials              String?
+  isBondedMaterialSupplier   Boolean   @default(false)
+  status                     String    @default("启用")
+  remark                     String?
+  createdBy                  String?
+  updatedBy                  String?
+  deletedAt                  DateTime?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+
+  importBatches ImportBatch[]
+  importProcurements ImportProcurement[]
+  batchCodes    BatchCode[]
+  qualityInspectionReports QualityInspectionReport[]
+
+  @@index([supplierName])
+  @@index([supplierType])
+  @@index([countryOrRegion])
+  @@index([status])
+  @@map("suppliers")
+}
+
+model Carrier {
+  id             String    @id @default(cuid())
+  carrierCode    String    @unique
+  carrierName    String
+  carrierType    String?
+  contactPerson  String?
+  contactPhone   String?
+  contactEmail   String?
+  transportMode  String?
+  serviceScope   String?
+  status         String    @default("启用")
+  remark         String?
+  createdBy      String?
+  updatedBy      String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  importBatches ImportBatch[]
+  importProcurements ImportProcurement[]
+  shippingNodes ShippingNode[]
+
+  @@index([carrierName])
+  @@index([carrierType])
+  @@index([transportMode])
+  @@index([status])
+  @@map("carriers")
+}
+
+model Warehouse {
+  id              String    @id @default(cuid())
+  warehouseCode   String    @unique
+  warehouseName   String
+  warehouseType   String?
+  bondedFlag      Boolean   @default(false)
+  ownerCompany    String?
+  locationAddress String?
+  managerName     String?
+  managerPhone    String?
+  status          String    @default("启用")
+  remark          String?
+  createdBy       String?
+  updatedBy       String?
+  deletedAt       DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  locations          StorageLocation[]
+  inventoryMovements InventoryMovement[]
+
+  @@index([warehouseName])
+  @@index([warehouseType])
+  @@index([bondedFlag])
+  @@index([ownerCompany])
+  @@index([status])
+  @@map("warehouses")
+}
+
+model StorageLocation {
+  id             String    @id @default(cuid())
+  warehouseId    String
+  locationCode   String
+  locationName   String
+  locationType   String?
+  bondedFlag     Boolean   @default(false)
+  status         String    @default("启用")
+  remark         String?
+  createdBy      String?
+  updatedBy      String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  warehouse          Warehouse           @relation(fields: [warehouseId], references: [id])
+  inventoryMovements InventoryMovement[]
+
+  @@unique([warehouseId, locationCode])
+  @@index([warehouseId])
+  @@index([locationName])
+  @@index([locationType])
+  @@index([bondedFlag])
+  @@index([status])
+  @@map("storage_locations")
+}
+
+model BatchCode {
+  factoryHandoffAllocations FactoryHandoffAllocation[]
+  id             String    @id @default(cuid())
+  batchCode      String    @unique
+  batchName      String?
+  manualId       String?
+  materialId     String?
+  productItemId  String?
+  supplierId     String?
+  sourceType     String?
+  productionDate DateTime?
+  receivedDate   DateTime?
+  qualityStatus  String    @default("待检")
+  bondedStatus   String    @default("待确认")
+  status         String    @default("启用")
+  remark         String?
+  createdBy      String?
+  updatedBy      String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  manual      ProcessingManual? @relation(fields: [manualId], references: [id])
+  material    Material?         @relation(fields: [materialId], references: [id])
+  productItem ProductItem?      @relation(fields: [productItemId], references: [id])
+  supplier    Supplier?         @relation(fields: [supplierId], references: [id])
+  importProcurementItems ImportProcurementItem[]
+  qualityInspectionReports QualityInspectionReport[]
+  qualityInspectionReleases QualityInspectionRelease[]
+  exceptionCases ExceptionHandlingCase[]
+
+  @@index([manualId])
+  @@index([materialId])
+  @@index([productItemId])
+  @@index([supplierId])
+  @@index([sourceType])
+  @@index([qualityStatus])
+  @@index([bondedStatus])
+  @@index([status])
+  @@map("batch_codes")
+}
+
+model SalesOrder {
+  id                         String    @id @default(cuid())
+  orderNo                    String    @unique
+  customerId                 String
+  projectId                  String?
+  manualId                   String?
+  buyerName                  String?
+  finalCustomerName          String?
+  destinationCountryOrRegion String?
+  deliveryMode               String?
+  tradeTerm                  String?
+  plannedDeliveryDate        DateTime?
+  orderStatus                String    @default("草稿")
+  reviewStatus               String    @default("未评审")
+  documentStatus             String    @default("待补充")
+  priority                   String    @default("中")
+  ownerId                    String?
+  customsOwnerId             String?
+  warehouseOwnerId           String?
+  unit                       String    @default("千克")
+  remark                     String?
+  status                     String    @default("启用")
+  deletedAt                  DateTime?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+
+  customer       Customer          @relation(fields: [customerId], references: [id])
+  project        Project?          @relation(fields: [projectId], references: [id])
+  manual         ProcessingManual? @relation(fields: [manualId], references: [id])
+  owner          User?             @relation("SalesOrderOwner", fields: [ownerId], references: [id])
+  customsOwner   User?             @relation("SalesOrderCustomsOwner", fields: [customsOwnerId], references: [id])
+  warehouseOwner User?             @relation("SalesOrderWarehouseOwner", fields: [warehouseOwnerId], references: [id])
+  items          SalesOrderItem[]
+  exportBatches  ExportBatch[]
+  importProcurements ImportProcurement[]
+  projectMaterialItems ProjectMaterialItem[]
+  exportRoutes   SalesOrderExportRoute[]
+  exceptionCases ExceptionHandlingCase[]
+
+  @@index([customerId])
+  @@index([projectId])
+  @@index([manualId])
+  @@index([orderStatus])
+  @@index([reviewStatus])
+  @@index([documentStatus])
+  @@index([priority])
+  @@index([plannedDeliveryDate])
+  @@index([status])
+  @@map("sales_orders")
+}
+
+model ProjectMaterialItem {
+  id                                   String    @id @default(cuid())
+  projectId                            String
+  manualId                             String?
+  salesOrderId                         String?
+  productItemId                        String?
+  materialId                           String
+  materialRole                         String
+  materialControlType                  String
+  bondedAttribute                      String
+  sourceType                           String
+  includedInManual                     Boolean   @default(false)
+  affectsManualBalance                 Boolean   @default(false)
+  affectsBondedDeduction               Boolean   @default(false)
+  participatesInProcurementCalculation Boolean   @default(true)
+  participatesInProductionInput        Boolean   @default(true)
+  participatesInQualityInspection      Boolean   @default(true)
+  participatesInLabelTrace             Boolean   @default(true)
+  estimatedUnitConsumption             Decimal?
+  estimatedLossRate                    Decimal?
+  safetyBufferQuantity                 Decimal?
+  plannedQuantity                      Decimal?
+  unit                                 String
+  complianceNote                       String?
+  usageNote                            String?
+  remark                               String?
+  status                               String    @default("启用")
+  createdById                          String?
+  updatedById                          String?
+  createdBy                            String?
+  updatedBy                            String?
+  deletedAt                            DateTime?
+  createdAt                            DateTime  @default(now())
+  updatedAt                            DateTime  @updatedAt
+
+  project     Project           @relation(fields: [projectId], references: [id])
+  manual      ProcessingManual? @relation(fields: [manualId], references: [id])
+  salesOrder  SalesOrder?       @relation(fields: [salesOrderId], references: [id])
+  productItem ProductItem?      @relation(fields: [productItemId], references: [id])
+  material    Material          @relation(fields: [materialId], references: [id])
+  creator     User?             @relation("ProjectMaterialItemCreator", fields: [createdById], references: [id])
+  updater     User?             @relation("ProjectMaterialItemUpdater", fields: [updatedById], references: [id])
+
+  @@index([projectId])
+  @@index([manualId])
+  @@index([salesOrderId])
+  @@index([productItemId])
+  @@index([materialId])
+  @@index([materialRole])
+  @@index([materialControlType])
+  @@index([bondedAttribute])
+  @@index([sourceType])
+  @@index([includedInManual])
+  @@index([affectsManualBalance])
+  @@index([affectsBondedDeduction])
+  @@index([participatesInProcurementCalculation])
+  @@index([participatesInProductionInput])
+  @@index([participatesInQualityInspection])
+  @@index([participatesInLabelTrace])
+  @@index([status])
+  @@map("project_material_items")
+}
+
+model SalesOrderItem {
+  id                      String    @id @default(cuid())
+  salesOrderId            String
+  productItemId           String
+  manualId                String?
+  orderQuantity           Decimal   @default(0)
+  occupiedQuantity        Decimal   @default(0)
+  unit                    String
+  specificationNote       String?
+  customerRequirementNote String?
+  plannedDeliveryDate     DateTime?
+  itemStatus              String    @default("待确认")
+  remark                  String?
+  status                  String    @default("启用")
+  deletedAt               DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  salesOrder      SalesOrder        @relation(fields: [salesOrderId], references: [id])
+  productItem     ProductItem       @relation(fields: [productItemId], references: [id])
+  manual          ProcessingManual? @relation(fields: [manualId], references: [id])
+  exportBatchItems ExportBatchItem[]
+  importProcurementItems ImportProcurementItem[]
+  exportRoutes    SalesOrderExportRoute[]
+
+  @@index([salesOrderId])
+  @@index([productItemId])
+  @@index([manualId])
+  @@index([itemStatus])
+  @@index([status])
+  @@map("sales_order_items")
+}
+
+model SalesOrderExportRoute {
+  id                           String    @id @default(cuid())
+  routeNo                      String    @unique
+  salesOrderId                 String
+  salesOrderItemId             String?
+  projectId                    String?
+  manualId                     String?
+  productItemId                String?
+  routeName                    String
+  routeType                    String
+  routeStatus                  String    @default("草稿")
+  plannedQuantity              Decimal
+  executedQuantity             Decimal   @default(0)
+  remainingQuantitySnapshot    Decimal?
+  unit                         String
+  plannedDeliveryDate          DateTime?
+  plannedExportDate            DateTime
+  sellerEntity                 String
+  buyerEntity                  String
+  payerEntity                  String?
+  consigneeEntity              String?
+  notifyParty                  String?
+  finalCustomer                String?
+  finalUseFactory              String?
+  domesticReceiver             String?
+  domesticProcessor            String?
+  operatingEnterprise          String?
+  processingEnterprise         String?
+  customsDeclarationEntity     String?
+  documentResponsibleParty     String
+  insuranceResponsibleParty    String?
+  logisticsResponsibleParty    String?
+  originCountry                String?
+  originPlace                  String?
+  domesticDeliveryPlace        String?
+  exportPort                   String?
+  destinationCountry           String
+  destinationPort              String?
+  finalDestination             String?
+  tradeTerm                    String
+  transportMode                String?
+  currency                     String?
+  pricingNote                  String?
+  incotermRiskNote             String?
+  insuranceRequirement         String?
+  documentRequirement          String?
+  shippingRequirement          String?
+  complianceNote               String
+  linkedExportBatchIdsJson     String?
+  linkedShipmentNodeIdsJson    String?
+  linkedInsuranceRecordIdsJson String?
+  linkedQualityInspectionIdsJson String?
+  linkedAttachmentIdsJson      String?
+  linkedExceptionCaseIdsJson   String?
+  linkedAuditPackageSection    String?
+  riskLevel                    String?
+  riskTagsJson                 String?
+  riskNote                     String?
+  remark                       String?
+  status                       String    @default("启用")
+  createdById                  String?
+  updatedById                  String?
+  createdBy                    String?
+  updatedBy                    String?
+  deletedAt                    DateTime?
+  createdAt                    DateTime  @default(now())
+  updatedAt                    DateTime  @updatedAt
+
+  salesOrder     SalesOrder        @relation(fields: [salesOrderId], references: [id])
+  salesOrderItem SalesOrderItem?    @relation(fields: [salesOrderItemId], references: [id])
+  project        Project?          @relation(fields: [projectId], references: [id])
+  manual         ProcessingManual? @relation(fields: [manualId], references: [id])
+  productItem    ProductItem?      @relation(fields: [productItemId], references: [id])
+  creator        User?             @relation("SalesOrderExportRouteCreator", fields: [createdById], references: [id])
+  updater        User?             @relation("SalesOrderExportRouteUpdater", fields: [updatedById], references: [id])
+  exportBatches  ExportBatch[]
+  shippingNodes  ShippingNode[]
+  insuranceRecords InsuranceRecord[]
+  qualityInspectionReleases QualityInspectionRelease[]
+
+  @@index([salesOrderId])
+  @@index([salesOrderItemId])
+  @@index([projectId])
+  @@index([manualId])
+  @@index([productItemId])
+  @@index([routeType])
+  @@index([routeStatus])
+  @@index([status])
+  @@index([buyerEntity])
+  @@index([payerEntity])
+  @@index([consigneeEntity])
+  @@index([finalCustomer])
+  @@index([finalUseFactory])
+  @@index([domesticReceiver])
+  @@index([domesticProcessor])
+  @@index([destinationCountry])
+  @@index([tradeTerm])
+  @@index([plannedExportDate])
+  @@map("sales_order_export_routes")
+}
+
+model ShippingNode {
+  id                               String    @id @default(cuid())
+  nodeNo                           String    @unique
+  shipmentRefNo                    String
+  salesOrderExportRouteId          String
+  salesOrderExportRouteNoSnapshot  String
+  exportBatchId                    String?
+  exportBatchNoSnapshot            String?
+  carrierId                        String?
+  carrierNameSnapshot              String?
+  responsibleUserId                String?
+  nodeType                         String
+  nodeName                         String
+  legType                          String    @default("international_main_carriage")
+  sequence                         Int
+  nodeStatus                       String    @default("未开始")
+  status                           String    @default("启用")
+  plannedAt                        DateTime
+  actualAt                         DateTime?
+  timeZone                         String    @default("Asia/Shanghai")
+  responsibleDepartment            String
+  responsibleParty                 String?
+  transportMode                    String?
+  originPort                       String?
+  destinationPort                  String?
+  transitPort                      String?
+  location                         String?
+  bookingNo                        String?
+  vesselName                       String?
+  voyageNo                         String?
+  billOfLadingNo                   String?
+  containerNo                      String?
+  sealNo                           String?
+  logisticsNo                      String?
+  documentStatus                   String?
+  documentRequirement              String?
+  isCritical                       Boolean   @default(false)
+  riskLevel                        String    @default("低")
+  riskNote                         String?
+  delayReason                      String?
+  exceptionNote                    String?
+  remark                           String?
+  createdById                      String?
+  updatedById                      String?
+  deletedAt                        DateTime?
+  createdAt                        DateTime  @default(now())
+  updatedAt                        DateTime  @updatedAt
+
+  salesOrderExportRoute SalesOrderExportRoute @relation(fields: [salesOrderExportRouteId], references: [id])
+  exportBatch           ExportBatch?          @relation(fields: [exportBatchId], references: [id])
+  carrier               Carrier?              @relation(fields: [carrierId], references: [id])
+  responsibleUser       User?                 @relation("ShippingNodeResponsibleUser", fields: [responsibleUserId], references: [id])
+  creator               User?                 @relation("ShippingNodeCreator", fields: [createdById], references: [id])
+  updater               User?                 @relation("ShippingNodeUpdater", fields: [updatedById], references: [id])
+  insuranceRecords      InsuranceRecord[]
+
+  @@index([shipmentRefNo])
+  @@index([salesOrderExportRouteId])
+  @@index([exportBatchId])
+  @@index([carrierId])
+  @@index([responsibleUserId])
+  @@index([nodeType])
+  @@index([nodeStatus])
+  @@index([plannedAt])
+  @@index([status])
+  @@map("shipping_nodes")
+}
+
+model InsuranceRecord {
+  id                                String    @id @default(cuid())
+  insuranceRecordNo                 String    @unique
+  insuranceType                     String
+  insuranceStatus                   String    @default("草稿")
+  documentStatus                    String    @default("未准备")
+  claimStatus                       String    @default("无索赔")
+  status                            String    @default("启用")
+  salesOrderExportRouteId           String
+  salesOrderExportRouteNoSnapshot   String
+  exportBatchId                     String?
+  exportBatchNoSnapshot             String?
+  shippingNodeId                    String?
+  shippingNodeNoSnapshot            String?
+  shipmentRefNoSnapshot             String?
+  responsibleUserId                 String?
+  insurerName                       String?
+  brokerName                        String?
+  applicantParty                    String?
+  insuredParty                      String?
+  beneficiaryParty                  String?
+  insuranceResponsibleParty         String?
+  responsibleDepartment             String
+  policyNo                          String?
+  certificateNo                     String?
+  policyIssuedAt                    DateTime?
+  policyEffectiveAt                 DateTime?
+  coverageStartAt                   DateTime?
+  coverageEndAt                     DateTime?
+  insuredAmount                     Decimal?
+  insuredCurrency                   String?
+  coverageRate                      Decimal?
+  premiumAmount                     Decimal?
+  premiumCurrency                   String?
+  deductibleNote                    String?
+  coverageClause                    String?
+  coverageScope                     String?
+  additionalCoverage                String?
+  originPlace                       String?
+  destinationPlace                  String?
+  transportMode                     String?
+  vesselName                        String?
+  voyageNo                          String?
+  billOfLadingNo                    String?
+  containerNo                       String?
+  policyDocumentRef                 String?
+  certificateDocumentRef            String?
+  invoiceDocumentRef                String?
+  claimDocumentRef                  String?
+  documentRequirement               String?
+  claimAmount                       Decimal?
+  claimCurrency                     String?
+  claimNote                         String?
+  isCritical                        Boolean   @default(false)
+  riskLevel                         String    @default("低")
+  riskNote                          String?
+  exceptionNote                     String?
+  remark                            String?
+  createdById                       String?
+  updatedById                       String?
+  deletedAt                         DateTime?
+  createdAt                         DateTime  @default(now())
+  updatedAt                         DateTime  @updatedAt
+
+  salesOrderExportRoute SalesOrderExportRoute @relation(fields: [salesOrderExportRouteId], references: [id])
+  exportBatch           ExportBatch?          @relation(fields: [exportBatchId], references: [id])
+  shippingNode          ShippingNode?         @relation(fields: [shippingNodeId], references: [id])
+  responsibleUser       User?                 @relation("InsuranceRecordResponsibleUser", fields: [responsibleUserId], references: [id])
+  creator               User?                 @relation("InsuranceRecordCreatedBy", fields: [createdById], references: [id])
+  updater               User?                 @relation("InsuranceRecordUpdatedBy", fields: [updatedById], references: [id])
+
+  @@index([policyNo])
+  @@index([salesOrderExportRouteId])
+  @@index([exportBatchId])
+  @@index([shippingNodeId])
+  @@index([shipmentRefNoSnapshot])
+  @@index([responsibleUserId])
+  @@index([insuranceStatus])
+  @@index([documentStatus])
+  @@index([claimStatus])
+  @@index([coverageEndAt])
+  @@index([riskLevel])
+  @@index([status])
+  @@map("insurance_records")
+}
+
+model ImportBatch {
+  id                String    @id @default(cuid())
+  importBatchNo     String    @unique
+  manualId          String
+  materialId        String
+  projectId         String?
+  supplierId        String?
+  carrierId         String?
+  supplierName      String
+  carrierNameSnapshot String?
+  sourceCountry     String?
+  transportMode     String?
+  logisticsNo       String?
+  plannedQuantity   Decimal   @default(0)
+  declaredQuantity  Decimal   @default(0)
+  inboundQuantity   Decimal   @default(0)
+  unit              String
+  declarationNo     String?
+  declaredAt        DateTime?
+  expectedArrivalAt DateTime?
+  inboundAt         DateTime?
+  status            String
+  inboundStatus     String
+  attachmentStatus  String?
+  purchaseOwnerId   String?
+  customsOwnerId    String?
+  warehouseOwnerId  String?
+  remark            String?
+  deletedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  manual               ProcessingManual      @relation(fields: [manualId], references: [id])
+  material             Material              @relation(fields: [materialId], references: [id])
+  project              Project?              @relation(fields: [projectId], references: [id])
+  supplier             Supplier?             @relation(fields: [supplierId], references: [id])
+  carrier              Carrier?              @relation(fields: [carrierId], references: [id])
+  purchaseOwner        User?                 @relation("ImportBatchPurchaseOwner", fields: [purchaseOwnerId], references: [id])
+  customsOwner         User?                 @relation("ImportBatchCustomsOwner", fields: [customsOwnerId], references: [id])
+  warehouseOwner       User?                 @relation("ImportBatchWarehouseOwner", fields: [warehouseOwnerId], references: [id])
+  supplierLabelRecords SupplierLabelRecord[]
+  internalQrCodes      InternalQrCode[]
+  scanEvents           ScanEvent[]
+  importProcurements   ImportProcurement[] @relation("ImportProcurementLinkedImportBatch")
+  purchaseAllocations  ImportProcurementAllocation[]
+  qualityInspectionReports QualityInspectionReport[]
+  qualityInspectionReleases QualityInspectionRelease[]
+  exceptionCases ExceptionHandlingCase[]
+
+  @@index([manualId])
+  @@index([materialId])
+  @@index([projectId])
+  @@index([supplierId])
+  @@index([carrierId])
+  @@index([status])
+  @@index([inboundStatus])
+  @@map("import_batches")
+}
+
+model ImportProcurement {
+  id                         String    @id @default(cuid())
+  planNo                     String    @unique
+  manualId                   String
+  salesOrderId               String?
+  supplierId                 String
+  carrierId                  String?
+  buyerName                  String?
+  supplierContractNo         String?
+  logisticsNo                String?
+  transportMode              String?
+  departurePort              String?
+  destinationPort            String?
+  expectedDepartureDate      DateTime?
+  actualDepartureDate        DateTime?
+  expectedArrivalPortDate    DateTime?
+  actualArrivalPortDate      DateTime?
+  expectedFactoryArrivalDate DateTime?
+  actualFactoryArrivalDate   DateTime?
+  procurementStatus          String    @default("草稿")
+  transportStatus            String    @default("未发运")
+  customsStatus              String    @default("未开始")
+  documentStatus             String    @default("待补充")
+  linkedImportBatchId        String?
+  ownerId                    String?
+  customsOwnerId             String?
+  warehouseOwnerId           String?
+  priority                   String    @default("中")
+  riskLevel                  String    @default("无")
+  remark                     String?
+  status                     String    @default("启用")
+  deletedAt                  DateTime?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+
+  manual            ProcessingManual @relation(fields: [manualId], references: [id])
+  salesOrder        SalesOrder?      @relation(fields: [salesOrderId], references: [id])
+  supplier          Supplier         @relation(fields: [supplierId], references: [id])
+  carrier           Carrier?         @relation(fields: [carrierId], references: [id])
+  linkedImportBatch ImportBatch?     @relation("ImportProcurementLinkedImportBatch", fields: [linkedImportBatchId], references: [id])
+  owner             User?            @relation("ImportProcurementOwner", fields: [ownerId], references: [id])
+  customsOwner      User?            @relation("ImportProcurementCustomsOwner", fields: [customsOwnerId], references: [id])
+  warehouseOwner    User?            @relation("ImportProcurementWarehouseOwner", fields: [warehouseOwnerId], references: [id])
+  items             ImportProcurementItem[]
+  qualityInspectionReports QualityInspectionReport[]
+  exceptionCases ExceptionHandlingCase[]
+
+  @@index([manualId])
+  @@index([salesOrderId])
+  @@index([supplierId])
+  @@index([carrierId])
+  @@index([linkedImportBatchId])
+  @@index([procurementStatus])
+  @@index([transportStatus])
+  @@index([customsStatus])
+  @@index([documentStatus])
+  @@index([priority])
+  @@index([riskLevel])
+  @@index([status])
+  @@index([expectedArrivalPortDate])
+  @@index([expectedFactoryArrivalDate])
+  @@map("import_procurements")
+}
+
+model ImportProcurementItem {
+  id                   String    @id @default(cuid())
+  procurementId        String
+  materialId           String
+  salesOrderItemId     String?
+  batchCodeId          String?
+  plannedQuantity      Decimal   @default(0)
+  shippedQuantity      Decimal   @default(0)
+  arrivedQuantity      Decimal   @default(0)
+  linkedImportQuantity Decimal   @default(0)
+  unit                 String
+  supplierBatchNo      String?
+  packageCount         Int?
+  packageSpec          String?
+  itemStatus           String    @default("待采购")
+  remark               String?
+  status               String    @default("启用")
+  deletedAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  procurement    ImportProcurement @relation(fields: [procurementId], references: [id])
+  material       Material          @relation(fields: [materialId], references: [id])
+  salesOrderItem SalesOrderItem?   @relation(fields: [salesOrderItemId], references: [id])
+  batchCode      BatchCode?        @relation(fields: [batchCodeId], references: [id])
+
+  allocations    ImportProcurementAllocation[]
+
+  @@index([procurementId])
+  @@index([materialId])
+  @@index([salesOrderItemId])
+  @@index([batchCodeId])
+  @@index([itemStatus])
+  @@index([status])
+  @@map("import_procurement_items")
+}
+
+model ImportProcurementAllocation {
+  id                Int     @id @default(autoincrement())
+  procurementItemId String
+  importBatchId     String
+  manualId          String
+  materialId        String
+  quantity          Decimal
+  unit              String
+  createdAt         DateTime @default(now())
+
+  procurementItem ImportProcurementItem @relation(fields: [procurementItemId], references: [id], onDelete: Restrict)
+  importBatch     ImportBatch @relation(fields: [importBatchId], references: [id], onDelete: Restrict)
+
+  @@unique([procurementItemId, importBatchId])
+  @@index([importBatchId, id])
+  @@map("import_procurement_allocations")
+}
+
+
+model QualityInspectionReport {
+  id                        String    @id @default(cuid())
+  reportNo                  String    @unique
+  inspectionType            String
+  inspectionObjectType      String
+  manualId                  String?
+  batchCodeId               String?
+  materialId                String?
+  productItemId             String?
+  supplierId                String?
+  importProcurementId       String?
+  importBatchId             String?
+  productionRecordId        String?
+  exportBatchId             String?
+  relatedBusinessNoSnapshot String?
+  sampleDate                DateTime?
+  inspectionDate            DateTime?
+  inspectorId               String?
+  reviewerId                String?
+  inspectionStatus          String    @default("待检")
+  qualityConclusion         String    @default("待判定")
+  qualityGrade              String?
+  releaseStatus             String    @default("未放行")
+  reportFileNote            String?
+  abnormalNote              String?
+  disposalSuggestion        String?
+  remark                    String?
+  status                    String    @default("启用")
+  createdBy                 String?
+  updatedBy                 String?
+  deletedAt                 DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  manual            ProcessingManual? @relation(fields: [manualId], references: [id])
+  batchCode         BatchCode?        @relation(fields: [batchCodeId], references: [id])
+  material          Material?         @relation(fields: [materialId], references: [id])
+  productItem       ProductItem?      @relation(fields: [productItemId], references: [id])
+  supplier          Supplier?         @relation(fields: [supplierId], references: [id])
+  importProcurement ImportProcurement? @relation(fields: [importProcurementId], references: [id])
+  importBatch       ImportBatch?      @relation(fields: [importBatchId], references: [id])
+  productionRecord  ProductionRecord? @relation(fields: [productionRecordId], references: [id])
+  exportBatch       ExportBatch?      @relation(fields: [exportBatchId], references: [id])
+  inspector         User?             @relation("QualityInspectionInspector", fields: [inspectorId], references: [id])
+  reviewer          User?             @relation("QualityInspectionReviewer", fields: [reviewerId], references: [id])
+  items             QualityInspectionItem[]
+  releases          QualityInspectionRelease[]
+  exceptionCases    ExceptionHandlingCase[]
+
+  @@index([manualId])
+  @@index([batchCodeId])
+  @@index([materialId])
+  @@index([productItemId])
+  @@index([supplierId])
+  @@index([importProcurementId])
+  @@index([importBatchId])
+  @@index([productionRecordId])
+  @@index([exportBatchId])
+  @@index([inspectionType])
+  @@index([inspectionObjectType])
+  @@index([inspectionStatus])
+  @@index([qualityConclusion])
+  @@index([releaseStatus])
+  @@index([status])
+  @@index([inspectionDate])
+  @@map("quality_inspection_reports")
+}
+
+model QualityInspectionItem {
+  id                  String    @id @default(cuid())
+  reportId            String
+  itemName            String
+  standardRequirement String?
+  measuredValue       String?
+  unit                String?
+  result              String    @default("待判定")
+  method              String?
+  remark              String?
+  sortOrder           Int       @default(0)
+  status              String    @default("启用")
+  deletedAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  report QualityInspectionReport @relation(fields: [reportId], references: [id])
+
+  @@index([reportId])
+  @@index([result])
+  @@index([status])
+  @@index([sortOrder])
+  @@map("quality_inspection_items")
+}
+
+model QualityInspectionRelease {
+  id                                  String    @id @default(cuid())
+  releaseNo                           String    @unique
+  releaseType                         String
+  releaseStatus                       String    @default("草稿")
+  releaseDecision                     String    @default("未决定")
+  status                              String    @default("启用")
+  qualityInspectionReportId           String
+  importBatchId                       String?
+  exportBatchId                       String?
+  salesOrderExportRouteId             String?
+  batchCodeId                         String?
+  qualityInspectionReportNoSnapshot   String
+  importBatchNoSnapshot               String?
+  exportBatchNoSnapshot               String?
+  salesOrderExportRouteNoSnapshot     String?
+  batchCodeSnapshot                   String?
+  productNameSnapshot                 String?
+  inspectionStatusSnapshot            String
+  qualityConclusionSnapshot           String
+  reportReleaseStatusSnapshot         String?
+  qualityResponsibleDepartment        String
+  responsibleUserId                   String?
+  releaseBasis                        String?
+  decisionReason                      String?
+  conditionalRequirements             String?
+  deviationAcceptanceNote             String?
+  validFrom                           DateTime?
+  validUntil                          DateTime?
+  submittedById                       String?
+  submittedByNameSnapshot             String?
+  submittedAt                         DateTime?
+  decidedById                         String?
+  decidedByNameSnapshot               String?
+  decidedAt                           DateTime?
+  revokedById                         String?
+  revokedByNameSnapshot               String?
+  revokedAt                           DateTime?
+  revocationReason                    String?
+  releaseDocumentRef                  String?
+  coaReference                        String?
+  customerApprovalReference           String?
+  exceptionCaseReference              String?
+  riskLevel                           String    @default("低")
+  riskNote                            String?
+  isCritical                          Boolean   @default(false)
+  remark                              String?
+  createdById                         String?
+  updatedById                         String?
+  deletedAt                           DateTime?
+  createdAt                           DateTime  @default(now())
+  updatedAt                           DateTime  @updatedAt
+
+  qualityInspectionReport QualityInspectionReport @relation(fields: [qualityInspectionReportId], references: [id])
+  importBatch             ImportBatch?             @relation(fields: [importBatchId], references: [id])
+  exportBatch             ExportBatch?             @relation(fields: [exportBatchId], references: [id])
+  salesOrderExportRoute   SalesOrderExportRoute?   @relation(fields: [salesOrderExportRouteId], references: [id])
+  batchCode               BatchCode?               @relation(fields: [batchCodeId], references: [id])
+  responsibleUser         User?                    @relation("QualityInspectionReleaseResponsibleUser", fields: [responsibleUserId], references: [id])
+  submittedBy             User?                    @relation("QualityInspectionReleaseSubmittedBy", fields: [submittedById], references: [id])
+  decidedBy               User?                    @relation("QualityInspectionReleaseDecidedBy", fields: [decidedById], references: [id])
+  revokedBy               User?                    @relation("QualityInspectionReleaseRevokedBy", fields: [revokedById], references: [id])
+  creator                 User?                    @relation("QualityInspectionReleaseCreatedBy", fields: [createdById], references: [id])
+  updater                 User?                    @relation("QualityInspectionReleaseUpdatedBy", fields: [updatedById], references: [id])
+
+  @@index([qualityInspectionReportId])
+  @@index([importBatchId])
+  @@index([exportBatchId])
+  @@index([salesOrderExportRouteId])
+  @@index([batchCodeId])
+  @@index([responsibleUserId])
+  @@index([releaseType])
+  @@index([releaseStatus])
+  @@index([releaseDecision])
+  @@index([decidedAt])
+  @@index([validUntil])
+  @@index([riskLevel])
+  @@index([status])
+  @@map("quality_inspection_releases")
+}
+
+model ExceptionHandlingCase {
+  id                        String    @id @default(cuid())
+  caseNo                    String    @unique
+  caseTitle                 String
+  exceptionType             String    @default("质量异常")
+  exceptionSource           String    @default("人工登记")
+  severityLevel             String    @default("中")
+  manualId                  String?
+  salesOrderId              String?
+  qualityInspectionId       String?
+  batchCodeId               String?
+  importProcurementId       String?
+  importBatchId             String?
+  inventoryMovementId       String?
+  outsourcingOrderId        String?
+  productionRecordId        String?
+  exportBatchId             String?
+  relatedBusinessNoSnapshot String?
+  materialId                String?
+  productItemId             String?
+  batchCodeTextSnapshot     String?
+  discoveredAt              DateTime
+  discoveredById            String?
+  responsibleDepartment     String
+  responsibleUserId         String?
+  requiredResolutionDate    DateTime?
+  caseStatus                String    @default("草稿")
+  nonconformingDisposition  String    @default("人工复核")
+  qualityImpactLevel        String    @default("中")
+  customsImpactLevel        String    @default("无")
+  inventoryImpactLevel      String    @default("无")
+  customerImpactLevel       String    @default("无")
+  description               String?
+  rootCause                 String?
+  temporaryAction           String?
+  correctiveAction          String?
+  preventiveAction          String?
+  finalConclusion           String?
+  closeReason               String?
+  closedAt                  DateTime?
+  closedById                String?
+  remark                    String?
+  status                    String    @default("启用")
+  createdBy                 String?
+  updatedBy                 String?
+  deletedAt                 DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  manual            ProcessingManual?       @relation(fields: [manualId], references: [id])
+  salesOrder        SalesOrder?             @relation(fields: [salesOrderId], references: [id])
+  qualityInspection QualityInspectionReport? @relation(fields: [qualityInspectionId], references: [id])
+  batchCode         BatchCode?              @relation(fields: [batchCodeId], references: [id])
+  importProcurement ImportProcurement?      @relation(fields: [importProcurementId], references: [id])
+  importBatch       ImportBatch?            @relation(fields: [importBatchId], references: [id])
+  inventoryMovement InventoryMovement?      @relation(fields: [inventoryMovementId], references: [id])
+  outsourcingOrder  OutsourcingOrder?       @relation(fields: [outsourcingOrderId], references: [id])
+  productionRecord  ProductionRecord?       @relation(fields: [productionRecordId], references: [id])
+  exportBatch       ExportBatch?            @relation(fields: [exportBatchId], references: [id])
+  material          Material?               @relation(fields: [materialId], references: [id])
+  productItem       ProductItem?            @relation(fields: [productItemId], references: [id])
+  discoveredBy      User?                   @relation("ExceptionCaseDiscoverer", fields: [discoveredById], references: [id])
+  responsibleUser   User?                   @relation("ExceptionCaseResponsible", fields: [responsibleUserId], references: [id])
+  closedBy          User?                   @relation("ExceptionCaseCloser", fields: [closedById], references: [id])
+  actions           ExceptionHandlingAction[]
+
+  @@index([manualId])
+  @@index([salesOrderId])
+  @@index([qualityInspectionId])
+  @@index([batchCodeId])
+  @@index([importProcurementId])
+  @@index([importBatchId])
+  @@index([inventoryMovementId])
+  @@index([outsourcingOrderId])
+  @@index([productionRecordId])
+  @@index([exportBatchId])
+  @@index([materialId])
+  @@index([productItemId])
+  @@index([exceptionType])
+  @@index([exceptionSource])
+  @@index([severityLevel])
+  @@index([caseStatus])
+  @@index([responsibleDepartment])
+  @@index([responsibleUserId])
+  @@index([requiredResolutionDate])
+  @@index([status])
+  @@map("exception_handling_cases")
+}
+
+model ExceptionHandlingAction {
+  id             String    @id @default(cuid())
+  caseId         String
+  actionType     String    @default("登记")
+  actionDate     DateTime
+  operatorId     String?
+  department     String?
+  actionContent  String
+  resultStatus   String    @default("已完成")
+  nextAction     String?
+  attachmentNote String?
+  remark         String?
+  status         String    @default("启用")
+  createdBy      String?
+  updatedBy      String?
+  deletedAt      DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  caseRecord ExceptionHandlingCase @relation(fields: [caseId], references: [id])
+  operator User?                 @relation("ExceptionActionOperator", fields: [operatorId], references: [id])
+
+  @@index([caseId])
+  @@index([operatorId])
+  @@index([actionType])
+  @@index([resultStatus])
+  @@index([status])
+  @@index([actionDate])
+  @@map("exception_handling_actions")
+}
+
+model InventoryMovement {
+  id                   String    @id @default(cuid())
+  movementNo           String    @unique
+  manualId             String
+  itemKind             String
+  materialId           String?
+  productItemId        String?
+  movementType         String
+  direction            String
+  quantity             Decimal   @default(0)
+  unit                 String
+  stockLocation        String
+  warehouseId          String?
+  storageLocationId    String?
+  warehouseNameSnapshot String?
+  storageLocationNameSnapshot String?
+  sourceModule         String
+  sourceId             String?
+  sourceNo             String
+  movementAt           DateTime
+  confirmedById        String?
+  confirmedAt          DateTime?
+  affectsManualBalance Boolean   @default(true)
+  status               String
+  adjustmentReason     String?
+  remark               String?
+  deletedAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  manual                   ProcessingManual          @relation(fields: [manualId], references: [id])
+  material                 Material?                 @relation(fields: [materialId], references: [id])
+  productItem              ProductItem?              @relation(fields: [productItemId], references: [id])
+  warehouse                Warehouse?                @relation(fields: [warehouseId], references: [id])
+  storageLocation          StorageLocation?          @relation(fields: [storageLocationId], references: [id])
+  confirmedBy              User?                     @relation("InventoryMovementConfirmer", fields: [confirmedById], references: [id])
+  outsourcingIssueItems    OutsourcingIssueItem[]    @relation("OutsourcingIssueInventoryMovement")
+  outsourcingReturnItems   OutsourcingReturnItem[]   @relation("OutsourcingReturnInventoryMovement")
+  productionInputItems     ProductionInputItem[]     @relation("ProductionInputInventoryMovement")
+  productionOutputItems    ProductionOutputItem[]    @relation("ProductionOutputInventoryMovement")
+  exportBatchItems         ExportBatchItem[]         @relation("ExportBatchItemInventoryMovement")
+  scanEvents               ScanEvent[]
+  scanEventConfirmations   ScanEventConfirmation[]
+  originalReversalRecords  InventoryReversalRecord[] @relation("OriginalInventoryMovementReversals")
+  generatedReversalRecords InventoryReversalRecord[] @relation("GeneratedInventoryMovementReversals")
+  qrStatusChangeRecords    QrStatusChangeRecord[]
+  exceptionCases           ExceptionHandlingCase[]
+
+  @@index([manualId])
+  @@index([materialId])
+  @@index([productItemId])
+  @@index([warehouseId])
+  @@index([storageLocationId])
+  @@index([movementType])
+  @@index([status])
+  @@index([sourceModule, sourceNo])
+  @@map("inventory_movements")
+}
+
+model OutsourcingOrder {
+  id                      String    @id @default(cuid())
+  outsourcingNo           String    @unique
+  manualId                String
+  routeTemplateId         String?
+  outsourcingCompanyName  String
+  outsourcingFilingStatus String
+  issueDate               DateTime?
+  expectedReturnDate      DateTime?
+  status                  String
+  lossReason              String?
+  processConfirmStatus    String
+  customsConfirmStatus    String
+  processConfirmedById    String?
+  customsConfirmedById    String?
+  processConfirmedAt      DateTime?
+  customsConfirmedAt      DateTime?
+  remark                  String?
+  deletedAt               DateTime?
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  manual             ProcessingManual        @relation(fields: [manualId], references: [id])
+  routeTemplate      RouteTemplate?          @relation(fields: [routeTemplateId], references: [id])
+  processConfirmedBy User?                   @relation("OutsourcingOrderProcessConfirmer", fields: [processConfirmedById], references: [id])
+  customsConfirmedBy User?                   @relation("OutsourcingOrderCustomsConfirmer", fields: [customsConfirmedById], references: [id])
+  issueItems         OutsourcingIssueItem[]
+  returnItems        OutsourcingReturnItem[]
+  returnPlans        OutsourcingReturnPlan[]
+  scanEvents         ScanEvent[]
+  exceptionCases     ExceptionHandlingCase[]
+
+  @@index([manualId])
+  @@index([routeTemplateId])
+  @@index([outsourcingFilingStatus])
+  @@index([status])
+  @@index([expectedReturnDate])
+  @@map("outsourcing_orders")
+}
+
+model OutsourcingReturnPlan {
+  id                 String          @id @default(cuid())
+  outsourcingOrderId String
+  productItemId      String
+  expectedQuantity   Decimal
+  unit               String
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+  outsourcingOrder   OutsourcingOrder @relation(fields: [outsourcingOrderId], references: [id])
+  productItem        ProductItem      @relation(fields: [productItemId], references: [id])
+
+  @@unique([outsourcingOrderId, productItemId])
+  @@map("outsourcing_return_plans")
+}
+
+model OutsourcingIssueItem {
+  id                  String    @id @default(cuid())
+  outsourcingOrderId  String
+  materialId          String
+  issueQuantity       Decimal   @default(0)
+  unit                String
+  stockLocation       String?
+  inventoryMovementId String?
+  remark              String?
+  deletedAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  outsourcingOrder  OutsourcingOrder   @relation(fields: [outsourcingOrderId], references: [id])
+  material          Material           @relation(fields: [materialId], references: [id])
+  inventoryMovement InventoryMovement? @relation("OutsourcingIssueInventoryMovement", fields: [inventoryMovementId], references: [id])
+
+  @@index([outsourcingOrderId])
+  @@index([materialId])
+  @@index([inventoryMovementId])
+  @@map("outsourcing_issue_items")
+}
+
+model OutsourcingReturnItem {
+  factoryHandoffAllocations FactoryHandoffAllocation[]
+  id                        String    @id @default(cuid())
+  outsourcingOrderId        String
+  productItemId             String
+  returnQuantity            Decimal   @default(0)
+  confirmedLossQuantity     Decimal   @default(0)
+  pendingDifferenceQuantity Decimal   @default(0)
+  unit                      String
+  returnDate                DateTime?
+  inboundLocation           String?
+  inventoryMovementId       String?
+  remark                    String?
+  deletedAt                 DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  outsourcingOrder  OutsourcingOrder   @relation(fields: [outsourcingOrderId], references: [id])
+  productItem       ProductItem        @relation(fields: [productItemId], references: [id])
+  inventoryMovement InventoryMovement? @relation("OutsourcingReturnInventoryMovement", fields: [inventoryMovementId], references: [id])
+
+  @@index([outsourcingOrderId])
+  @@index([productItemId])
+  @@index([inventoryMovementId])
+  @@index([returnDate])
+  @@map("outsourcing_return_items")
+}
+
+model ProductionRecord {
+  incomingCarryLinks MaterialCarryLink[]
+  factoryHandoffAllocations FactoryHandoffAllocation[]
+  id                   String    @id @default(cuid())
+  productionNo         String    @unique
+  manualId             String
+  routeTemplateId      String?
+  productionStage      String
+  productionDate       DateTime?
+  productionBatchNo    String?
+  status               String
+  consumptionId        String?
+  processConfirmStatus String
+  customsConfirmStatus String
+  processConfirmedById String?
+  customsConfirmedById String?
+  processConfirmedAt   DateTime?
+  customsConfirmedAt   DateTime?
+  lossReason           String?
+  remark               String?
+  deletedAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  manual             ProcessingManual       @relation(fields: [manualId], references: [id])
+  routeTemplate      RouteTemplate?         @relation(fields: [routeTemplateId], references: [id])
+  consumption        Consumption?           @relation(fields: [consumptionId], references: [id])
+  processConfirmedBy User?                  @relation("ProductionRecordProcessConfirmer", fields: [processConfirmedById], references: [id])
+  customsConfirmedBy User?                  @relation("ProductionRecordCustomsConfirmer", fields: [customsConfirmedById], references: [id])
+  materialReviews    ProductionMaterialReview[]
+  inputItems         ProductionInputItem[]
+  outputItems        ProductionOutputItem[]
+  scanEvents         ScanEvent[]
+  qualityInspectionReports QualityInspectionReport[]
+  exceptionCases     ExceptionHandlingCase[]
+
+  @@index([manualId])
+  @@index([routeTemplateId])
+  @@index([consumptionId])
+  @@index([productionStage])
+  @@index([status])
+  @@index([productionDate])
+  @@map("production_records")
+}
+
+model ProductionInputItem {
+  factoryHandoffAllocations FactoryHandoffAllocation[]
+  id                  String    @id @default(cuid())
+  productionRecordId  String
+  itemKind            String
+  materialId          String?
+  productItemId       String?
+  inputQuantity       Decimal   @default(0)
+  unit                String
+  sourceStockLocation String?
+  inventoryMovementId String?
+  remark              String?
+  deletedAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  productionRecord  ProductionRecord   @relation(fields: [productionRecordId], references: [id])
+  material          Material?          @relation(fields: [materialId], references: [id])
+  productItem       ProductItem?       @relation(fields: [productItemId], references: [id])
+  inventoryMovement InventoryMovement? @relation("ProductionInputInventoryMovement", fields: [inventoryMovementId], references: [id])
+
+  @@index([productionRecordId])
+  @@index([materialId])
+  @@index([productItemId])
+  @@index([inventoryMovementId])
+  @@map("production_input_items")
+}
+
+model ProductionOutputItem {
+  id                   String    @id @default(cuid())
+  productionRecordId   String
+  productItemId        String
+  outputQuantity       Decimal   @default(0)
+  unit                 String
+  inboundLocation      String?
+  isFinalExportProduct Boolean   @default(false)
+  inventoryMovementId  String?
+  remark               String?
+  deletedAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  productionRecord  ProductionRecord   @relation(fields: [productionRecordId], references: [id])
+  productItem       ProductItem        @relation(fields: [productItemId], references: [id])
+  inventoryMovement InventoryMovement? @relation("ProductionOutputInventoryMovement", fields: [inventoryMovementId], references: [id])
+
+  @@index([productionRecordId])
+  @@index([productItemId])
+  @@index([inventoryMovementId])
+  @@map("production_output_items")
+}
+
+model ExportBatch {
+  id                         String    @id @default(cuid())
+  exportBatchNo              String    @unique
+  manualId                   String
+  projectId                  String?
+  customerId                 String?
+  salesOrderId               String?
+  salesOrderNoSnapshot       String?
+  salesOrderExportRouteId    String?
+  salesOrderExportRouteNoSnapshot String?
+  buyerName                  String?
+  destinationCountryOrRegion String?
+  tradeTerm                  String?
+  exportStatus               String    @default("待出库")
+  customsDeclarationStatus   String    @default("待报关")
+  documentStatus             String    @default("待准备")
+  plannedExportDate          DateTime?
+  actualExportDate           DateTime?
+  outboundDate               DateTime?
+  declarationNo              String?
+  transportMode              String?
+  logisticsNo                String?
+  stockLocation              String?
+  customsConfirmedById       String?
+  customsConfirmedAt         DateTime?
+  remark                     String?
+  deletedAt                  DateTime?
+  createdAt                  DateTime  @default(now())
+  updatedAt                  DateTime  @updatedAt
+
+  manual             ProcessingManual  @relation(fields: [manualId], references: [id])
+  project            Project?          @relation(fields: [projectId], references: [id])
+  customer           Customer?         @relation(fields: [customerId], references: [id])
+  salesOrder         SalesOrder?       @relation(fields: [salesOrderId], references: [id])
+  salesOrderExportRoute SalesOrderExportRoute? @relation(fields: [salesOrderExportRouteId], references: [id])
+  customsConfirmedBy User?             @relation("ExportBatchCustomsConfirmer", fields: [customsConfirmedById], references: [id])
+  items              ExportBatchItem[]
+  internalQrCodes    InternalQrCode[]
+  scanEvents         ScanEvent[]
+  qualityInspectionReports QualityInspectionReport[]
+  exceptionCases     ExceptionHandlingCase[]
+  shippingNodes      ShippingNode[]
+  insuranceRecords   InsuranceRecord[]
+  qualityInspectionReleases QualityInspectionRelease[]
+
+  @@index([manualId])
+  @@index([projectId])
+  @@index([customerId])
+  @@index([salesOrderId])
+  @@index([salesOrderExportRouteId])
+  @@index([exportStatus])
+  @@index([customsDeclarationStatus])
+  @@index([documentStatus])
+  @@index([plannedExportDate])
+  @@index([actualExportDate])
+  @@map("export_batches")
+}
+
+model ExportBatchItem {
+  id                  String    @id @default(cuid())
+  exportBatchId       String
+  productItemId       String
+  salesOrderItemId     String?
+  salesOrderItemProductSnapshot String?
+  exportQuantity      Decimal   @default(0)
+  unit                String
+  stockLocation       String?
+  grossWeight         Decimal?
+  netWeight           Decimal?
+  packageCount        Int?
+  packageType         String?
+  inventoryMovementId String?
+  remark              String?
+  deletedAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  exportBatch       ExportBatch        @relation(fields: [exportBatchId], references: [id])
+  productItem       ProductItem        @relation(fields: [productItemId], references: [id])
+  salesOrderItem    SalesOrderItem?    @relation(fields: [salesOrderItemId], references: [id])
+  inventoryMovement InventoryMovement? @relation("ExportBatchItemInventoryMovement", fields: [inventoryMovementId], references: [id])
+
+  @@index([exportBatchId])
+  @@index([productItemId])
+  @@index([salesOrderItemId])
+  @@index([inventoryMovementId])
+  @@map("export_batch_items")
+}
+
+model RouteTemplate {
+  id                  String    @id @default(cuid())
+  name                String
+  applicableProductId String
+  status              String    @default("启用")
+  remark              String?
+  deletedAt           DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  applicableProduct ProductItem         @relation(fields: [applicableProductId], references: [id])
+  steps             RouteTemplateStep[]
+  flowRecords       ManualFlowRecord[]
+  outsourcingOrders OutsourcingOrder[]
+  productionRecords ProductionRecord[]
+
+  @@map("route_templates")
+}
+
+model RouteTemplateStep {
+  id                        String    @id @default(cuid())
+  routeTemplateId           String
+  processStage              String
+  sequence                  Int
+  processingLocation        String
+  processingEnterprise      String
+  isOutsourcedNode          Boolean   @default(false)
+  inputMaterialNote         String
+  outputMaterialNote        String
+  intermediateItemType      String?
+  particleType              String
+  isPhysicalMixing          Boolean   @default(false)
+  particleRatio             String?
+  involvesBondedSupervision Boolean   @default(false)
+  filingDescription         String
+  status                    String    @default("启用")
+  deletedAt                 DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  routeTemplate RouteTemplate @relation(fields: [routeTemplateId], references: [id])
+
+  @@map("route_template_steps")
+}
+
+model ManualFlowRecord {
+  id                        String    @id @default(cuid())
+  manualId                  String
+  routeTemplateId           String
+  flowStage                 String
+  processingEnterprise      String
+  inputMaterialNote         String
+  outputMaterialNote        String
+  isOutsourcedProcessing    Boolean   @default(false)
+  involvesBondedSupervision Boolean   @default(false)
+  consumptionVersion        String?
+  simplifiedQuantityNote    String?
+  remark                    String?
+  deletedAt                 DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  manual        ProcessingManual @relation(fields: [manualId], references: [id])
+  routeTemplate RouteTemplate    @relation(fields: [routeTemplateId], references: [id])
+
+  @@map("manual_flow_records")
+}
+
+model Consumption {
+  id                        String    @id @default(cuid())
+  manualId                  String
+  productItemId             String
+  materialId                String
+  declaredUnitConsumption   Float
+  netConsumption            Float
+  processLoss               Float?
+  visibleLossRate           Float?
+  invisibleLossRate         Float?
+  lossReason                String
+  calculationAttachmentNote String
+  processConfirmationStatus String
+  processConfirmedBy        String?
+  customsConfirmationStatus String
+  customsConfirmedBy        String?
+  declarationVersion        String
+  submittedToCustoms        Boolean   @default(false)
+  customsSubmittedAt        DateTime?
+  status                    String
+  remark                    String?
+  deletedAt                 DateTime?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  manual            ProcessingManual   @relation(fields: [manualId], references: [id])
+  productItem       ProductItem        @relation(fields: [productItemId], references: [id])
+  material          Material           @relation(fields: [materialId], references: [id])
+  productionRecords ProductionRecord[]
+
+  @@map("consumptions")
+}
+
+model TaskItem {
+  id                String    @id @default(cuid())
+  title             String
+  relatedEntityType String
+  relatedEntityId   String
+  taskType          String
+  assigneeId        String?
+  dueDate           DateTime
+  priority          String
+  status            String
+  completionNote    String?
+  attachmentNote    String?
+  remark            String?
+  deletedAt         DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  assignee User? @relation("TaskAssignee", fields: [assigneeId], references: [id])
+
+  @@map("task_items")
+}
+
+model RiskItem {
+  id                     String    @id @default(cuid())
+  title                  String
+  relatedEntityType      String
+  relatedEntityId        String
+  riskType               String
+  riskLevel              String
+  description            String
+  ownerId                String?
+  discoveredAt           DateTime
+  requiredResolutionDate DateTime
+  mitigationAction       String?
+  status                 String
+  remark                 String?
+  deletedAt              DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  owner User? @relation("RiskOwner", fields: [ownerId], references: [id])
+
+  @@map("risk_items")
+}
+
+model Attachment {
+  id                 String    @id @default(cuid())
+  fileName           String
+  fileCategory       String
+  relatedEntityType  String
+  relatedEntityId    String
+  fileVersion        String
+  isOfficial         Boolean   @default(false)
+  submittedToCustoms Boolean   @default(false)
+  submittedAt        DateTime?
+  storagePath        String?
+  uploaderId         String?
+  uploadedAt         DateTime  @default(now())
+  remark             String?
+  deletedAt          DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  uploader User? @relation(fields: [uploaderId], references: [id])
+
+  @@map("attachments")
+}
+
+model DictionaryItem {
+  id        String   @id @default(cuid())
+  category  String
+  label     String
+  value     String
+  isEnabled Boolean  @default(true)
+  sortOrder Int      @default(0)
+  remark    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([category, value])
+  @@map("dictionary_items")
+}
+
+model QrObjectCode {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  category    String
+  description String
+  examples    String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  packageRules     PackageRule[]
+  objectStateRules ObjectStateRule[]
+  internalQrCodes  InternalQrCode[]
+
+  @@index([category])
+  @@index([isActive])
+  @@map("qr_object_codes")
+}
+
+model PackageRule {
+  id                  String   @id @default(cuid())
+  ruleCode            String   @unique
+  qrObjectCodeId      String
+  objectTypeCode      String
+  objectTypeName      String
+  materialId          String?
+  productItemId       String?
+  itemNameSnapshot    String
+  packageType         String
+  packageUnit         String
+  defaultGrossWeight  Decimal?
+  defaultNetWeight    Decimal?
+  weightUnit          String   @default("kg")
+  quantityPerPackage  Decimal?
+  quantityUnit        String   @default("kg")
+  isDefault           Boolean  @default(true)
+  isBondedRelated     Boolean  @default(true)
+  allowWeightOverride Boolean  @default(true)
+  isActive            Boolean  @default(true)
+  sortOrder           Int      @default(0)
+  remark              String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  qrObjectCode         QrObjectCode          @relation(fields: [qrObjectCodeId], references: [id])
+  material             Material?             @relation(fields: [materialId], references: [id])
+  productItem          ProductItem?          @relation(fields: [productItemId], references: [id])
+  supplierLabelRecords SupplierLabelRecord[]
+  internalQrCodes      InternalQrCode[]
+
+  @@index([qrObjectCodeId])
+  @@index([objectTypeCode])
+  @@index([materialId])
+  @@index([productItemId])
+  @@index([packageType])
+  @@index([isActive])
+  @@index([isDefault])
+  @@map("package_rules")
+}
+
+model ObjectStateRule {
+  id                   String   @id @default(cuid())
+  ruleCode             String   @unique
+  qrObjectCodeId       String
+  objectTypeCode       String
+  objectTypeName       String
+  objectCategory       String
+  actionCode           String
+  actionName           String
+  fromStatus           String
+  toStatus             String
+  isInventoryImpact    Boolean  @default(false)
+  isPdaEnabled         Boolean  @default(true)
+  isReadOnly           Boolean  @default(false)
+  requiresConfirmation Boolean  @default(true)
+  requiresRemark       Boolean  @default(false)
+  isActive             Boolean  @default(true)
+  sortOrder            Int      @default(0)
+  description          String
+  riskNote             String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  qrObjectCode QrObjectCode @relation(fields: [qrObjectCodeId], references: [id])
+  scanEvents   ScanEvent[]
+
+  @@index([qrObjectCodeId])
+  @@index([objectTypeCode])
+  @@index([objectCategory])
+  @@index([actionCode])
+  @@index([fromStatus])
+  @@index([toStatus])
+  @@index([isInventoryImpact])
+  @@index([isPdaEnabled])
+  @@index([isReadOnly])
+  @@index([isActive])
+  @@map("object_state_rules")
+}
+
+model SupplierLabelRecord {
+  id                     String    @id @default(cuid())
+  recordCode             String    @unique
+  importBatchId          String?
+  materialId             String?
+  packageRuleId          String?
+  supplierName           String
+  supplierMaterialName   String
+  supplierBatchNo        String
+  supplierPackageNo      String
+  supplierQrContent      String?
+  netWeight              Decimal?
+  grossWeight            Decimal?
+  weightUnit             String    @default("kg")
+  packageType            String?
+  originCountry          String?
+  productionDate         DateTime?
+  arrivalDate            DateTime?
+  coaNo                  String?
+  invoiceNo              String?
+  packingListNo          String?
+  customsDeclarationNo   String?
+  originalLabelPhotoPath String?
+  packagePhotoPath       String?
+  relabeledPhotoPath     String?
+  internalQrCode         String?
+  internalQrCodeId       String?
+  manualNoSnapshot       String?
+  bondedFlag             Boolean   @default(true)
+  checkStatus            String    @default("待核对")
+  relabelStatus          String    @default("未换标")
+  exceptionFlag          Boolean   @default(false)
+  exceptionNote          String?
+  isActive               Boolean   @default(true)
+  remark                 String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  importBatch     ImportBatch?     @relation(fields: [importBatchId], references: [id])
+  material        Material?        @relation(fields: [materialId], references: [id])
+  packageRule     PackageRule?     @relation(fields: [packageRuleId], references: [id])
+  internalQrCodes InternalQrCode[]
+
+  @@index([importBatchId])
+  @@index([materialId])
+  @@index([packageRuleId])
+  @@index([supplierName])
+  @@index([supplierBatchNo])
+  @@index([supplierPackageNo])
+  @@index([checkStatus])
+  @@index([relabelStatus])
+  @@index([exceptionFlag])
+  @@index([isActive])
+  @@index([arrivalDate])
+  @@map("supplier_label_records")
+}
+
+model InternalQrCode {
+  id                        String    @id @default(cuid())
+  qrCode                    String    @unique
+  qrPrefix                  String    @default("SIM")
+  qrObjectCodeId            String
+  objectTypeCode            String
+  objectTypeName            String
+  objectCategory            String
+  sequenceDate              DateTime
+  sequenceNo                Int
+  status                    String    @default("已生成")
+  packageRuleId             String?
+  supplierLabelRecordId     String?
+  importBatchId             String?
+  materialId                String?
+  productItemId             String?
+  manualId                  String?
+  exportBatchId             String?
+  itemNameSnapshot          String?
+  batchNoSnapshot           String?
+  supplierBatchNoSnapshot   String?
+  supplierPackageNoSnapshot String?
+  packageType               String?
+  packageUnit               String?
+  netWeight                 Decimal?
+  grossWeight               Decimal?
+  weightUnit                String    @default("kg")
+  currentLocation           String?
+  bondedFlag                Boolean   @default(true)
+  printStatus               String    @default("未打印")
+  printCount                Int       @default(0)
+  lastPrintedAt             DateTime?
+  voidReason                String?
+  voidedAt                  DateTime?
+  remark                    String?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+
+  qrObjectCode             QrObjectCode              @relation(fields: [qrObjectCodeId], references: [id])
+  packageRule              PackageRule?              @relation(fields: [packageRuleId], references: [id])
+  supplierLabelRecord      SupplierLabelRecord?      @relation(fields: [supplierLabelRecordId], references: [id])
+  importBatch              ImportBatch?              @relation(fields: [importBatchId], references: [id])
+  material                 Material?                 @relation(fields: [materialId], references: [id])
+  productItem              ProductItem?              @relation(fields: [productItemId], references: [id])
+  manual                   ProcessingManual?         @relation(fields: [manualId], references: [id])
+  exportBatch              ExportBatch?              @relation(fields: [exportBatchId], references: [id])
+  scanEvents               ScanEvent[]
+  scanEventConfirmations   ScanEventConfirmation[]
+  inventoryReversalRecords InventoryReversalRecord[]
+  qrStatusChangeRecords    QrStatusChangeRecord[]
+  labelPrintRecords        LabelPrintRecord[]
+
+  @@unique([objectTypeCode, sequenceDate, sequenceNo])
+  @@index([qrObjectCodeId])
+  @@index([objectTypeCode])
+  @@index([objectCategory])
+  @@index([status])
+  @@index([printStatus])
+  @@index([packageRuleId])
+  @@index([supplierLabelRecordId])
+  @@index([importBatchId])
+  @@index([materialId])
+  @@index([productItemId])
+  @@index([manualId])
+  @@index([exportBatchId])
+  @@index([bondedFlag])
+  @@index([createdAt])
+  @@map("internal_qr_codes")
+}
+
+model LabelPrintRecord {
+  id                    String   @id @default(cuid())
+  recordNo              String   @unique
+  internalQrCodeId      String
+  qrCode                String
+  objectTypeCode        String
+  objectTypeName        String
+  objectCode            String?
+  itemNameSnapshot      String
+  batchNoSnapshot       String?
+  manualNoSnapshot      String?
+  locationSnapshot      String?
+  netWeightSnapshot     Decimal?
+  unitSnapshot          String?
+  templateCode          String
+  templateVersion       String
+  printMode             String
+  printerType           String
+  printerDeviceName     String?
+  printerMacAddress     String?
+  printCopyNo           Int      @default(1)
+  printResult           String   @default("pending")
+  failureReason         String?
+  printedById           String?
+  printedAt             DateTime?
+  clientRequestId       String   @unique
+  deviceSessionId       String?
+  isReprint             Boolean  @default(false)
+  reprintReasonCode     String?
+  reprintReasonText     String?
+  reprintOfRecordId     String?
+  reprintApprovedById   String?
+  reprintApprovedAt     DateTime?
+  voidStatus            String   @default("none")
+  voidReasonCode        String?
+  voidReasonText        String?
+  voidedById            String?
+  voidedAt              DateTime?
+  voidApprovedById      String?
+  voidApprovedAt        DateTime?
+  createdAt             DateTime @default(now())
+  createdById           String?
+  updatedAt             DateTime @updatedAt
+  updatedById           String?
+  auditTraceId          String?
+  remark                String?
+
+  internalQrCode    InternalQrCode    @relation(fields: [internalQrCodeId], references: [id], onDelete: Restrict)
+  printedBy         User?             @relation("LabelPrintRecordPrintedBy", fields: [printedById], references: [id], onDelete: SetNull)
+  reprintOfRecord   LabelPrintRecord? @relation("LabelPrintRecordReprintChain", fields: [reprintOfRecordId], references: [id], onDelete: SetNull)
+  reprintRecords    LabelPrintRecord[] @relation("LabelPrintRecordReprintChain")
+  reprintApprovedBy User?             @relation("LabelPrintRecordReprintApprovedBy", fields: [reprintApprovedById], references: [id], onDelete: SetNull)
+  voidedBy          User?             @relation("LabelPrintRecordVoidedBy", fields: [voidedById], references: [id], onDelete: SetNull)
+  voidApprovedBy    User?             @relation("LabelPrintRecordVoidApprovedBy", fields: [voidApprovedById], references: [id], onDelete: SetNull)
+  createdBy         User?             @relation("LabelPrintRecordCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedBy         User?             @relation("LabelPrintRecordUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([qrCode])
+  @@index([internalQrCodeId])
+  @@index([printResult])
+  @@index([printedAt])
+  @@index([printedById])
+  @@index([templateCode, templateVersion])
+  @@index([isReprint])
+  @@index([voidStatus])
+  @@index([createdAt])
+  @@index([reprintOfRecordId])
+  @@map("label_print_records")
+}
+
+model ScanEvent {
+  id                   String   @id @default(cuid())
+  eventCode            String   @unique
+  qrCodeId             String?
+  qrCode               String
+  objectTypeCode       String?
+  objectTypeName       String?
+  objectCategory       String?
+  actionCode           String
+  actionName           String
+  beforeStatus         String?
+  afterStatus          String?
+  ruleId               String?
+  ruleCode             String?
+  ruleMatched          Boolean  @default(false)
+  resultStatus         String
+  resultMessage        String
+  isInventoryImpact    Boolean  @default(false)
+  inventoryMovementId  String?
+  requiresConfirmation Boolean  @default(false)
+  confirmationStatus   String   @default("无需确认")
+  sourceModule         String   @default("web")
+  businessNode         String?
+  importBatchId        String?
+  outsourcingOrderId   String?
+  productionRecordId   String?
+  exportBatchId        String?
+  materialId           String?
+  productItemId        String?
+  manualId             String?
+  location             String?
+  deviceCode           String?
+  deviceName           String?
+  appVersion           String?
+  operatorId           String?
+  operatorNameSnapshot String?
+  scannedAt            DateTime @default(now())
+  remark               String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  qrCodeLedger             InternalQrCode?           @relation(fields: [qrCodeId], references: [id])
+  rule                     ObjectStateRule?          @relation(fields: [ruleId], references: [id])
+  inventoryMovement        InventoryMovement?        @relation(fields: [inventoryMovementId], references: [id])
+  importBatch              ImportBatch?              @relation(fields: [importBatchId], references: [id])
+  outsourcingOrder         OutsourcingOrder?         @relation(fields: [outsourcingOrderId], references: [id])
+  productionRecord         ProductionRecord?         @relation(fields: [productionRecordId], references: [id])
+  exportBatch              ExportBatch?              @relation(fields: [exportBatchId], references: [id])
+  material                 Material?                 @relation(fields: [materialId], references: [id])
+  productItem              ProductItem?              @relation(fields: [productItemId], references: [id])
+  manual                   ProcessingManual?         @relation(fields: [manualId], references: [id])
+  operator                 User?                     @relation("ScanEventOperator", fields: [operatorId], references: [id])
+  confirmation             ScanEventConfirmation?
+  inventoryReversalRecords InventoryReversalRecord[]
+  qrStatusChangeRecords    QrStatusChangeRecord[]
+
+  @@index([qrCodeId])
+  @@index([qrCode])
+  @@index([objectTypeCode])
+  @@index([actionCode])
+  @@index([resultStatus])
+  @@index([confirmationStatus])
+  @@index([ruleMatched])
+  @@index([isInventoryImpact])
+  @@index([sourceModule])
+  @@index([businessNode])
+  @@index([importBatchId])
+  @@index([outsourcingOrderId])
+  @@index([productionRecordId])
+  @@index([exportBatchId])
+  @@index([materialId])
+  @@index([productItemId])
+  @@index([manualId])
+  @@index([operatorId])
+  @@index([deviceCode])
+  @@index([scannedAt])
+  @@map("scan_events")
+}
+
+model ScanEventConfirmation {
+  id                       String    @id @default(cuid())
+  confirmationCode         String    @unique
+  scanEventId              String    @unique
+  qrCodeId                 String?
+  qrCode                   String
+  actionCode               String
+  actionName               String
+  confirmationStatus       String    @default("待确认")
+  confirmationResult       String    @default("pending")
+  reviewDepartment         String    @default("系统")
+  confirmedById            String?
+  confirmedByNameSnapshot  String?
+  confirmedAt              DateTime?
+  beforeQrStatus           String?
+  afterQrStatus            String?
+  inventoryMovementId      String?
+  inventoryMovementNo      String?
+  businessModule           String?
+  businessRecordId         String?
+  businessRecordNoSnapshot String?
+  failureReason            String?
+  rejectReason             String?
+  rollbackNote             String?
+  remark                   String?
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  scanEvent                ScanEvent                 @relation(fields: [scanEventId], references: [id], onDelete: Restrict)
+  qrCodeLedger             InternalQrCode?           @relation(fields: [qrCodeId], references: [id])
+  inventoryMovement        InventoryMovement?        @relation(fields: [inventoryMovementId], references: [id])
+  confirmedBy              User?                     @relation("ScanEventConfirmationConfirmer", fields: [confirmedById], references: [id])
+  inventoryReversalRecords InventoryReversalRecord[]
+  qrStatusChangeRecords    QrStatusChangeRecord[]
+
+  @@index([qrCodeId])
+  @@index([qrCode])
+  @@index([confirmationStatus])
+  @@index([confirmationResult])
+  @@index([reviewDepartment])
+  @@index([confirmedById])
+  @@index([inventoryMovementId])
+  @@index([businessModule])
+  @@index([businessRecordId])
+  @@index([confirmedAt])
+  @@index([createdAt])
+  @@map("scan_event_confirmations")
+}
+
+model PdaWorkRequest {
+  id                              String    @id @default(cuid())
+  requestCode                     String    @unique
+  workType                        String
+  status                          String
+  priority                        String?
+  title                           String?
+  description                     String?
+  scanEventId                     String?
+  rawScanContent                  String?
+  internalQrCodeId                String?
+  internalQrCode                  String?
+  matchedKeyword                  String?
+  parseSummary                    String?
+  manualId                        String?
+  materialId                      String?
+  productItemId                   String?
+  batchNo                         String?
+  quantity                        Decimal?
+  unit                            String?
+  warehouseLocation               String?
+  packageInfo                     String?
+  importBatchId                   String?
+  outsourcingOrderId              String?
+  outsourcingIssueItemId          String?
+  outsourcingReturnItemId         String?
+  productionRecordId              String?
+  productionInputItemId           String?
+  productionOutputItemId          String?
+  exportBatchId                   String?
+  exportBatchItemId               String?
+  submittedByUserId               String?
+  submittedByName                 String?
+  submittedByEmail                String?
+  submittedDeviceCode             String?
+  submittedDeviceName             String?
+  submittedAt                     DateTime  @default(now())
+  siteLocation                    String?
+  siteRemark                      String?
+  photoEvidenceJson               String?
+  reviewedByUserId                String?
+  reviewedByName                  String?
+  reviewedAt                      DateTime?
+  reviewComment                   String?
+  rejectReason                    String?
+  supplementRequest               String?
+  executedAt                      DateTime?
+  executionStatus                 String?
+  executionResult                 String?
+  inventoryMovementId             String?
+  relatedInventoryMovementIdsJson String?
+  createdAt                       DateTime  @default(now())
+  updatedAt                       DateTime  @updatedAt
+  voidedAt                        DateTime?
+  voidReason                      String?
+
+  @@index([status])
+  @@index([workType])
+  @@index([submittedAt])
+  @@index([submittedByUserId])
+  @@index([internalQrCode])
+  @@index([scanEventId])
+  @@index([executionStatus])
+  @@index([manualId])
+  @@index([importBatchId])
+  @@index([outsourcingOrderId])
+  @@index([productionRecordId])
+  @@index([exportBatchId])
+  @@map("pda_work_requests")
+}
+
+model InventoryReversalRecord {
+  id                          String    @id @default(cuid())
+  reversalCode                String    @unique
+  originalInventoryMovementId String
+  originalInventoryMovementNo String
+  reversalInventoryMovementId String?
+  reversalInventoryMovementNo String?
+  scanEventId                 String?
+  scanEventConfirmationId     String?
+  qrCodeId                    String?
+  qrCode                      String?
+  businessModule              String?
+  businessRecordId            String?
+  businessRecordNoSnapshot    String?
+  reversalReason              String
+  reversalType                String    @default("全额冲正")
+  reversalQuantity            Decimal?
+  quantityUnit                String?
+  reviewDepartment            String    @default("系统")
+  requestedById               String?
+  requestedByNameSnapshot     String?
+  requestedAt                 DateTime  @default(now())
+  confirmedById               String?
+  confirmedByNameSnapshot     String?
+  confirmedAt                 DateTime?
+  status                      String    @default("待确认")
+  result                      String    @default("pending")
+  failureReason               String?
+  rejectReason                String?
+  remark                      String?
+  createdAt                   DateTime  @default(now())
+  updatedAt                   DateTime  @updatedAt
+
+  originalInventoryMovement InventoryMovement      @relation("OriginalInventoryMovementReversals", fields: [originalInventoryMovementId], references: [id], onDelete: Restrict)
+  reversalInventoryMovement InventoryMovement?     @relation("GeneratedInventoryMovementReversals", fields: [reversalInventoryMovementId], references: [id], onDelete: SetNull)
+  scanEvent                 ScanEvent?             @relation(fields: [scanEventId], references: [id], onDelete: SetNull)
+  scanEventConfirmation     ScanEventConfirmation? @relation(fields: [scanEventConfirmationId], references: [id], onDelete: SetNull)
+  qrCodeLedger              InternalQrCode?        @relation(fields: [qrCodeId], references: [id], onDelete: SetNull)
+  requestedBy               User?                  @relation("InventoryReversalRequester", fields: [requestedById], references: [id], onDelete: SetNull)
+  confirmedBy               User?                  @relation("InventoryReversalConfirmer", fields: [confirmedById], references: [id], onDelete: SetNull)
+  qrStatusChangeRecords     QrStatusChangeRecord[]
+
+  @@index([originalInventoryMovementId])
+  @@index([reversalInventoryMovementId])
+  @@index([scanEventId])
+  @@index([scanEventConfirmationId])
+  @@index([qrCodeId])
+  @@index([status])
+  @@index([result])
+  @@index([businessModule])
+  @@index([businessRecordId])
+  @@index([reviewDepartment])
+  @@index([requestedById])
+  @@index([confirmedById])
+  @@index([createdAt])
+  @@map("inventory_reversal_records")
+}
+
+model QrStatusChangeRecord {
+  id                               String    @id @default(cuid())
+  changeCode                       String    @unique
+  qrCodeId                         String
+  qrCode                           String
+  objectTypeCode                   String
+  fromStatus                       String
+  toStatus                         String
+  changeType                       String    @default("状态纠正")
+  changeReason                     String
+  relatedInventoryReversalRecordId String?
+  relatedInventoryMovementId       String?
+  scanEventId                      String?
+  scanEventConfirmationId          String?
+  businessModule                   String?
+  businessRecordId                 String?
+  businessRecordNoSnapshot         String?
+  reviewDepartment                 String    @default("系统")
+  changedById                      String?
+  changedByNameSnapshot            String?
+  changedAt                        DateTime  @default(now())
+  status                           String    @default("待确认")
+  result                           String    @default("pending")
+  confirmedById                    String?
+  confirmedByNameSnapshot          String?
+  confirmedAt                      DateTime?
+  rejectReason                     String?
+  failureReason                    String?
+  remark                           String?
+  createdAt                        DateTime  @default(now())
+  updatedAt                        DateTime  @updatedAt
+
+  qrCodeLedger                   InternalQrCode           @relation(fields: [qrCodeId], references: [id], onDelete: Restrict)
+  relatedInventoryReversalRecord InventoryReversalRecord? @relation(fields: [relatedInventoryReversalRecordId], references: [id], onDelete: SetNull)
+  relatedInventoryMovement       InventoryMovement?       @relation(fields: [relatedInventoryMovementId], references: [id], onDelete: SetNull)
+  scanEvent                      ScanEvent?               @relation(fields: [scanEventId], references: [id], onDelete: SetNull)
+  scanEventConfirmation          ScanEventConfirmation?   @relation(fields: [scanEventConfirmationId], references: [id], onDelete: SetNull)
+  changedBy                      User?                    @relation("QrStatusChangeChanger", fields: [changedById], references: [id], onDelete: SetNull)
+  confirmedBy                    User?                    @relation("QrStatusChangeConfirmer", fields: [confirmedById], references: [id], onDelete: SetNull)
+
+  @@index([qrCodeId])
+  @@index([qrCode])
+  @@index([objectTypeCode])
+  @@index([fromStatus])
+  @@index([toStatus])
+  @@index([changeType])
+  @@index([status])
+  @@index([result])
+  @@index([relatedInventoryReversalRecordId])
+  @@index([relatedInventoryMovementId])
+  @@index([scanEventId])
+  @@index([scanEventConfirmationId])
+  @@index([businessModule])
+  @@index([businessRecordId])
+  @@index([reviewDepartment])
+  @@index([changedById])
+  @@index([confirmedById])
+  @@index([createdAt])
+  @@map("qr_status_change_records")
+}
+
+model ProductionMaterialReview {
+  carryBindings MaterialCarryLink[]
+  id                 String           @id @default(cuid())
+  productionRecordId String
+  materialId         String
+  consumptionId      String
+  element            String @default("Ni")
+  periodStart        String?
+  periodEnd          String?
+  revision           Int
+  status             String
+  authorId           String
+  createdAt          DateTime         @default(now())
+  snapshot           String
+  productionRecord   ProductionRecord @relation(fields: [productionRecordId], references: [id], onDelete: Restrict)
+  @@unique([productionRecordId, materialId, element, revision], map: "production_material_reviews_record_material_revision")
+  @@map("production_material_reviews")
+}
+
+model MaterialCarryLink {
+  predecessorReview ProductionMaterialReview @relation(fields: [reviewId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  successor ProductionRecord @relation(fields: [successorId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  id String @id @default(cuid())
+  predecessorId String
+  successorId String
+  materialId String
+  element String
+  reviewId String
+  @@unique([predecessorId, materialId, element])
+  @@unique([successorId, materialId, element])
+  @@map("material_carry_links")
+}
+
+model FactoryHandoffAllocation {
+  production ProductionRecord @relation(fields: [productionRecordId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  returnItem OutsourcingReturnItem @relation(fields: [returnItemId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  inputItem ProductionInputItem @relation(fields: [inputItemId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  lot BatchCode @relation(fields: [lotId], references: [id], onDelete: Restrict, onUpdate: NoAction)
+  id String @id @default(cuid())
+  productionRecordId String
+  returnItemId String
+  inputItemId String
+  lotId String
+  quantityKg Decimal
+  snapshot String
+  createdAt DateTime @default(now())
+  @@unique([returnItemId, inputItemId, lotId])
+  @@index([productionRecordId])
+  @@index([inputItemId])
+  @@map("factory_handoff_allocations")
+}

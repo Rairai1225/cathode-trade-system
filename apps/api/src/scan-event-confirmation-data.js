@@ -1,0 +1,40 @@
+const SCAN_EVENT_CONFIRMATION_SEED_ITEMS = [
+  {
+    confirmationCode: "SECONF-20260620-000001",
+    scanEventCode: "SCAN-20260620-000002",
+    confirmationStatus: "待确认",
+    confirmationResult: "pending",
+    reviewDepartment: "仓库",
+    confirmedByEmail: null,
+    confirmedAt: null,
+    afterQrStatus: "已入库",
+    inventoryMovementNo: null,
+    businessModule: "import",
+    businessRecordNoSnapshot: "IMP-202606-001",
+    failureReason: null,
+    rejectReason: null,
+    rollbackNote: null,
+    remark: "演示数据：入库扫码等待仓库和关务复核，不生成库存流水，不更新二维码状态。",
+  },
+  {
+    confirmationCode: "SECONF-20260620-000002",
+    scanEventCode: "SCAN-20260620-000003",
+    confirmationStatus: "已驳回",
+    confirmationResult: "rejected",
+    reviewDepartment: "关务",
+    confirmedByEmail: "editor@example.test",
+    confirmedAt: "2026-06-20T08:35:00.000Z",
+    afterQrStatus: null,
+    inventoryMovementNo: null,
+    businessModule: "export",
+    businessRecordNoSnapshot: null,
+    failureReason: null,
+    rejectReason: "原料二维码不能执行出口出库动作，状态规则不匹配。",
+    rollbackNote: null,
+    remark: "演示数据：失败扫码只形成驳回复核记录，不生成库存流水，不更新业务单据。",
+  },
+];
+
+module.exports = {
+  SCAN_EVENT_CONFIRMATION_SEED_ITEMS,
+};

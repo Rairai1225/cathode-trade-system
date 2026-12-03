@@ -1,0 +1,21 @@
+/* Preview and the print sheet use identical dimensions and complete, wrapping values. */
+.label-preview-card .label-preview-header > div {
+  min-width: 0;
+}
+
+.label-preview-card .label-preview-header strong {
+  font-size: 11px;
+  line-height: 1.15;
+}
+
+.label-preview-card .label-preview-header b {
+  max-width: 32%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.label-preview-card .label-preview-footer {
+  align-items: baseline;
+  flex-wrap: wrap;
+  row-gap: 2px;
+}

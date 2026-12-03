@@ -1,0 +1,62 @@
+<wxs module="ui" src="../../../utils/strings.wxs" />
+<view class="page topic-page">
+  <view class="locale-toolbar"><picker mode="selector" range="{{languageNames}}" value="{{languageIndex}}" bindchange="onLanguageChange" aria-label="{{ui.t('界面语言', lang)}}"><view class="locale-trigger"><text aria-hidden="true">🌐</text><text>{{languageNames[languageIndex]}}</text></view></picker></view>
+  <demo-banner compact="{{true}}" lang="{{lang}}" />
+
+  <data-state-card lang="{{lang}}" state="{{pageState}}" compact="{{pageState.showNotice}}" />
+
+  <view wx:if="{{pageState.showContent}}">
+
+  <view class="topic-hero topic-hero--{{header.tone}}">
+    <text class="topic-hero__eyebrow">{{ui.t('专题驾驶舱', lang)}}</text>
+    <view class="topic-hero__head">
+      <text class="topic-hero__title">{{ui.t(header.title, lang)}}</text>
+      <text class="topic-hero__status">{{ui.t(header.statusLabel, lang)}}</text>
+    </view>
+    <text class="topic-hero__summary">{{ui.t(header.summary, lang)}}</text>
+    <view class="topic-hero__source">
+      <text wx:if="{{isLoading}}">{{ui.t('正在读取数据', lang)}}</text>
+      <text>{{ui.t('更新时间：{0}', lang, header.updatedAt)}}</text>
+    </view>
+  </view>
+
+  <section-title lang="{{lang}}" title="余额摘要" subtitle="只展示内部管理摘要，不做正式判断。" />
+  <view class="topic-list">
+    <view wx:for="{{balanceCards}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
+      <view class="topic-card__head">
+        <text class="topic-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
+        <text class="topic-card__badge">{{ui.record(manualNo, lang, demoCopy)}}</text>
+      </view>
+      <text class="topic-card__value">{{ui.t(item.value, lang)}}</text>
+      <text class="topic-card__summary">{{ui.record(item.summary, lang, demoCopy)}}</text>
+      <text class="topic-card__time">{{ui.t('更新时间：{0}', lang, item.updatedAt)}}</text>
+    </view>
+  </view>
+
+  <section-title lang="{{lang}}" title="余额风险" subtitle="来自手册预警和风险摘要。" />
+  <view wx:for="{{warningItems}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
+    <view class="topic-card__head">
+      <text class="topic-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
+      <text class="topic-card__badge">{{ui.t(item.badge, lang)}}</text>
+    </view>
+    <text class="topic-card__summary">{{ui.record(item.summary, lang, demoCopy)}}</text>
+    <text wx:if="{{item.suggestedAction}}" class="topic-card__summary">{{ui.field('建议关注：{0}', lang, item.suggestedAction, demoCopy)}}</text>
+    <text class="topic-card__time">{{ui.t('更新时间：{0}', lang, item.updatedAt)}}</text>
+  </view>
+  <view wx:if="{{!warningItems.length}}" class="empty-note">{{ui.t('当前手册摘要暂无预警。', lang)}}</view>
+
+  <section-title lang="{{lang}}" title="待确认事项" subtitle="只做查看提醒，正式跟进回主系统。" />
+  <view wx:for="{{confirmItems}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
+    <view class="topic-card__head">
+      <text class="topic-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
+      <text class="topic-card__badge">{{ui.t(item.badge, lang)}}</text>
+    </view>
+    <text class="topic-card__summary">{{ui.record(item.summary, lang, demoCopy)}}</text>
+    <text wx:if="{{item.sourceText}}" class="topic-card__summary">{{ui.t(item.sourceText, lang)}}</text>
+    <text class="topic-card__time">{{ui.t('更新时间：{0}', lang, item.updatedAt)}}</text>
+  </view>
+  <view wx:if="{{!confirmItems.length}}" class="empty-note">{{ui.t('当前暂无手册相关待确认事项。', lang)}}</view>
+
+  </view>
+
+</view>

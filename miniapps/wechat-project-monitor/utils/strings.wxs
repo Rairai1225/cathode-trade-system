@@ -1,0 +1,32 @@
+var copy = require('./catalog.wxs');
+function text(value, lang) {
+  if (value === undefined || value === null) return '';
+  var s = '' + value;
+  if (lang !== 'en' && lang !== 'ja') return s;
+  var pair = copy[s];
+  if (pair) return pair[lang === 'en' ? 0 : 1];
+  return s;
+}
+function t(value, lang, a, b, c, d) {
+  var parts = [a,b,c,d];
+  var s = text(value,lang);
+  for (var i = 0; i < parts.length; i++) {
+    if (s.indexOf('{' + i + '}') >= 0) s = s.split('{' + i + '}').join(text(parts[i], lang));
+  }
+  return s;
+}
+// Only the bundled demonstration records have localized authored text.
+// An API value may be identical to a system label.
+function record(value, lang, demoCopy) {
+  return text(value, demoCopy ? lang : 'zh');
+}
+function field(template, lang, value, demoCopy) {
+  return text(template, lang).split('{0}').join(record(value, lang, demoCopy));
+}
+function suggestion(value, lang, demoCopy) {
+  var prefix = '建议关注：';
+  if (demoCopy && value && copy[value]) return text(value, lang);
+  if (!value || value.indexOf(prefix) !== 0) return record(value, lang, demoCopy);
+  return field('建议关注：{0}', lang, value.slice(prefix.length), demoCopy);
+}
+module.exports = { t: t, record: record, field: field, suggestion: suggestion };

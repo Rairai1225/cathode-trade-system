@@ -1,0 +1,9 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view class="status-card status-card--{{tone}}">
+  <view class="status-card__head">
+    <text class="status-card__title">{{ui.t(title, lang)}}</text>
+    <text wx:if="{{status}}" class="status-card__tag">{{ui.t(status, lang)}}</text>
+  </view>
+  <text wx:if="{{summary}}" class="status-card__summary">{{ui.t(summary, lang)}}</text>
+  <text wx:if="{{updatedAt}}" class="status-card__time">{{ui.t('更新时间：{0}', lang, updatedAt)}}</text>
+</view>

@@ -1,0 +1,245 @@
+.route-summary :is(h3, h4, dl, dd, ul) {
+  margin: 0;
+}
+.route-summary .route-summary-metrics,
+.route-summary .route-distributions,
+.route-summary .route-upcoming {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+}
+.route-summary-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
+}
+.route-summary-metrics > div {
+  padding: .75rem;
+  background: #edf4f0;
+  border-radius: .6rem;
+}
+.route-summary-metrics dt,
+.route-distribution-values dt,
+.route-upcoming :is(p, time) {
+  font-size: .8rem;
+  color: #53665d;
+}
+.route-summary-metrics dd {
+  font-size: 1.4rem;
+  font-weight: 650;
+  color: #164d40;
+  font-variant-numeric: tabular-nums;
+}
+.route-distributions {
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+}
+.route-distributions > div,
+.route-upcoming > div {
+  min-width: 0;
+  border-top: 1px solid #dbe4df;
+  padding-top: .65rem;
+}
+.route-summary h4 {
+  font-size: .86rem;
+  margin-bottom: .4rem;
+}
+.route-distribution-values > div,
+.route-upcoming li {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .3rem .6rem;
+  padding-block: .125rem;
+  overflow-wrap: anywhere;
+}
+.route-distribution-values dd {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.route-upcoming {
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+}
+.route-upcoming ul {
+  padding: 0;
+  list-style: none;
+}
+.route-upcoming li {
+  font-size: .8rem;
+}
+
+.detail-panel.route-reading-panel {
+  container: route-detail / inline-size;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.route-reading-panel :is(.route-identity,.route-detail-section) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.route-reading-panel :is(dl,dd,h4) {
+  margin: 0;
+}
+
+.route-reading-panel .route-identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .85rem 2rem;
+  padding: 1rem 1.125rem;
+  background: #f0f4f7;
+  color: #233e4d;
+  border: 1px solid #d1dce1;
+  border-radius: .75rem;
+}
+
+.route-identity-main {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.route-identity-main > span,.route-reference-code {
+  font-variant-numeric: tabular-nums;
+}
+
+.route-identity-main > span {
+  font-size: .875rem;
+  font-weight: 600;
+}
+
+.route-reading-panel .route-identity-main h4 {
+  font-size: clamp(1.125rem, 1rem + .4vw, 1.375rem);
+  line-height: 1.4;
+  margin-top: .15rem;
+}
+
+.route-status-strip {
+  flex: 2 1 26rem;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem 1rem;
+}
+
+.route-reading-panel :is(.route-facts,.route-ledger,.route-status-strip) dt {
+  color: #4c625e;
+  font-size: .8125rem;
+  line-height: 1.5;
+}
+
+.route-status-strip dd {
+  display: flex;
+  align-items: center;
+  min-height: 1.65rem;
+  font-size: .95rem;
+  font-weight: 600;
+}
+
+.route-status-strip .route-state-value {
+  color: #2e5164;
+}
+
+.route-detail-section > h4 {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.route-reading-panel .route-ledger {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .5rem;
+  margin-block: .65rem .3rem;
+}
+
+.route-ledger > div {
+  padding: .8rem .95rem;
+  border: 1px solid #dce3e0;
+  border-radius: .6rem;
+  background-color: #f7f9f8;
+}
+
+.route-ledger dd {
+  margin-top: .25rem;
+  font-size: clamp(1.15rem, 1rem + .6vw, 1.5rem);
+  font-weight: 650;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+
+.route-ledger .route-ledger-balance {
+  background-color: #eaf4f0;
+  border-color: #a7c6b9;
+  color: #174d40;
+}
+
+.route-ledger .route-ledger-review {
+  background-color: #fff4df;
+  border-color: #d8b775;
+  color: #72470b;
+}
+
+.route-reading-panel .route-facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 1.25rem;
+  margin-top: .45rem;
+}
+
+.route-facts > div {
+  min-width: 0;
+  padding: .55rem 0 .65rem;
+  border-top: 1px solid #dce3df;
+}
+
+.route-facts > .route-fact--wide {
+  grid-column: span 2;
+}
+
+.route-facts dd {
+  margin-top: .2rem;
+  color: #233c37;
+  font-size: .9375rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  font-variant-numeric: tabular-nums;
+}
+
+.route-facts dd > span {
+  display: block;
+}
+
+.route-facts .route-reference-code,.route-fact--date dd {
+  font-weight: 650;
+}
+
+.route-fact--date dd {
+  color: #294e61;
+}
+
+.route-reference-code + span {
+  margin-top: .1rem;
+}
+
+.route-reading-panel > .info-block {
+  border-top: 1px solid #dce3df;
+  padding-top: 1rem;
+}
+
+@container route-detail (max-width: 39rem) {
+  .route-reading-panel .route-ledger,.route-reading-panel .route-facts,.route-status-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .route-identity-main,.route-status-strip {
+    flex-basis: 100%;
+  }
+}
+
+@container route-detail (max-width: 16rem) {
+  .route-reading-panel .route-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .route-facts > .route-fact--wide {
+    grid-column: auto;
+  }
+  .route-ledger > div {
+    padding: .6rem;
+  }
+}

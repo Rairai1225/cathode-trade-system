@@ -1,0 +1,18 @@
+@media screen and (max-width: 560px) {
+  .insurance-summary-section :is(.insurance-primary-summary, .insurance-compact-metrics) {
+    grid-template-columns: repeat(auto-fit, minmax(min(6.5rem, 100%), 1fr));
+    gap: .5rem;
+  }
+
+  .insurance-summary-section .insurance-primary-summary .summary-card {
+    align-content: start;
+    min-height: 0;
+    gap: .35rem;
+    padding: .65rem;
+  }
+
+  .insurance-summary-section .insurance-primary-summary .summary-card strong {
+    margin-bottom: 0;
+    line-height: 1.15;
+  }
+}

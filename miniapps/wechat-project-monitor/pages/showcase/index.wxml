@@ -1,0 +1,64 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view class="page showcase-page">
+  <view class="locale-toolbar"><picker mode="selector" range="{{languageNames}}" value="{{languageIndex}}" bindchange="onLanguageChange" aria-label="{{ui.t('界面语言', lang)}}"><view class="locale-trigger"><text aria-hidden="true">🌐</text><text>{{languageNames[languageIndex]}}</text></view></picker></view>
+  <demo-banner compact="{{true}}" lang="{{lang}}" />
+
+  <view class="showcase-hero">
+    <text class="showcase-hero__eyebrow">{{ui.t(header.statusLabel, lang)}}</text>
+    <text class="showcase-hero__title">{{ui.t(header.title, lang)}}</text>
+    <text class="showcase-hero__summary">{{ui.t(header.summary, lang)}}</text>
+    <view class="showcase-hero__meta">
+      <text>{{ui.t('数据来源：{0}', lang, dataState.sourceLabel)}}</text>
+      <text wx:if="{{isLoading}}">{{ui.t('正在读取演示状态', lang)}}</text>
+      <text wx:if="{{header.updatedAt}}">{{ui.t('更新：{0}', lang, header.updatedAt)}}</text>
+    </view>
+  </view>
+
+  <view class="mode-notice">
+    <text class="mode-notice__title">{{ui.t(modeNotice.title, lang)}}</text>
+    <text class="mode-notice__summary">{{ui.t(modeNotice.summary, lang)}}</text>
+    <view class="mode-notice__tags">
+      <text wx:for="{{modeNotice.tags}}" wx:key="*this">{{ui.t(item, lang)}}</text>
+    </view>
+  </view>
+
+  <section-title lang="{{lang}}" title="演示顺序" subtitle="按四端业务顺序查看，不执行业务写入。" />
+  <view class="demo-step-list">
+    <view
+      wx:for="{{demoSteps}}"
+      wx:key="id"
+      class="demo-step demo-step--{{item.tone}}"
+      data-route="{{item.route}}"
+      data-navigation-type="{{item.navigationType}}"
+      bindtap="onStepTap"
+      aria-role="{{item.route ? 'button' : 'text'}}" aria-label="{{ui.t(item.title, lang)}}"
+    >
+      <view class="demo-step__index">
+        <text>{{ui.t(item.stepNo, lang)}}</text>
+      </view>
+      <view class="demo-step__body">
+        <view class="demo-step__head">
+          <text class="demo-step__title">{{ui.t(item.title, lang)}}</text>
+          <text wx:if="{{item.actionLabel}}" class="demo-step__action">{{ui.t(item.actionLabel, lang)}}</text>
+        </view>
+        <text class="demo-step__summary">{{ui.t('{0} · {1}', lang, item.platformLabel, item.implementationStatus)}}</text>
+        <text class="demo-step__summary">{{ui.t(item.summary, lang)}}</text>
+        <text class="demo-step__focus">{{ui.t('演示重点：{0}', lang, item.leaderFocus)}}</text>
+        <text class="demo-step__focus">{{ui.t('当前边界：{0}', lang, item.truthBoundary)}}</text>
+      </view>
+    </view>
+  </view>
+
+  <section-title lang="{{lang}}" title="四端职责" subtitle="每一端只展示当前已具备的职责。" />
+  <view class="value-grid">
+    <view wx:for="{{valueCards}}" wx:key="id" class="value-card">
+      <text class="value-card__title">{{ui.t(item.title, lang)}}</text>
+      <text class="value-card__summary">{{ui.t(item.summary, lang)}}</text>
+    </view>
+  </view>
+
+  <section-title lang="{{lang}}" title="边界说明" subtitle="适合演示前快速确认。" />
+  <view class="boundary-list">
+    <text wx:for="{{boundaryNotes}}" wx:key="*this">{{ui.t(item, lang)}}</text>
+  </view>
+</view>

@@ -1,0 +1,54 @@
+.pr-page .pr-ledger-layout { display:grid; grid-template-columns:minmax(0,1fr); }
+.pr-ledger-layout > *, .pr-full-review, .pr-standard-detail { min-width:0; }
+.pr-full-review, .pr-standard-detail { scroll-margin-block-start:12px; }
+.pr-full-review > .pr-panel { background:#fff; padding:clamp(12px,2.1vw,26px); }
+.pr-full-review h3 { margin:0; font-size:1.18rem; color:#1d3334; }
+.pr-full-review .pr-standard-context { margin:3px 0 12px; color:#536769; }
+.pr-standard-detail { border:1px solid #d3dfde; border-radius:10px; padding:10px 14px; background:white; }
+.pr-standard-detail > summary, .mc-disclosure > summary { cursor:pointer; font-weight:650; padding:5px 0; }
+.pr-standard-detail .detail-panel { margin-top:10px; }
+.pr-full-review .pr-batch { max-width:44rem; }
+.mc-panel { min-width:0; border-block:1px solid #cddcda; margin:18px 0; padding:16px 0; color:#213b3b; }
+.mc-panel *, .mc-panel *::before, .mc-panel *::after { box-sizing:border-box; }
+.mc-panel .mc-heading, .mc-meta, .mc-actions { display:flex; align-items:center; gap:8px 14px; flex-wrap:wrap; }
+.mc-panel .mc-heading h4 { margin:0; font-size:1.06rem; }
+.mc-heading > span, .mc-meta, .mc-context, .mc-readonly { font-size:.84rem; color:#526867; }
+.mc-badge { display:inline-flex; padding:3px 8px; border-radius:5px; color:#6a4f24; background:#fff3dc; font-weight:650; }
+.mc-reviewed { background:#e5f3ef; color:#185b51; }
+.mc-meta { margin:12px 0 8px; overflow-wrap:anywhere; }
+.mc-balance, .mc-quantities, .mc-inputs, .mc-proofs { display:grid; gap:8px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.mc-balance > div { min-width:0; border:1px solid #d9e4e2; border-radius:7px; padding:10px 13px; background:#f4f9f8; }
+.mc-balance .mc-pending { background:#fff7e9; border-color:#e8ce98; color:#674912; }
+.mc-balance span, .mc-balance strong { display:block; overflow-wrap:anywhere; }
+.mc-balance span, .mc-quantities dt, .mc-proof-list dt { font-size:.82rem; }
+.mc-balance strong { margin-top:4px; font-size:clamp(1rem,2vw,1.36rem); font-variant-numeric:tabular-nums; }
+.mc-quantities { grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin:10px 0; }
+.mc-quantities div { border-left:2px solid #bed5cf; padding:2px 8px; }
+.mc-quantities dd, .mc-proof-list dd { margin:3px 0 0; font-weight:600; overflow-wrap:anywhere; }
+.mc-disclosure { border-top:1px solid #dce5e4; padding:5px 0; }
+.mc-history { margin-bottom:6px; }
+.mc-history .mc-disclosure { padding-left:12px; }
+.mc-issues, .mc-alert { color:#78481d; }
+.mc-alert { border-left:3px solid #c48b40; background:#fff6e8; padding:8px 12px; margin:8px 0; overflow-wrap:anywhere; }
+.mc-alert .link-button { margin-left:8px; }
+.mc-formula { font-weight:600; }
+.mc-proof-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.mc-proof-list small { display:block; color:#526867; font-weight:400; }
+.mc-form fieldset { min-width:0; margin:12px 0 0; padding:13px; border:1px solid #c7d8d4; border-radius:7px; }
+.mc-form legend { padding:0 6px; font-weight:650; }
+.mc-form label:not(.mc-check) { display:grid; gap:4px; min-width:0; font-size:.85rem; }
+.mc-form .mc-inputs, .mc-form .mc-proofs { margin:12px 0; }
+.mc-inputs { grid-template-columns:repeat(auto-fit,minmax(min(135px,100%),1fr)); }
+.mc-proofs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.mc-form input:not([type=checkbox]), .mc-form select, .mc-form textarea { width:100%; min-width:0; min-height:38px; font:inherit; border:1px solid #aec1bd; background:#fff; border-radius:4px; padding:6px; color:#243c3c; }
+.mc-form textarea { resize:vertical; }
+.mc-actions { margin-top:10px; }
+.mc-panel :is(button,select,input,textarea,summary):focus-visible, .pr-standard-detail > summary:focus-visible { outline:2px solid #136f65; outline-offset:2px; }
+@media(max-width:600px) {
+  .mc-balance { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .mc-balance > :last-child { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .mc-balance > :last-child strong { margin:0; }
+  .mc-quantities { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .mc-proofs, .mc-proof-list { grid-template-columns:1fr; }
+  .mc-panel { margin:12px 0; }
+}

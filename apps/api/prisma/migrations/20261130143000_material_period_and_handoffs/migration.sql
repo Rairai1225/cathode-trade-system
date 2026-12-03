@@ -1,0 +1,12 @@
+ALTER TABLE production_material_reviews ADD COLUMN "element" TEXT NOT NULL DEFAULT 'Ni';
+ALTER TABLE production_material_reviews ADD COLUMN "periodStart" TEXT;
+ALTER TABLE production_material_reviews ADD COLUMN "periodEnd" TEXT;
+DROP INDEX "production_material_reviews_record_material_revision";
+CREATE UNIQUE INDEX "production_material_reviews_record_material_revision" ON production_material_reviews("productionRecordId","materialId","element","revision");
+CREATE TABLE "material_carry_links" ("id" TEXT PRIMARY KEY NOT NULL,"predecessorId" TEXT NOT NULL,"successorId" TEXT NOT NULL,"materialId" TEXT NOT NULL,"element" TEXT NOT NULL,"reviewId" TEXT NOT NULL, FOREIGN KEY ("reviewId") REFERENCES production_material_reviews("id") ON DELETE RESTRICT, FOREIGN KEY ("successorId") REFERENCES production_records("id") ON DELETE RESTRICT);
+CREATE UNIQUE INDEX "material_carry_links_predecessorId_materialId_element_key" ON material_carry_links("predecessorId","materialId","element");
+CREATE UNIQUE INDEX "material_carry_links_successorId_materialId_element_key" ON material_carry_links("successorId","materialId","element");
+CREATE TABLE "factory_handoff_allocations" ("id" TEXT PRIMARY KEY NOT NULL,"productionRecordId" TEXT NOT NULL,"returnItemId" TEXT NOT NULL,"inputItemId" TEXT NOT NULL,"lotId" TEXT NOT NULL,"quantityKg" DECIMAL NOT NULL CHECK ("quantityKg">0),"snapshot" TEXT NOT NULL,"createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY ("productionRecordId") REFERENCES production_records("id") ON DELETE RESTRICT, FOREIGN KEY ("returnItemId") REFERENCES outsourcing_return_items("id") ON DELETE RESTRICT, FOREIGN KEY ("inputItemId") REFERENCES production_input_items("id") ON DELETE RESTRICT, FOREIGN KEY ("lotId") REFERENCES batch_codes("id") ON DELETE RESTRICT);
+CREATE UNIQUE INDEX "factory_handoff_allocations_returnItemId_inputItemId_lotId_key" ON factory_handoff_allocations("returnItemId","inputItemId","lotId");
+CREATE INDEX "factory_handoff_allocations_productionRecordId_idx" ON factory_handoff_allocations("productionRecordId");
+CREATE INDEX "factory_handoff_allocations_inputItemId_idx" ON factory_handoff_allocations("inputItemId");

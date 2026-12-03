@@ -1,0 +1,27 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view class="progress-chain">
+  <block wx:for="{{nodes}}" wx:key="id">
+    <view class="progress-node progress-node--{{item.status}} {{item.isCurrent ? 'progress-node--current' : ''}}">
+      <view class="progress-node__marker">
+        <text class="progress-node__order">{{ui.t(item.sortOrder, lang)}}</text>
+      </view>
+      <view class="progress-node__body">
+        <view class="progress-node__head">
+          <text class="progress-node__title">{{ui.t(item.nodeName, lang)}}</text>
+          <view class="progress-node__badges">
+            <text wx:if="{{item.isCurrent}}" class="progress-node__current">{{ui.t('当前重点', lang)}}</text>
+            <text class="progress-node__status">{{ui.t(item.statusLabel, lang)}}</text>
+          </view>
+        </view>
+        <text class="progress-node__summary">{{ui.t(item.summary, lang)}}</text>
+        <view class="progress-node__meta">
+          <text>{{ui.t(item.departmentLabel, lang)}}</text>
+          <text>{{ui.t(item.owner, lang)}}</text>
+          <text>{{ui.t('{0} 批', lang, item.batchCount)}}</text>
+          <text wx:if="{{item.quantityText}}">{{ui.t(item.quantityText, lang)}}</text>
+        </view>
+        <text class="progress-node__time">{{ui.t('更新时间：{0}', lang, item.updatedAt)}}</text>
+      </view>
+    </view>
+  </block>
+</view>

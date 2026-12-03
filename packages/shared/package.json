@@ -1,0 +1,12 @@
+{
+  "name": "packages-shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./business-enums": "./src/business-enums.js"
+  },
+  "scripts": {
+    "check": "node --test src/**/*.test.mjs"
+  }
+}

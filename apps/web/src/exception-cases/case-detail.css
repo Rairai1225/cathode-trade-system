@@ -1,0 +1,9 @@
+.case-reference-facts, .case-narrative-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,16rem),1fr));
+  gap: .65rem 1.25rem;
+  margin: .65rem 0 0;
+}
+.case-narrative-facts { padding-top: 1rem; border-top: 1px solid var(--hairline, #d6dfd9); }
+:is(.case-reference-facts,.case-narrative-facts) dt { color: #52665f; font-size: .85rem; }
+:is(.case-reference-facts,.case-narrative-facts) dd { margin: .2rem 0; overflow-wrap: anywhere; white-space: pre-line; line-height: 1.6; }

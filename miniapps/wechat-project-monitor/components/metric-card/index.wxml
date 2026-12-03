@@ -1,0 +1,12 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view class="metric-card metric-card--{{metric.tone}}">
+  <view class="metric-card__head">
+    <text class="metric-card__label">{{ui.t(metric.label, lang)}}</text>
+    <text wx:if="{{metric.statusLabel}}" class="metric-card__status">{{ui.t(metric.statusLabel, lang)}}</text>
+  </view>
+  <view class="metric-card__value-row">
+    <text class="metric-card__value">{{ui.t(metric.value, lang)}}</text>
+    <text wx:if="{{metric.unit}}" class="metric-card__unit">{{ui.t(metric.unit, lang)}}</text>
+  </view>
+  <text wx:if="{{metric.summary}}" class="metric-card__summary">{{ui.t(metric.summary, lang)}}</text>
+</view>

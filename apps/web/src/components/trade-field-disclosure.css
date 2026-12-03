@@ -1,0 +1,33 @@
+.modal-panel details.trade-field-disclosure {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  background: #f6f9f8;
+  border: 1px solid #d6e2de;
+  border-radius: 9px;
+}
+.modal-panel .trade-field-disclosure > summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 12px 15px;
+  color: #194e45;
+  font-size: .9375rem;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.modal-panel .trade-field-disclosure[open] > summary {
+  border-bottom: 1px solid #dae5e0;
+}
+.modal-panel .trade-field-disclosure > .form-grid {
+  padding: 14px;
+}
+.modal-panel .trade-field-disclosure > p {
+  margin: 0 14px 14px;
+}
+.modal-panel .trade-field-disclosure > summary:focus-visible {
+  outline: 2px solid #196756;
+  outline-offset: -3px;
+  border-radius: 8px;
+}

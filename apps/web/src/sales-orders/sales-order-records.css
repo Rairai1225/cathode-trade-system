@@ -1,0 +1,17 @@
+@media screen {
+  .sales-order-page h3[tabindex] {
+    scroll-margin-block-start: 6rem;
+  }
+
+  .sales-order-page .p1-summary-card strong small {
+    font-size: .65em;
+    font-weight: 500;
+  }
+}
+
+.order-occupancy-breakdown { padding-block: .8rem; border-block-start: 1px solid #d6e1db; }
+.order-occupancy-breakdown header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .7rem; }
+.order-occupancy-breakdown header h4, .order-occupancy-breakdown dd { margin: 0; }
+.order-occupancy-breakdown header span, .order-occupancy-breakdown dt { color: #4c6259; font-size: .85rem; }
+.order-occupancy-breakdown dl { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap: .7rem; margin: .6rem 0 0; }
+.order-occupancy-breakdown dd { font-variant-numeric: tabular-nums; font-weight: 600; }

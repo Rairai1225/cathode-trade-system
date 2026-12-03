@@ -1,0 +1,70 @@
+<wxs module="ui" src="../../../utils/strings.wxs" />
+<view class="page topic-page">
+  <view class="locale-toolbar"><picker mode="selector" range="{{languageNames}}" value="{{languageIndex}}" bindchange="onLanguageChange" aria-label="{{ui.t('界面语言', lang)}}"><view class="locale-trigger"><text aria-hidden="true">🌐</text><text>{{languageNames[languageIndex]}}</text></view></picker></view>
+  <demo-banner compact="{{true}}" lang="{{lang}}" />
+
+  <data-state-card lang="{{lang}}" state="{{pageState}}" compact="{{pageState.showNotice}}" />
+
+  <view wx:if="{{pageState.showContent}}">
+
+  <view class="topic-hero topic-hero--{{header.tone}}">
+    <text class="topic-hero__eyebrow">{{ui.t('专题驾驶舱', lang)}}</text>
+    <view class="topic-hero__head">
+      <text class="topic-hero__title">{{ui.t(header.title, lang)}}</text>
+      <text class="topic-hero__status">{{ui.t(header.statusLabel, lang)}}</text>
+    </view>
+    <text class="topic-hero__summary">{{ui.t(header.summary, lang)}}</text>
+    <view class="topic-hero__source">
+      <text wx:if="{{isLoading}}">{{ui.t('正在读取数据', lang)}}</text>
+      <text>{{ui.t('更新时间：{0}', lang, header.updatedAt)}}</text>
+    </view>
+  </view>
+
+  <section-title lang="{{lang}}" title="资料状态" subtitle="看已备、缺失和补齐方向。" />
+  <view class="topic-stat-grid">
+    <view wx:for="{{summaryCards}}" wx:key="id" class="topic-stat topic-stat--{{item.tone}}">
+      <text class="topic-stat__label">{{ui.t(item.label, lang)}}</text>
+      <text class="topic-stat__value">{{ui.t(item.value, lang)}}</text>
+      <text class="topic-stat__unit">{{ui.t(item.unit, lang)}}</text>
+    </view>
+  </view>
+
+  <section-title lang="{{lang}}" title="资料分类" subtitle="按资料类型查看缺口方向。" />
+  <view class="topic-list">
+    <view wx:for="{{categoryCards}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
+      <view class="topic-card__head">
+        <text class="topic-card__title">{{ui.t(item.title, lang)}}</text>
+        <text class="topic-card__badge">{{ui.t(item.statusLabel, lang)}}</text>
+      </view>
+      <text class="topic-card__summary">{{ui.t('总数：{0} 项，缺失：{1} 项。', lang, item.totalCount, item.missingCount)}}</text>
+    </view>
+  </view>
+
+  <section-title lang="{{lang}}" title="状态分组" subtitle="不展示附件原文和存储路径。" />
+  <view wx:for="{{statusGroups}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
+    <view class="topic-card__head">
+      <text class="topic-card__title">{{ui.t(item.title, lang)}}</text>
+      <text class="topic-card__badge">{{ui.t(item.statusLabel, lang)}}</text>
+    </view>
+    <text class="topic-card__value">{{ui.t('{0} 项', lang, item.count)}}</text>
+    <text class="topic-card__summary">{{ui.t(item.summary, lang)}}</text>
+  </view>
+
+  <section-title lang="{{lang}}" title="待补清单" subtitle="只显示责任部门、建议关注和更新时间。" />
+  <view wx:for="{{missingItems}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
+    <view class="topic-card__head">
+      <text class="topic-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
+      <text class="topic-card__badge">{{ui.t(item.statusLabel, lang)}}</text>
+    </view>
+    <text class="topic-card__summary">{{ui.record(item.summary, lang, demoCopy)}}</text>
+    <view class="topic-meta">
+      <text>{{ui.t('责任部门：{0}', lang, item.departmentLabel)}}</text>
+      <text>{{ui.t('关联环节：{0}', lang, item.relatedNodeLabel)}}</text>
+    </view>
+    <text class="topic-card__time">{{ui.t('更新时间：{0}', lang, item.updatedAt)}}</text>
+  </view>
+  <view wx:if="{{!missingItems.length}}" class="empty-note">{{ui.t('当前暂无待补资料明细。', lang)}}</view>
+
+  </view>
+
+</view>

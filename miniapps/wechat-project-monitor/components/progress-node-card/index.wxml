@@ -1,0 +1,35 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view class="progress-node-card progress-node-card--{{node.status}} progress-node-card--{{variant}}">
+  <view class="progress-node-card__head">
+    <view class="progress-node-card__title-block">
+      <text class="progress-node-card__label">{{ui.t('{0}. {1}', lang, node.sortOrder, node.nodeName)}}</text>
+      <text wx:if="{{node.isCurrent}}" class="progress-node-card__current">{{ui.t('当前重点节点', lang)}}</text>
+    </view>
+    <text class="progress-node-card__status">{{ui.t(node.statusLabel, lang)}}</text>
+  </view>
+
+  <text class="progress-node-card__summary">{{ui.t(node.summary, lang)}}</text>
+
+  <view class="progress-node-card__facts">
+    <view class="progress-node-card__fact">
+      <text class="progress-node-card__fact-label">{{ui.t('责任部门', lang)}}</text>
+      <text class="progress-node-card__fact-value">{{ui.t(node.departmentLabel, lang)}}</text>
+    </view>
+    <view class="progress-node-card__fact">
+      <text class="progress-node-card__fact-label">{{ui.t('责任人', lang)}}</text>
+      <text class="progress-node-card__fact-value">{{ui.t(node.owner, lang)}}</text>
+    </view>
+    <view class="progress-node-card__fact">
+      <text class="progress-node-card__fact-label">{{ui.t('涉及批次', lang)}}</text>
+      <text class="progress-node-card__fact-value">{{ui.t('{0} 批', lang, node.batchCount)}}</text>
+    </view>
+    <view class="progress-node-card__fact">
+      <text class="progress-node-card__fact-label">{{ui.t('关键数量', lang)}}</text>
+      <text class="progress-node-card__fact-value">{{ui.t(node.quantityText, lang)}}</text>
+    </view>
+  </view>
+
+  <text wx:if="{{node.impact}}" class="progress-node-card__impact">{{ui.t('影响：{0}', lang, node.impact)}}</text>
+  <text class="progress-node-card__action">{{ui.t('建议关注：{0}', lang, node.suggestedAction)}}</text>
+  <text class="progress-node-card__time">{{ui.t('更新时间：{0}', lang, node.updatedAt)}}</text>
+</view>

@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "首页",
+  "usingComponents": {
+    "data-state-card": "../../components/data-state-card/index",
+    "demo-banner": "../../components/demo-banner/index",
+    "section-title": "../../components/section-title/index",
+    "status-card": "../../components/status-card/index",
+    "metric-card": "../../components/metric-card/index",
+    "summary-list": "../../components/summary-list/index"
+  }
+}

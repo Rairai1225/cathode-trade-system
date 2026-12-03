@@ -1,0 +1,99 @@
+.executive-review {
+  container-type: inline-size;
+  display: grid;
+  gap: 1.65rem;
+  min-width: 0;
+  color: var(--ink);
+}
+
+.executive-review-section {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+}
+
+.executive-review-section > h4,
+.executive-review-heading h4 {
+  font-size: 1.05rem;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.executive-review-heading,
+.executive-issue-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .35rem .65rem;
+}
+
+.executive-review-heading { justify-content: space-between; }
+
+.executive-review-heading > span,
+.executive-issues footer {
+  color: var(--muted-ink);
+  font-size: .8125rem;
+}
+
+.executive-issues,
+.executive-next-focus {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr));
+  gap: 0 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.executive-issues > li {
+  display: grid;
+  align-content: start;
+  gap: .4rem;
+  min-width: 0;
+  padding: .85rem 0;
+  border-top: 1px solid var(--hairline);
+  overflow-wrap: anywhere;
+}
+
+.executive-issue-heading h5 { margin: 0; font-size: .95rem; line-height: 1.5; }
+.executive-issue-heading .status-badge { flex: none; }
+.executive-issues p, .executive-review-empty, .executive-next-focus li {
+  margin: 0;
+  font-size: .875rem;
+  line-height: 1.65;
+}
+.executive-issues p strong { font-weight: 600; }
+.executive-review-empty { color: var(--muted-ink); }
+
+.executive-issues[data-group="riskHighlights"] { gap: .65rem; }
+.executive-issues[data-group="riskHighlights"] > li {
+  padding: .8rem 1rem;
+  border: 1px solid var(--hairline);
+  border-inline-start: 3px solid var(--muted-ink);
+  border-radius: .5rem;
+  background: var(--paper);
+}
+.executive-issues[data-group="riskHighlights"] > [data-tone="danger"] {
+  border-inline-start-color: #a1493f;
+  background: #fbf4f1;
+}
+.executive-issues[data-group="riskHighlights"] > [data-tone="warning"] {
+  border-inline-start-color: #946126;
+  background: #fbf6ec;
+}
+
+.executive-next-focus li {
+  padding: .6rem 0;
+  border-top: 1px solid var(--hairline);
+  overflow-wrap: anywhere;
+}
+
+@container (min-width: 46rem) {
+  .executive-issues[data-group="riskHighlights"] > li:only-child {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  .executive-issues[data-group="riskHighlights"] > li:only-child > :is(.executive-issue-heading, footer) {
+    grid-column: 1 / -1;
+  }
+}

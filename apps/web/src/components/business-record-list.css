@@ -1,0 +1,100 @@
+@media screen {
+  @container responsive-records (min-width: 48.001rem) {
+    .business-record-list > table > :is(thead, tbody) > tr > .business-record-sticky-action {
+      position: sticky;
+      inset-inline-end: 0;
+      display: table-cell;
+      z-index: 1;
+      width: clamp(5.5rem, 13cqi, 10rem);
+      min-width: 5.5rem;
+      max-width: 10rem;
+      background: var(--record-action-background, #fff);
+      box-shadow: inset 1px 0 #dce5df;
+      vertical-align: middle;
+    }
+
+    .business-record-list > table > thead > tr > .business-record-sticky-action {
+      --record-action-background: #f5f7f5;
+      z-index: 2;
+    }
+
+    .business-record-list > table > tbody > tr:hover { --record-action-background: #f4f8f5; }
+    .business-record-list > table > tbody > tr.selected-row { --record-action-background: #edf5ef; }
+
+    .business-record-list .business-record-sticky-action :is(.action-row, .table-actions) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .3rem .5rem;
+    }
+    .table-wrap.business-record-list .business-record-sticky-action :is(button, a[href]) {
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .business-record-sticky-action :is(button, a):focus-visible {
+      outline-offset: 1px;
+    }
+  }
+
+  @container responsive-records (max-width: 48rem) {
+    .table-wrap.business-record-list > table {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .business-record-list > table > colgroup { display: none; }
+
+    .table-wrap.business-record-list tbody > tr {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .business-record-list tbody > tr > :first-child,
+    .business-record-list tbody > tr > .record-actions-cell {
+      order: -1;
+      grid-column: 1 / -1;
+    }
+
+    .business-record-list tbody > tr > .business-record-identity {
+      order: -2;
+      grid-column: 1 / -1;
+      font-weight: 650;
+    }
+
+    .business-record-list .business-record-selection {
+      align-self: start;
+    }
+
+    .table-wrap.business-record-list tbody > tr > :is(td, th) {
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .business-record-list tbody > tr > th {
+      display: block;
+      min-width: 0;
+      padding: 0;
+      text-align: start;
+      overflow-wrap: anywhere;
+    }
+
+    .business-record-list .record-actions-cell :is(.action-row, .table-actions) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+
+    .table-wrap.business-record-list .record-actions-cell :is(button, a[href]) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+}

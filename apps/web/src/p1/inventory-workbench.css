@@ -1,0 +1,65 @@
+.inventory-workbench {
+  --ledger-ink: #1c2c33;
+  --ledger-dim: #566763;
+  --ledger-line: #d9dfda;
+  --ledger-teal: #075c51;
+  color: var(--ledger-ink);
+  min-width: 0;
+}
+.inventory-workbench .inventory-list { container: inventory-list / inline-size; min-width: 0; }
+.inventory-workbench .movement-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.inventory-workbench .movement-layout[data-inspecting="false"] > [role="region"] { display: none; }
+@media (min-width: 1260px) {
+  .inventory-workbench .movement-layout[data-inspecting="true"] { grid-template-columns: minmax(0, 1.75fr) minmax(17rem, .85fr); align-items: start; }
+}
+.inventory-workbench .inventory-filter { background: transparent; border: 0; padding: 0; }
+.inventory-workbench .inventory-filter > summary, .inventory-workbench .inventory-summary-link {
+  width: fit-content; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px;
+  border-radius: 9px; font-size: .875rem; font-weight: 600; cursor: pointer;
+}
+.inventory-workbench .inventory-filter > summary { color: var(--ledger-ink); padding: 0 .75rem; background: #e6eae6; list-style: none; }
+.inventory-filter > summary::-webkit-details-marker { display: none; }
+.inventory-workbench .inventory-filter[open] > summary { color: var(--ledger-teal); background: #e0eeea; }
+.inventory-workbench .inventory-filter .filter-form { margin-top: .75rem; }
+.inventory-workbench .inventory-summary-link { color: var(--ledger-teal); background: transparent; border: 0; padding: 0 .25rem; }
+.inventory-workbench .inventory-list { padding: clamp(.85rem,2vw,1.8rem); overflow: visible; }
+.inventory-workbench .movement-list-heading { border-bottom: 1px solid var(--ledger-ink); padding-bottom: 1rem; margin: 0; }
+.inventory-workbench .movement-list-heading h3 { font-size: 1.125rem; letter-spacing: -.02em; }
+.inventory-workbench .inventory-movement-table { overflow: visible; }
+.inventory-workbench .inventory-movement-table .data-table { min-width: 0; table-layout: fixed; width: 100%; }
+.inventory-movement-table .data-table :is(th,td) { padding: .9rem .5rem; overflow-wrap: anywhere; vertical-align: middle; }
+.inventory-movement-table .data-table th { font-weight: 500; color: var(--ledger-dim); border-bottom-color: var(--ledger-line); }
+.inventory-movement-table .data-table td { color: var(--ledger-ink); }
+.inventory-movement-table :is(th,td):first-child { width: 25%; padding-inline-start: 0; }
+.inventory-movement-table :is(th,td):nth-child(2) { width: 23%; }
+.inventory-movement-table :is(th,td):nth-child(3) { width: 24%; }
+.inventory-movement-table :is(th,td):last-child { padding-inline-end: 0; }
+.inventory-movement-table td[data-mobile="物料"] strong { font-weight: 650; font-size: .96rem; line-height: 1.35; }
+.inventory-movement-table .movement-ref { display: block; color: var(--ledger-dim); font-size: .75rem; line-height: 1.45; margin-top: .28rem; font-variant-numeric: tabular-nums; }
+.inventory-movement-table .movement-amount { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: .2rem; font-weight: 650; font-size: 1.14rem; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.025em; }
+.inventory-movement-table .movement-amount svg { width: 1rem; height: 1rem; align-self: center; }
+.inventory-movement-table .movement-amount[data-direction="增加"] { color: var(--ledger-teal); }
+.inventory-movement-table .inventory-inline-unit { font-weight: 500; font-size: .76rem; letter-spacing: 0; }
+.inventory-movement-table .action-row { display: flex; flex-wrap: wrap; gap: .2rem; }
+.inventory-movement-table .action-row button { min-width: 44px; min-height: 44px; }
+.inventory-workbench :is(summary,button,[role="region"]):focus-visible { outline: 2px solid #006758; outline-offset: 2px; }
+.inventory-workbench .p1-summary-card small { font-size: .8em; font-weight: 500; }
+.inventory-workbench .inventory-toolbar { display: flex; align-items: start; flex-wrap: wrap; gap: .3rem 1rem; }
+.inventory-workbench .inventory-toolbar:has(details[open]) { display: grid; }
+@container inventory-list (max-width: 610px) {
+  .inventory-workbench .data-table { display: block; }
+  .inventory-movement-table thead { position: absolute; inline-size: 1px; block-size: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+  .inventory-movement-table tbody { display: block; }
+  .inventory-movement-table tbody tr {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .35rem 1rem; padding: 1rem 0;
+    border-bottom: 1px solid var(--ledger-line); align-items: start;
+  }
+  .inventory-movement-table .data-table td { display: block; border: 0; padding: 0; width: auto; min-width: 0; }
+  .inventory-movement-table td[data-mobile="物料"] { grid-area: 1/1; }
+  .inventory-movement-table td[data-mobile="数量"] { grid-area: 1/2; text-align: end; }
+  .inventory-movement-table td[data-mobile="动作"] { grid-area: 2/1; font-size: .8rem; }
+  .inventory-movement-table td[data-mobile="状态"] { grid-area: 2/2; text-align: end; }
+  .inventory-movement-table td[data-mobile="操作"] { grid-column: 1/-1; }
+  .inventory-movement-table .action-row { justify-content: end; }
+  .inventory-movement-table .data-table tbody tr.selected-row { border-inline-start: 2px solid var(--ledger-teal); padding-inline-start: .6rem; }
+}

@@ -1,0 +1,427 @@
+.risks-page {
+  padding-bottom: 52rpx;
+}
+
+.risk-hero {
+  margin-bottom: 30rpx;
+  padding: 30rpx;
+  border: 1rpx solid #dce4df;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.risk-hero--danger {
+  border-color: #efb4ad;
+  background: #fff8f7;
+}
+
+.risk-hero--warning {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.risk-hero__eyebrow {
+  display: block;
+  margin-bottom: 12rpx;
+  color: #52615b;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.risk-hero__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.risk-hero__title {
+  flex: 1;
+  min-width: 0;
+  color: #1b332a;
+  font-size: 36rpx;
+  font-weight: 800;
+  line-height: 1.32;
+  word-break: break-word;
+}
+
+.risk-hero__status {
+  flex: none;
+  max-width: 190rpx;
+  padding: 8rpx 14rpx;
+  border-radius: 8rpx;
+  background: #fcebea;
+  color: #b42318;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.risk-hero__summary {
+  display: block;
+  margin-top: 16rpx;
+  color: #46564f;
+  font-size: 27rpx;
+  line-height: 1.55;
+}
+
+.risk-hero__source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx 20rpx;
+  margin-top: 16rpx;
+  color: #6f7d77;
+  font-size: 23rpx;
+  line-height: 1.4;
+}
+
+.risk-hero__notice {
+  display: block;
+  margin-top: 14rpx;
+  color: #6b4e16;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.data-state-banner {
+  margin-top: 16rpx;
+  padding: 18rpx 20rpx;
+  border: 1rpx solid #f0c37a;
+  border-radius: 10rpx;
+  background: #fffaf0;
+  color: #6b4e16;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.data-state-banner__detail {
+  display: block;
+  margin-top: 8rpx;
+  color: #7a5b1b;
+  font-size: 23rpx;
+  font-weight: 500;
+}
+
+.risk-stats,
+.risk-level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16rpx;
+}
+
+.risk-stats {
+  margin-top: 24rpx;
+}
+
+.risk-stat,
+.risk-level-card {
+  padding: 20rpx;
+  border: 1rpx solid #dce4df;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.risk-stat--danger,
+.risk-level-card--danger {
+  border-color: #efb4ad;
+  background: #fff8f7;
+}
+
+.risk-stat--warning,
+.risk-level-card--warning {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.risk-stat__label {
+  display: block;
+  color: #52615b;
+  font-size: 24rpx;
+  line-height: 1.35;
+}
+
+.risk-stat__value-row,
+.risk-level-card__count-row {
+  display: flex;
+  align-items: baseline;
+  margin-top: 16rpx;
+}
+
+.risk-stat__value,
+.risk-level-card__count {
+  color: #1b332a;
+  font-size: 42rpx;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.risk-stat__unit,
+.risk-level-card__unit {
+  margin-left: 6rpx;
+  color: #68766f;
+  font-size: 24rpx;
+}
+
+.risk-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx 20rpx;
+  margin-top: 18rpx;
+  color: #6f7d77;
+  font-size: 23rpx;
+  line-height: 1.4;
+}
+
+.risk-level-grid {
+  margin-bottom: 30rpx;
+}
+
+.risk-aux-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16rpx;
+  margin-bottom: 30rpx;
+}
+
+.risk-aux-card {
+  padding: 22rpx;
+  border: 1rpx solid #dce4df;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.risk-aux-card--warning {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.risk-aux-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.risk-aux-card__title {
+  flex: 1;
+  min-width: 0;
+  color: #1b332a;
+  font-size: 28rpx;
+  font-weight: 800;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.risk-aux-card__value {
+  flex: none;
+  max-width: 200rpx;
+  padding: 6rpx 12rpx;
+  border-radius: 8rpx;
+  background: #edf4f1;
+  color: #1f6b4f;
+  font-size: 23rpx;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.risk-aux-card--warning .risk-aux-card__value {
+  background: #fff4df;
+  color: #a15c00;
+}
+
+.risk-aux-card__summary,
+.risk-aux-card__time {
+  display: block;
+  margin-top: 12rpx;
+  color: #596963;
+  font-size: 24rpx;
+  line-height: 1.5;
+}
+
+.risk-aux-card__time {
+  color: #6f7d77;
+  font-size: 23rpx;
+}
+
+.risk-level-card__head {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+}
+
+.risk-level-card__level {
+  color: #1b332a;
+  font-size: 30rpx;
+  font-weight: 800;
+}
+
+.risk-level-card__label {
+  color: #52615b;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.risk-level-card__summary {
+  display: block;
+  margin-top: 12rpx;
+  color: #596963;
+  font-size: 23rpx;
+  line-height: 1.45;
+}
+
+.risk-type-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+  margin-bottom: 30rpx;
+}
+
+.risk-type-pill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8rpx 12rpx;
+  max-width: 100%;
+  padding: 14rpx 16rpx;
+  border: 1rpx solid #dce4df;
+  border-radius: 10rpx;
+  background: #ffffff;
+}
+
+.risk-type-pill__name {
+  color: #1b332a;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.risk-type-pill__count,
+.risk-type-pill__priority,
+.risk-type-pill__summary {
+  color: #66736d;
+  font-size: 23rpx;
+}
+
+.risk-type-pill__priority {
+  color: #a15c00;
+  font-weight: 700;
+}
+
+.risk-boundary {
+  padding: 24rpx 26rpx;
+  border: 1rpx solid #dce4df;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.risk-boundary__item {
+  display: block;
+  position: relative;
+  padding-left: 24rpx;
+  color: #596963;
+  font-size: 25rpx;
+  line-height: 1.55;
+}
+
+.risk-boundary__item::before {
+  position: absolute;
+  top: 18rpx;
+  left: 0;
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background: #9aaba3;
+  content: "";
+}
+
+.risk-boundary__item + .risk-boundary__item {
+  margin-top: 12rpx;
+}
+
+.risk-detail-wrapper {
+  margin-bottom: 22rpx;
+}
+
+.reminder-card,
+.risk-detail-entry {
+  padding: 20rpx;
+  border: 1rpx solid #dce4df;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.reminder-card--warning {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.reminder-card--danger {
+  border-color: #efb4ad;
+  background: #fff8f7;
+}
+
+.reminder-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.reminder-card__title,
+.risk-detail-entry__title {
+  display: block;
+  color: #1b332a;
+  font-size: 27rpx;
+  font-weight: 850;
+  line-height: 1.32;
+  word-break: break-word;
+}
+
+.reminder-card__badge {
+  flex: none;
+  padding: 5rpx 10rpx;
+  border-radius: 8rpx;
+  background: #ffffff;
+  color: #7a4a00;
+  font-size: 21rpx;
+  font-weight: 850;
+}
+
+.reminder-card__meta,
+.reminder-card__suggestion,
+.risk-detail-entry__summary,
+.risk-detail-entry__action {
+  display: block;
+  margin-top: 9rpx;
+  color: #52615b;
+  font-size: 23rpx;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.risk-detail-entry {
+  margin-bottom: 22rpx;
+  background: #f8fbf9;
+}
+
+.risk-detail-entry__action {
+  color: #1f6b4f;
+  font-weight: 850;
+}
+
+.risk-detail-link {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -10rpx;
+  padding: 0 8rpx 10rpx;
+}
+
+.risk-detail-link text {
+  color: #1f6b4f;
+  font-size: 24rpx;
+  font-weight: 800;
+  line-height: 1.4;
+}

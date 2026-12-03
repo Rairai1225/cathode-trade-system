@@ -1,0 +1,60 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view class="page path-detail-page">
+  <view class="locale-toolbar"><picker mode="selector" range="{{languageNames}}" value="{{languageIndex}}" bindchange="onLanguageChange" aria-label="{{ui.t('界面语言', lang)}}"><view class="locale-trigger"><text aria-hidden="true">🌐</text><text>{{languageNames[languageIndex]}}</text></view></picker></view>
+  <demo-banner compact="{{true}}" lang="{{lang}}" />
+
+  <data-state-card lang="{{lang}}" state="{{pageState}}" compact="{{pageState.showNotice}}" />
+
+  <view wx:if="{{pageState.showContent}}">
+
+  <view class="path-detail-hero path-detail-hero--{{header.tone}}">
+    <text class="path-detail-hero__eyebrow">{{ui.record(header.productName, lang, demoCopy)}}</text>
+    <view class="path-detail-hero__head">
+      <text class="path-detail-hero__title">{{ui.t(header.title, lang)}}</text>
+      <text class="path-detail-hero__status">{{ui.t(header.statusLabel, lang)}}</text>
+    </view>
+    <text wx:if="{{isLoading}}" class="path-detail-hero__summary">{{ui.t('正在读取路径摘要', lang)}}</text>
+  </view>
+
+  <view>
+    <view class="path-detail-card path-detail-card--{{path.tone}}">
+      <view class="path-detail-card__head">
+        <text class="path-detail-card__name">{{ui.record(path.name, lang, demoCopy)}}</text>
+        <text class="path-detail-card__status">{{ui.t(path.statusLabel, lang)}}</text>
+      </view>
+      <text class="path-detail-card__counterpart">{{ui.record(path.counterpart, lang, demoCopy)}}</text>
+      <view class="path-detail-card__grid">
+        <view>
+          <text class="path-detail-card__label">{{ui.t('当前节点', lang)}}</text>
+          <text class="path-detail-card__value">{{ui.t(path.currentNode, lang)}}</text>
+        </view>
+        <view>
+          <text class="path-detail-card__label">{{ui.t('下一节点', lang)}}</text>
+          <text class="path-detail-card__value">{{ui.t(path.nextNode, lang)}}</text>
+        </view>
+        <view>
+          <text class="path-detail-card__label">{{ui.t('出口影响', lang)}}</text>
+          <text class="path-detail-card__value">{{ui.t(path.exportImpact, lang)}}</text>
+        </view>
+        <view>
+          <text class="path-detail-card__label">{{ui.t('本周动作', lang)}}</text>
+          <text class="path-detail-card__value">{{ui.record(path.weeklyAction, lang, demoCopy)}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="path-detail-node-list">
+      <view wx:for="{{nodes}}" wx:key="id" class="path-detail-node path-detail-node--{{item.tone}}">
+        <view class="path-detail-node__head">
+          <text class="path-detail-node__name">{{ui.t(item.nodeName, lang)}}</text>
+          <text class="path-detail-node__status">{{ui.t(item.statusLabel, lang)}}</text>
+        </view>
+        <text class="path-detail-node__department">{{ui.t(item.departmentLabel, lang)}}</text>
+        <text class="path-detail-node__suggestion">{{ui.suggestion(item.suggestionText, lang, demoCopy)}}</text>
+      </view>
+    </view>
+  </view>
+
+  </view>
+
+</view>

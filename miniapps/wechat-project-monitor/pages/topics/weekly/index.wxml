@@ -1,0 +1,91 @@
+<wxs module="ui" src="../../../utils/strings.wxs" />
+<view class="page topic-page">
+  <view class="locale-toolbar"><picker mode="selector" range="{{languageNames}}" value="{{languageIndex}}" bindchange="onLanguageChange" aria-label="{{ui.t('界面语言', lang)}}"><view class="locale-trigger"><text aria-hidden="true">🌐</text><text>{{languageNames[languageIndex]}}</text></view></picker></view>
+  <demo-banner compact="{{true}}" lang="{{lang}}" />
+
+  <data-state-card lang="{{lang}}" state="{{pageState}}" compact="{{pageState.showNotice}}" />
+
+  <view wx:if="{{pageState.showContent}}">
+
+  <view class="topic-hero topic-hero--{{header.tone}}">
+    <text class="topic-hero__eyebrow">{{ui.t('专题驾驶舱', lang)}}</text>
+    <view class="topic-hero__head">
+      <text class="topic-hero__title">{{ui.t(header.title, lang)}}</text>
+      <text class="topic-hero__status">{{ui.t(header.statusLabel, lang)}}</text>
+    </view>
+    <text class="topic-hero__summary">{{ui.t(header.summary, lang)}}</text>
+    <view class="topic-hero__source">
+      <text wx:if="{{isLoading}}">{{ui.t('正在读取数据', lang)}}</text>
+      <text>{{ui.t('更新时间：{0}', lang, header.updatedAt)}}</text>
+    </view>
+  </view>
+
+  <section-title lang="{{lang}}" title="本周进展" subtitle="适合手机快速浏览。" />
+  <view wx:for="{{completedItems}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
+    <view class="topic-card__head">
+      <text class="topic-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
+      <text class="topic-card__badge">{{ui.t(item.statusLabel, lang)}}</text>
+    </view>
+    <text class="topic-card__summary">{{ui.record(item.summary, lang, demoCopy)}}</text>
+  </view>
+
+  <section-title lang="{{lang}}" title="推进中与新增风险" subtitle="先看仍需关注的事项。" />
+  <view wx:for="{{inProgressItems}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
+    <view class="topic-card__head">
+      <text class="topic-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
+      <text class="topic-card__badge">{{ui.t(item.badge, lang)}}</text>
+    </view>
+    <text class="topic-card__summary">{{ui.record(item.summary, lang, demoCopy)}}</text>
+  </view>
+  <view wx:for="{{newRisks}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
+    <view class="topic-card__head">
+      <text class="topic-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
+      <text class="topic-card__badge">{{ui.t(item.badge, lang)}}</text>
+    </view>
+    <text class="topic-card__summary">{{ui.record(item.summary, lang, demoCopy)}}</text>
+  </view>
+
+  <section-title lang="{{lang}}" title="资料归档与逾期" subtitle="只做内部管理提醒。" />
+  <view wx:if="{{documentArchiveSummary}}" class="topic-card">
+    <text class="topic-card__title">{{ui.t('资料归档', lang)}}</text>
+    <text class="topic-card__summary">{{ui.t('已备 {0}/{1} 项资料，缺失 {2} 项。', lang, documentCounts[0], documentCounts[1], documentCounts[2])}}</text>
+  </view>
+  <view wx:for="{{overdueItems}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
+    <view class="topic-card__head">
+      <text class="topic-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
+      <text class="topic-card__badge">{{ui.t('已超期', lang)}}</text>
+    </view>
+    <text class="topic-card__summary">{{ui.record(item.summary, lang, demoCopy)}}</text>
+  </view>
+
+  <section-title lang="{{lang}}" title="下周重点与协调" subtitle="用于管理提示，只做查看提醒。" />
+  <view wx:for="{{nextWeekFocus}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
+    <view class="topic-card__head">
+      <text class="topic-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
+      <text class="topic-card__badge">{{ui.t(item.statusLabel, lang)}}</text>
+    </view>
+    <text class="topic-card__summary">{{ui.record(item.summary, lang, demoCopy)}}</text>
+  </view>
+  <view wx:for="{{coordinationNeeds}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
+    <view class="topic-card__head">
+      <text class="topic-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
+      <text class="topic-card__badge">{{ui.t(item.statusLabel, lang)}}</text>
+    </view>
+    <text class="topic-card__summary">{{ui.record(item.summary, lang, demoCopy)}}</text>
+  </view>
+
+  <section-title lang="{{lang}}" wx:if="{{reportDraft}}" title="汇报摘要" subtitle="可长按选择文本；不调用 AI 或外部服务。" />
+  <view wx:if="{{reportDraft}}" class="topic-report">
+    <text class="topic-report__title">{{ui.t('内部管理参考摘要', lang)}}</text>
+    <text class="topic-report__body" selectable="true">{{ui.t('本周内部管理参考摘要', lang)}}</text>
+    <view wx:for="{{reportSections}}" wx:key="label">
+      <text selectable="true">{{index + 1}}. {{ui.t(item.label, lang)}} · </text>
+      <text wx:if="{{item.label === '资料归档'}}" selectable="true">{{ui.t('已备 {0}/{1} 项资料，缺失 {2} 项。', lang, documentCounts[0], documentCounts[1], documentCounts[2])}}</text>
+      <block wx:else><text wx:for="{{item.values}}" wx:for-item="entry" wx:for-index="entryIndex" wx:key="*this" selectable="true">{{entryIndex ? ' · ' : ''}}{{ui.record(entry, lang, demoCopy)}}</text></block>
+    </view>
+    <text class="topic-report__notice">{{ui.t('本摘要为内部管理参考，不替代正式项目报告或业务结论。', lang)}}</text>
+  </view>
+
+  </view>
+
+</view>

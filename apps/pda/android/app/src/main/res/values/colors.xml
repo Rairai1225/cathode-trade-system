@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="screen_background">#F5F4EF</color>
+    <color name="card_background">#FFFFFF</color>
+    <color name="warning_background">#FFF3DB</color>
+    <color name="success_background">#E7F6ED</color>
+    <color name="danger_background">#FDECEC</color>
+    <color name="text_primary">#182D31</color>
+    <color name="text_secondary">#52615E</color>
+    <color name="warning_text">#784816</color>
+    <color name="success_text">#176B3A</color>
+    <color name="danger_text">#A12622</color>
+    <color name="field_accent">#175F56</color>
+    <color name="field_ink">#192E32</color>
+    <color name="field_mint">#C6E3D5</color>
+    <color name="field_disabled">#E4E8E4</color>
+    <color name="field_disabled_text">#55605D</color>
+</resources>

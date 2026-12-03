@@ -1,0 +1,26 @@
+.responsive-records .ledger-secondary {
+  display: block;
+  color: #53665e;
+  font-size: .78rem;
+  line-height: 1.45;
+  margin-top: .2rem;
+  overflow-wrap: anywhere;
+}
+
+.responsive-records .ledger-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem;
+}
+
+.shipping-node-page .info-block .responsive-records .data-table {
+  min-width: 0;
+}
+
+:is(.quality-inspection-release-page, .shipping-node-page, .insurance-record-page)
+  .responsive-records .table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem;
+}

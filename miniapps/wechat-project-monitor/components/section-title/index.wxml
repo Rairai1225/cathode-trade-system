@@ -1,0 +1,5 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view class="section-title">
+  <text class="section-title__text">{{ui.t(title, lang)}}</text>
+  <text wx:if="{{subtitle}}" class="section-title__subtitle">{{ui.t(subtitle, lang)}}</text>
+</view>

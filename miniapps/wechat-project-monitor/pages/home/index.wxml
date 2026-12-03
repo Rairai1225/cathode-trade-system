@@ -1,0 +1,85 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view class="page home-dashboard">
+  <view class="locale-toolbar"><picker mode="selector" range="{{languageNames}}" value="{{languageIndex}}" bindchange="onLanguageChange" aria-label="{{ui.t('界面语言', lang)}}"><view class="locale-trigger"><text aria-hidden="true">🌐</text><text>{{languageNames[languageIndex]}}</text></view></picker></view>
+  <view class="home-topbar">
+    <view class="home-topbar__main">
+      <text class="home-topbar__product">{{ui.record(topBar.productName, lang, demoCopy)}}</text>
+      <text class="home-topbar__title">{{ui.t(topBar.title, lang)}}</text>
+    </view>
+    <view class="home-topbar__tags">
+      <text wx:for="{{topBar.tags}}" wx:key="*this" class="home-tag">{{ui.t(item, lang)}}</text>
+    </view>
+  </view>
+
+  <data-state-card lang="{{lang}}" state="{{pageState}}" compact="{{pageState.showNotice}}" />
+
+  <view wx:if="{{pageState.showContent}}">
+
+  <view class="overall-card overall-card--{{overallCard.tone}}">
+    <view class="overall-card__head">
+      <view>
+        <text class="overall-card__label">{{ui.t('当前状态', lang)}}</text>
+        <text class="overall-card__status">{{ui.t(overallCard.statusLabel, lang)}}</text>
+      </view>
+      <text class="overall-card__impact">{{ui.t('出口影响：{0}', lang, overallCard.exportImpact)}}</text>
+    </view>
+    <view class="overall-card__stats">
+      <text>{{ui.t('路径 {0} 条', lang, overallCard.pathCount)}}</text>
+      <text>{{ui.t('今日重点 {0} 条', lang, overallCard.todayFocusCount)}}</text>
+    </view>
+    <text class="overall-card__summary">{{ui.record(overallCard.summary, lang, demoCopy)}}</text>
+  </view>
+
+  <view class="home-section">
+    <view class="home-section__head">
+      <text class="home-section__title">{{ui.t('今日重点', lang)}}</text>
+      <text class="home-section__hint">{{ui.t('{0} 项', lang, todayFocusItems.length)}}</text>
+    </view>
+    <text wx:if="{{!todayFocusItems.length}}" class="field-empty">{{ui.t('当前没有重点事项。', lang)}}</text>
+    <view wx:for="{{todayFocusItems}}" wx:key="id" class="focus-card focus-card--{{item.tone}}">
+      <view class="focus-card__head">
+        <text class="focus-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
+        <text class="focus-card__badge">{{ui.t(item.severityLabel, lang)}}</text>
+      </view>
+      <text class="focus-card__path">{{ui.t('{0} · {1}', lang, item.pathName, item.departmentLabel)}}</text>
+      <text class="focus-card__suggestion">{{ui.suggestion(item.suggestionText, lang, demoCopy)}}</text>
+      <text wx:if="{{item.isOverdue}}" class="focus-card__overdue">{{ui.t('已超期', lang)}}</text>
+    </view>
+  </view>
+
+  <view class="home-section">
+    <view class="home-section__head">
+      <text class="home-section__title">{{ui.t('加工路径', lang)}}</text>
+      <text class="home-section__hint">{{ui.t('{0} 条路径', lang, tradePathCards.length)}}</text>
+    </view>
+    <view class="path-card-grid">
+      <view
+        wx:for="{{tradePathCards}}"
+        wx:key="id"
+        class="path-card path-card--{{item.tone}}"
+        aria-role="button"
+        hover-class="field-row-pressed"
+        data-route="{{item.route}}"
+        bindtap="onTopicTap"
+      >
+        <view class="path-card__head">
+          <text class="path-card__name">{{ui.record(item.name, lang, demoCopy)}}</text>
+          <text class="path-card__status">{{ui.t(item.statusLabel, lang)}}</text>
+        </view>
+        <text class="path-card__counterpart">{{ui.record(item.counterpart, lang, demoCopy)}}</text>
+        <view class="path-card__rows">
+          <text>{{ui.t('当前：{0}', lang, item.currentNode)}}</text>
+          <text>{{ui.t('风险：{0}', lang, item.riskLevel)}}</text>
+          <text>{{ui.field('本周：{0}', lang, item.weeklyAction, demoCopy)}}</text>
+        </view>
+        <view class="path-card__footer">
+          <text>{{ui.t('出口影响：{0}', lang, item.exportImpact)}}</text>
+          <text>{{ui.t(item.actionLabel, lang)}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  </view>
+
+</view>

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "查看路径",
+  "usingComponents": {
+    "data-state-card": "../../components/data-state-card/index",
+    "demo-banner": "../../components/demo-banner/index"
+  }
+}

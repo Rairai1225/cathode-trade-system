@@ -1,0 +1,86 @@
+@media screen {
+  .table-wrap.responsive-records {
+    container: responsive-records / inline-size;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .responsive-records:where(:not(.business-record-list)) .data-table {
+    min-width: 0;
+  }
+
+  .responsive-records td {
+    overflow-wrap: anywhere;
+  }
+
+  .responsive-records .table-actions button {
+    white-space: nowrap;
+  }
+}
+
+.record-field-label {
+  display: none;
+}
+
+@container responsive-records (max-width: 48rem) {
+  .responsive-records .data-table {
+    display: block;
+  }
+
+  .responsive-records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+
+  .responsive-records tbody {
+    display: grid;
+    gap: .75rem;
+  }
+
+  .responsive-records tbody tr {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(6.75rem, 100%), 1fr));
+    align-items: start;
+    gap: .75rem 1rem;
+    padding: .875rem;
+    border: 1px solid #d7e0dc;
+    border-radius: .65rem;
+  }
+
+  .responsive-records tbody tr.selected-row {
+    border-color: #91b2a4;
+    background: #edf5ef;
+  }
+
+  .table-wrap.responsive-records tbody tr td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .responsive-records tbody td:first-child,
+  .responsive-records .record-actions-cell {
+    grid-column: 1 / -1;
+  }
+
+  .responsive-records tbody td:first-child {
+    font-weight: 650;
+  }
+
+  .responsive-records .record-field-label {
+    display: block;
+    margin-bottom: .2rem;
+    font-size: .75rem;
+    font-weight: 500;
+    color: #52645d;
+  }
+
+  .responsive-records .table-actions button {
+    min-height: 44px;
+  }
+}

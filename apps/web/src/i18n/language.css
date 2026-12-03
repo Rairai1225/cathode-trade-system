@@ -1,0 +1,35 @@
+.language-picker { position: relative; flex: none; display: inline-flex; }
+.language-trigger {
+  display: inline-grid; place-items: center; inline-size: 44px; min-block-size: 44px;
+  border: 0; border-radius: .625rem; background: transparent; color: #35564f; cursor: pointer;
+}
+.language-trigger:hover, .language-trigger[aria-expanded="true"] { background: #e7eee8; }
+.language-menu {
+  z-index: 25; position: absolute; inset-block-start: 100%; inset-inline-end: 0;
+  display: grid; padding: .3rem; inline-size: max-content; min-inline-size: 9rem;
+  max-inline-size: calc(100vw - 1.5rem); border: 1px solid #c9d7cf; border-radius: .7rem;
+  background: white; box-shadow: 0 .4rem 1.4rem #17312929; text-align: start;
+}
+.language-menu button {
+  display: flex; justify-content: space-between; align-items: center; gap: .9rem;
+  padding: .55rem .75rem; border: 0; border-radius: .45rem; min-height: 44px;
+  font: inherit; background: transparent; color: #233b37; cursor: pointer;
+}
+.language-menu button:is(:focus-visible,:hover,[aria-checked="true"]) { background: #e9f2ee; }
+.language-picker button:focus-visible { outline: 2px solid #075c53; outline-offset: 1px; }
+.login-shell > .language-picker { position: absolute; inset-block-start: 1rem; inset-inline-end: max(1rem,env(safe-area-inset-right)); z-index: 2; }
+.modal-header > .language-picker { margin-inline-start:auto; }
+.global-navigation-shell .workspace-location { min-inline-size:0; }
+html:not(:lang(zh)) :is(.content-area,.modal-panel) :is(h1,h2,h3,h4,p,dt,dd,label,th,button,summary) { overflow-wrap: anywhere; }
+html:not(:lang(zh)) :is(.content-area,.modal-panel) :is(button,summary) { white-space: normal; height:auto; }
+html:not(:lang(zh)) .global-navigation-item { white-space:normal; overflow-wrap:anywhere; block-size:auto; }
+html:not(:lang(zh)) .content-area :is(.status-badge,.risk-badge,.tag) { white-space: normal; max-inline-size:100%; }
+
+/* The trigger, its arrow and a translated status must fit in the same column. */
+@media screen {
+  html:not(:lang(zh)) .global-navigation-shell .content-area :is(.filter-form,.filter-grid,.filters-grid,.filter-panel > .filter-row):has(> label select) {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13.25rem), 1fr));
+    align-items: end;
+  }
+}

@@ -1,0 +1,42 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view class="risk-card risk-card--{{risk.level}} risk-card--{{risk.status}} risk-card--{{variant}}">
+  <view class="risk-card__head">
+    <view class="risk-card__title-block">
+      <text class="risk-card__title">{{ui.record(risk.title, lang, demoCopy)}}</text>
+      <view class="risk-card__badges">
+        <text class="risk-card__level">{{ui.t(risk.levelText, lang)}}</text>
+        <text class="risk-card__type">{{ui.t(risk.typeLabel, lang)}}</text>
+        <text wx:if="{{risk.overdueText}}" class="risk-card__overdue">{{ui.t(risk.overdueText, lang)}}</text>
+      </view>
+    </view>
+    <text class="risk-card__status">{{ui.t(risk.statusLabel, lang)}}</text>
+  </view>
+
+  <view class="risk-card__meta">
+    <text>{{ui.t('责任部门：{0}', lang, risk.departmentLabel)}}</text>
+    <text>{{ui.field('责任人：{0}', lang, risk.owner, demoCopy)}}</text>
+    <text>{{ui.t('截止：{0}', lang, risk.dueDate)}}</text>
+  </view>
+
+  <text class="risk-card__summary">{{ui.record(risk.summary, lang, demoCopy)}}</text>
+  <text class="risk-card__impact">{{ui.field('影响：{0}', lang, risk.impact, demoCopy)}}</text>
+  <text class="risk-card__action">{{ui.field('建议关注：{0}', lang, risk.suggestedAction, demoCopy)}}</text>
+
+  <view class="risk-card__relations">
+    <view class="risk-card__relation">
+      <text class="risk-card__relation-label">{{ui.t('关联手册', lang)}}</text>
+      <text class="risk-card__relation-value">{{ui.record(risk.manualNo, lang, demoCopy)}}</text>
+    </view>
+    <view class="risk-card__relation">
+      <text class="risk-card__relation-label">{{ui.t('关联批次', lang)}}</text>
+      <text class="risk-card__relation-value">{{ui.record(risk.batchNo, lang, demoCopy)}}</text>
+    </view>
+    <view class="risk-card__relation">
+      <text class="risk-card__relation-label">{{ui.t('关联节点', lang)}}</text>
+      <text class="risk-card__relation-value">{{ui.t(risk.relatedNodeLabel, lang)}}</text>
+    </view>
+  </view>
+
+  <text wx:if="{{risk.needExecutiveAttention}}" class="risk-card__executive">{{ui.t('需领导关注', lang)}}</text>
+  <text class="risk-card__time">{{ui.t('更新时间：{0}', lang, risk.updatedAt)}}</text>
+</view>

@@ -1,0 +1,14 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view class="demo-banner demo-banner--{{compact ? 'compact' : 'full'}}">
+  <view class="demo-banner__head">
+    <text class="demo-banner__title">{{ui.t(banner.title, lang)}}</text>
+    <view class="demo-banner__meta">
+      <text class="demo-banner__mark">{{ui.t('只读', lang)}}</text>
+      <text wx:if="{{compact}}" wx:for="{{banner.tags}}" wx:key="*this" class="demo-banner__tag">{{ui.t(item, lang)}}</text>
+    </view>
+  </view>
+  <text wx:if="{{!compact}}" class="demo-banner__summary">{{ui.t(banner.summary, lang)}}</text>
+  <view wx:if="{{!compact}}" class="demo-banner__tags">
+    <text wx:for="{{banner.tags}}" wx:key="*this" class="demo-banner__tag">{{ui.t(item, lang)}}</text>
+  </view>
+</view>

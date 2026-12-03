@@ -1,0 +1,32 @@
+{
+  "description": "三元正极进料加工系统 · 只读演示",
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "suffix",
+        "value": ".test.js"
+      },
+      {
+        "type": "folder",
+        "value": "tests"
+      },
+      {
+        "type": "file",
+        "value": "README.md"
+      }
+    ]
+  },
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true
+  },
+  "compileType": "miniprogram",
+  "libVersion": "latest",
+  "appid": "touristappid",
+  "projectname": "cathode-trade-monitor",
+  "condition": {},
+  "miniprogramRoot": "wechat-project-monitor/"
+}

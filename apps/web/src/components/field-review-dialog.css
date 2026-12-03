@@ -1,0 +1,33 @@
+.field-review-dialog .detail-grid,
+.field-review-dialog .pda-work-request-action-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: .5rem .75rem;
+}
+.field-review-dialog .detail-grid > div,
+.field-review-dialog .pda-work-request-action-summary > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.field-inventory-note {
+  padding: .65rem .85rem;
+  border-inline-start: 3px solid #b87b27;
+  border-radius: .4rem;
+  background: #faf5e9;
+  color: #46371d;
+}
+.field-inventory-note p { margin: 0; line-height: 1.55; }
+.field-inventory-note > p { font-weight: 600; }
+.field-inventory-note summary { padding-block: .4rem; cursor: pointer; }
+.field-inventory-note details p { margin-top: .25rem; }
+@media screen and (max-width: 600px) {
+  .field-review-dialog .detail-grid,
+  .field-review-dialog .pda-work-request-action-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .field-review-dialog .subsection-card { padding: .7rem; }
+}
+@media screen and (max-width: 310px) {
+  .field-review-dialog .detail-grid,
+  .field-review-dialog .pda-work-request-action-summary { grid-template-columns: minmax(0, 1fr); }
+}

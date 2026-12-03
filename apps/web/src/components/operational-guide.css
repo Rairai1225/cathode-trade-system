@@ -1,0 +1,45 @@
+.operational-guide {
+  min-width: 0;
+  border-top: 1px solid #d6dfdb;
+  color: #314644;
+}
+.operational-guide > summary, .inventory-filter > summary {
+  min-height: 44px;
+  padding: 10px 3px;
+  color: #235e58;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 650;
+}
+.operational-guide > summary:focus-visible, .inventory-filter > summary:focus-visible {
+  outline: 3px solid #197767;
+  outline-offset: 2px;
+}
+.operational-guide[open] > summary { margin-bottom: 6px; }
+/* Keep expanded guidance readable beside the workspace, including at high zoom. */
+.guide-content {
+  color: #293e39;
+  border-inline-start: 2px solid #bfd4c9;
+  padding: 0 0 0 clamp(10px, 1.5vw, 20px);
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}
+.guide-content .guide-topic {
+  margin: 0 0 .5rem;
+  color: #27564d;
+  font-size: .875rem;
+  font-weight: 600;
+}
+.guide-fields { display: grid; gap: .5rem; margin: 0; }
+.guide-fields > div {
+  display: grid;
+  grid-template-columns: minmax(5rem, 7rem) minmax(0, 1fr);
+  gap: .5rem;
+  align-items: baseline;
+}
+.guide-fields dt { font-size: .8rem; color: #51615c; font-weight: 600; }
+.guide-fields dd { margin: 0; max-width: 65ch; font-size: .875rem; line-height: 1.55; }
+@media (max-width: 600px) {
+  .guide-fields { gap: .7rem; }
+  .guide-fields > div { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
+}

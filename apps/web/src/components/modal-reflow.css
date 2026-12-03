@@ -1,0 +1,93 @@
+@media screen {
+  .modal-backdrop .modal-panel {
+    min-inline-size: 0;
+    max-block-size: min(48rem, calc(100dvh - 2rem));
+  }
+
+  .modal-panel > .modal-header { flex: none; gap: .75rem; }
+  .modal-panel > .modal-header :is(h2, h3) { overflow-wrap: anywhere; }
+  .modal-panel > .modal-header button { flex: none; }
+
+  .modal-panel > :is(form, .modal-body) {
+    min-inline-size: 0;
+    min-block-size: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .modal-panel :is(.modal-form, .form-grid, label, fieldset, details) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .modal-panel .modal-form { grid-template-columns: minmax(0, 1fr); }
+  .modal-panel :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .modal-panel :is(label, .inline-input-action) > :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+    inline-size: 100%;
+  }
+  .modal-panel :is(.modal-actions, .modal-footer) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .5rem;
+  }
+}
+
+@media screen and (max-width: 42rem) {
+  .modal-panel .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .modal-panel :is(.modal-actions, .modal-footer) button { min-block-size: 2.75rem; }
+}
+
+@media screen {
+  .modal-panel { --dialog-gutter: clamp(1rem, 2.2vw, 1.375rem); }
+  .modal-panel form:has(> :is(.modal-actions,.modal-footer)) {
+    box-sizing: border-box;
+    padding: var(--dialog-gutter) var(--dialog-gutter) 0;
+    min-inline-size: 0;
+    scroll-padding-block: .75rem 5rem;
+  }
+  .modal-panel form > :is(.modal-actions,.modal-footer) {
+    box-sizing: border-box;
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 2;
+    inline-size: auto;
+    margin: .5rem calc(-1 * var(--dialog-gutter)) 0;
+    padding: .75rem var(--dialog-gutter);
+    border-top: 1px solid #dde5e0;
+    background: #fff;
+  }
+  .modal-panel :is(input,select,textarea,summary) { scroll-margin-block: .5rem 4.5rem; }
+  .modal-panel .modal-header :is(h2,h3) { min-inline-size: 0; }
+}
+
+@media screen {
+  .record-backdrop[hidden] { display: none !important; }
+  .modal-backdrop[popover], .record-backdrop {
+    box-sizing: border-box; margin: 0; border: 0; inline-size: 100%; block-size: 100%;
+    color: inherit; padding: clamp(.625rem, 2.5vmin, 1.75rem);
+  }
+  .modal-backdrop[popover]:popover-open { display:flex; }
+  .modal-backdrop[popover]::backdrop { background:transparent; }
+  html.has-business-dialog { overflow: hidden; }
+  html { scrollbar-gutter: stable; }
+  .global-navigation-shell .record-list-only { grid-template-columns:minmax(0,1fr); }
+  .modal-panel.record-dialog { box-sizing:border-box; max-inline-size: min(70rem,100%); inline-size:fit-content; min-inline-size:min(39rem,100%); border:1px solid #cdd9d3; border-radius:14px; }
+  .record-dialog > .record-dialog-header { align-items:center; gap:.5rem; padding:clamp(.65rem,2vw,1rem) clamp(.85rem,2vw,1.5rem); }
+  .record-dialog-header h2 { flex:1 1 auto; margin:0; font-size:clamp(1.05rem,1.5vw,1.3rem); line-height:1.35; text-align:start; }
+  .record-dialog-header > .language-picker { flex:none; }
+  .record-dialog-close { display:inline-grid; place-items:center; width:44px; height:44px; border:1px solid #d8e1dc; border-radius:.65rem; background:#fff; color:#304d45; font:normal 1.5rem/1 system-ui; cursor:pointer; }
+  .record-dialog-body { padding:clamp(.85rem,2vw,1.5rem); min-inline-size:0; overflow:auto; text-align:start; overflow-wrap:anywhere; overscroll-behavior:contain; }
+  .record-dialog-body > :first-child { margin-block-start:0; }
+  .record-dialog-body > :last-child { margin-block-end:0; }
+  .record-dialog-body > :is(.detail-panel,.list-panel,.module-surface,.filter-panel,.detail-card):only-child { width:auto; min-width:0; padding:0; border:none; box-shadow:none; }
+  .record-dialog-body :is(.form-grid,.filters-grid,.detail-grid,.summary-grid) { min-width:0; }
+  .reading-segment { display:block; line-height:1.6; max-inline-size:76ch; }
+  .reading-segment + .reading-segment { margin-block-start:.4em; }
+  .record-dialog-body .guide-fields { grid-template-columns:repeat(auto-fit,minmax(min(18rem,100%),1fr)); gap:1rem; align-items:start; }
+  .record-dialog-body .guide-fields > div { display:grid; grid-template-columns:minmax(0,1fr); gap:.35rem; padding-block-start:.6rem; border-block-start:1px solid #dce5df; }
+  details[data-dialog-disclosure][open] > summary { margin-block-end:0; }
+  @media(max-width:40rem) { .modal-panel.record-dialog { inline-size:100%; min-inline-size:0; } }
+}

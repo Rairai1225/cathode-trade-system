@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:statusBarColor">@color/field_ink</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:colorAccent">@color/field_accent</item>
+    </style>
+    <style name="FieldButton" parent="@android:style/Widget.Material.Button">
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <style name="FieldPrimary" parent="@style/FieldButton">
+        <item name="android:backgroundTint">@color/field_button_bg</item>
+        <item name="android:textColor">@color/field_button_label</item>
+    </style>
+    <style name="FieldSecondary" parent="@android:style/Widget.Material.Button.Borderless">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/field_action_label</item>
+    </style>
+</resources>

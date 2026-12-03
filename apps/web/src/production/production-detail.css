@@ -1,0 +1,88 @@
+.production-detail {
+  min-width: 0;
+}
+.production-detail h3 {
+  margin: 0;
+  font-size: 1.08rem;
+  color: #263e37;
+}
+.production-detail .production-record-identity {
+  margin: .3rem 0 0;
+  color: #53645e;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.production-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3rem;
+  padding: .3rem;
+  background: #edf2ef;
+  border: 1px solid #dbe4de;
+  border-radius: .7rem;
+}
+.production-tabs button {
+  flex: 1 0 6.75rem;
+  min-block-size: 44px;
+  border: 1px solid transparent;
+  border-radius: .5rem;
+  background: transparent;
+  color: #455952;
+  font: inherit;
+  font-weight: 550;
+  cursor: pointer;
+}
+.production-tabs button[aria-selected=true] {
+  background: #fff;
+  color: #164a3c;
+  border-color: #b1c7bb;
+  font-weight: 700;
+}
+.production-detail :is([role=tab], [role=tabpanel], summary):focus-visible {
+  outline: 3px solid #1a786a;
+  outline-offset: 2px;
+}
+.production-tab-panel:not([hidden]), .production-ledger {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-width: 0;
+}
+.production-tab-panel[hidden] { display: none; }
+.production-ledger + .production-ledger {
+  border-top: 1px solid #d5dfd8;
+  padding-top: 1.1rem;
+}
+.production-ledger-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .65rem;
+}
+.production-ledger-heading > span, .production-cell-note {
+  color: #52655c;
+  font-size: .81rem;
+}
+.production-cell-note { display: block; margin-top: .2rem; }
+.production-detail .status-badge, .production-measure { white-space: nowrap; }
+.production-measure { font-variant-numeric: tabular-nums; }
+.production-confirmations, .production-totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem,100%), 1fr));
+  gap: .75rem;
+  margin: 0;
+}
+.production-confirmations > div, .production-totals > div {
+  min-width: 0;
+  padding: .9rem 1rem;
+  border-radius: .6rem;
+  background: #f2f6f3;
+}
+.production-confirmations dt, .production-totals dt { font-size: .83rem; color: #52655c; }
+.production-confirmations dd, .production-totals dd {
+  margin: .4rem 0 0;
+  overflow-wrap: anywhere;
+}
+.production-totals dd { font-size: 1.25rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.production-scope summary { padding: .6rem 0; color: #225f50; cursor: pointer; }
+.production-detail .field-help { margin: 0; }

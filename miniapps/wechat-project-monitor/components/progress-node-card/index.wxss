@@ -1,0 +1,141 @@
+.progress-node-card {
+  margin-bottom: 22rpx;
+  padding: 26rpx;
+  border: 1rpx solid #dce4df;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.progress-node-card--focus {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.progress-node-card--danger,
+.progress-node-card--blocked,
+.progress-node-card--overdue {
+  border-color: #efb4ad;
+  background: #fff8f7;
+}
+
+.progress-node-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.progress-node-card__title-block {
+  flex: 1;
+  min-width: 0;
+}
+
+.progress-node-card__label {
+  display: block;
+  color: #1b332a;
+  font-size: 30rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.progress-node-card__current {
+  display: inline-flex;
+  margin-top: 10rpx;
+  padding: 6rpx 12rpx;
+  border-radius: 8rpx;
+  background: #fff4df;
+  color: #a15c00;
+  font-size: 22rpx;
+  font-weight: 700;
+}
+
+.progress-node-card__status {
+  flex: none;
+  max-width: 180rpx;
+  padding: 6rpx 12rpx;
+  border-radius: 8rpx;
+  background: #edf4f1;
+  color: #1f6b4f;
+  font-size: 23rpx;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.progress-node-card--warning .progress-node-card__status,
+.progress-node-card--processing .progress-node-card__status {
+  background: #fff4df;
+  color: #a15c00;
+}
+
+.progress-node-card--pending .progress-node-card__status {
+  background: #eef1f0;
+  color: #52615b;
+}
+
+.progress-node-card--danger .progress-node-card__status,
+.progress-node-card--blocked .progress-node-card__status,
+.progress-node-card--overdue .progress-node-card__status {
+  background: #fcebea;
+  color: #b42318;
+}
+
+.progress-node-card__summary,
+.progress-node-card__impact,
+.progress-node-card__action,
+.progress-node-card__time {
+  display: block;
+  margin-top: 14rpx;
+  font-size: 25rpx;
+  line-height: 1.5;
+}
+
+.progress-node-card__summary {
+  color: #46564f;
+}
+
+.progress-node-card__impact {
+  color: #6b4e16;
+}
+
+.progress-node-card__action {
+  color: #1f6b4f;
+}
+
+.progress-node-card__time {
+  color: #6f7d77;
+  font-size: 22rpx;
+}
+
+.progress-node-card__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14rpx;
+  margin-top: 18rpx;
+}
+
+.progress-node-card__fact {
+  min-height: 92rpx;
+  padding: 16rpx;
+  border: 1rpx solid #dce4df;
+  border-radius: 10rpx;
+  background: #f8fbf9;
+}
+
+.progress-node-card__fact-label,
+.progress-node-card__fact-value {
+  display: block;
+}
+
+.progress-node-card__fact-label {
+  color: #68766f;
+  font-size: 22rpx;
+}
+
+.progress-node-card__fact-value {
+  margin-top: 8rpx;
+  color: #1b332a;
+  font-size: 25rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}

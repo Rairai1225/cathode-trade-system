@@ -1,0 +1,90 @@
+[
+  {
+    "code": "YL",
+    "name": "原料",
+    "category": "物料对象",
+    "description": "演示前驱原料甲、演示原料丙、演示混配料乙等进料加工保税料件。",
+    "examples": "演示前驱原料甲、演示原料丙、演示混配料乙",
+    "sortOrder": 1
+  },
+  {
+    "code": "QQT",
+    "name": "前驱体",
+    "category": "物料对象",
+    "description": "委外工厂加工后返还给运营工厂的前驱体或中间品。",
+    "examples": "NCM-D01前驱体",
+    "sortOrder": 2
+  },
+  {
+    "code": "CP",
+    "name": "成品",
+    "category": "物料对象",
+    "description": "运营工厂生产完成后用于出口的三元正极材料成品。",
+    "examples": "NCM NCM-D01",
+    "sortOrder": 3
+  },
+  {
+    "code": "BHG",
+    "name": "不合格品",
+    "category": "物料对象",
+    "description": "质检不合格或暂不能正常流转的原料、前驱体或成品。",
+    "examples": "不合格原料、不合格前驱体、不合格成品",
+    "sortOrder": 4
+  },
+  {
+    "code": "FCP",
+    "name": "副产品",
+    "category": "物料对象",
+    "description": "生产过程中形成的副产品或需单独管理的副产物流。",
+    "examples": "副产品",
+    "sortOrder": 5
+  },
+  {
+    "code": "WFD",
+    "name": "外发单",
+    "category": "单据对象",
+    "description": "运营工厂把原料或中间品外发给委外工厂加工时使用的单据二维码。",
+    "examples": "外发加工单",
+    "sortOrder": 6
+  },
+  {
+    "code": "FHD",
+    "name": "返还单",
+    "category": "单据对象",
+    "description": "委外工厂加工完成后返还运营工厂时使用的单据二维码。",
+    "examples": "外发返还单",
+    "sortOrder": 7
+  },
+  {
+    "code": "RKD",
+    "name": "入库单",
+    "category": "单据对象",
+    "description": "原料、前驱体或成品入库时使用的单据二维码。",
+    "examples": "原料入库单、成品入库单",
+    "sortOrder": 8
+  },
+  {
+    "code": "CKD",
+    "name": "出口单",
+    "category": "单据对象",
+    "description": "成品出口出库或装柜时使用的单据二维码。",
+    "examples": "出口出库单、装柜单",
+    "sortOrder": 9
+  },
+  {
+    "code": "PC",
+    "name": "批次",
+    "category": "业务对象",
+    "description": "业务批次、生产批次或手册批次。",
+    "examples": "NCM-D01-202606-001",
+    "sortOrder": 10
+  },
+  {
+    "code": "TP",
+    "name": "托盘/吨袋",
+    "category": "包装对象",
+    "description": "现场一托一码、一吨袋一码使用的包装单元码。",
+    "examples": "吨袋、托盘",
+    "sortOrder": 11
+  }
+]

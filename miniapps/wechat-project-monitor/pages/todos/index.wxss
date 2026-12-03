@@ -1,0 +1,374 @@
+.todos-page {
+  padding-bottom: 52rpx;
+}
+
+.todo-hero,
+.todo-summary-pill,
+.department-chip,
+.attention-card,
+.material-card,
+.todo-boundary {
+  border-radius: 12rpx;
+  box-sizing: border-box;
+}
+
+.todo-hero {
+  margin-bottom: 18rpx;
+  padding: 24rpx;
+  border: 1rpx solid #dce4df;
+  background: #ffffff;
+}
+
+.todo-hero--danger {
+  border-color: #efb4ad;
+  background: #fff8f7;
+}
+
+.todo-hero--warning {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.todo-hero__eyebrow,
+.todo-hero__title,
+.todo-hero__status,
+.todo-hero__summary,
+.todo-hero__source text,
+.todo-summary-pill__label,
+.todo-summary-pill__value,
+.department-chip__name,
+.department-chip__count,
+.department-chip__priority,
+.department-chip__alert,
+.department-chip__link,
+.attention-card__title,
+.attention-card__level,
+.attention-card__meta text,
+.attention-card__suggestion,
+.material-card__title,
+.material-card__status,
+.material-card__meta text,
+.material-card__suggestion,
+.material-card__action,
+.todo-boundary__item {
+  display: block;
+  word-break: break-word;
+}
+
+.todo-hero__eyebrow {
+  color: #52615b;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.todo-hero__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 8rpx;
+}
+
+.todo-hero__title {
+  flex: 1;
+  min-width: 0;
+  color: #1b332a;
+  font-size: 34rpx;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.todo-hero__status {
+  flex: none;
+  max-width: 180rpx;
+  padding: 7rpx 12rpx;
+  border-radius: 8rpx;
+  background: #ffffff;
+  color: #7a4a00;
+  font-size: 22rpx;
+  font-weight: 800;
+  text-align: center;
+}
+
+.todo-hero__summary {
+  margin-top: 14rpx;
+  color: #46564f;
+  font-size: 25rpx;
+  line-height: 1.42;
+}
+
+.todo-hero__source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx 18rpx;
+  margin-top: 14rpx;
+  color: #6f7d77;
+  font-size: 23rpx;
+  line-height: 1.35;
+}
+
+.todo-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12rpx;
+  margin-bottom: 18rpx;
+}
+
+.todo-summary-pill {
+  min-width: 0;
+  padding: 16rpx;
+  border: 1rpx solid #dce4df;
+  background: #ffffff;
+}
+
+.todo-summary-pill--danger {
+  border-color: #efb4ad;
+  background: #fff8f7;
+}
+
+.todo-summary-pill--warning {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.todo-summary-pill__label {
+  color: #66736d;
+  font-size: 21rpx;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.todo-summary-pill__value {
+  margin-top: 8rpx;
+  color: #1b332a;
+  font-size: 34rpx;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.department-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.department-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8rpx 10rpx;
+  max-width: 100%;
+  padding: 13rpx 15rpx;
+  border: 1rpx solid #dce4df;
+  background: #ffffff;
+}
+
+.department-chip--danger {
+  border-color: #efb4ad;
+  background: #fff8f7;
+}
+
+.department-chip--warning {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.department-chip__name {
+  color: #1b332a;
+  font-size: 24rpx;
+  font-weight: 850;
+}
+
+.department-chip__count,
+.department-chip__priority,
+.department-chip__alert,
+.department-chip__link {
+  color: #66736d;
+  font-size: 22rpx;
+}
+
+.department-chip__priority {
+  color: #a15c00;
+  font-weight: 800;
+}
+
+.department-chip__alert {
+  color: #b42318;
+  font-weight: 800;
+}
+
+.department-chip__link {
+  color: #1f6b4f;
+  font-weight: 850;
+}
+
+.attention-list {
+  display: grid;
+  gap: 12rpx;
+  margin-bottom: 22rpx;
+}
+
+.attention-card {
+  padding: 18rpx 20rpx;
+  border: 1rpx solid #dce4df;
+  background: #ffffff;
+}
+
+.attention-card--danger {
+  border-color: #efb4ad;
+  background: #fff8f7;
+}
+
+.attention-card--warning {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.attention-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.attention-card__title {
+  flex: 1;
+  min-width: 0;
+  color: #1b332a;
+  font-size: 27rpx;
+  font-weight: 850;
+  line-height: 1.32;
+}
+
+.attention-card__level,
+.attention-card__overdue {
+  flex: none;
+  padding: 5rpx 10rpx;
+  border-radius: 8rpx;
+  background: #ffffff;
+  color: #7a4a00;
+  font-size: 21rpx;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.attention-card__meta {
+  display: grid;
+  gap: 6rpx;
+  margin-top: 12rpx;
+}
+
+.attention-card__meta text,
+.attention-card__suggestion {
+  color: #52615b;
+  font-size: 23rpx;
+  line-height: 1.36;
+}
+
+.attention-card__overdue {
+  display: inline-flex;
+  margin-top: 10rpx;
+  background: #fff1ef;
+  color: #a83226;
+}
+
+.attention-card__suggestion {
+  margin-top: 10rpx;
+  color: #1f6b4f;
+  font-weight: 800;
+}
+
+.material-card-list {
+  display: grid;
+  gap: 12rpx;
+  margin-bottom: 22rpx;
+}
+
+.material-card {
+  padding: 18rpx 20rpx;
+  border: 1rpx solid #dce4df;
+  background: #ffffff;
+}
+
+.material-card--danger {
+  border-color: #efb4ad;
+  background: #fff8f7;
+}
+
+.material-card--warning {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.material-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+
+.material-card__title {
+  flex: 1;
+  min-width: 0;
+  color: #1b332a;
+  font-size: 27rpx;
+  font-weight: 850;
+  line-height: 1.32;
+}
+
+.material-card__status {
+  flex: none;
+  max-width: 170rpx;
+  padding: 5rpx 10rpx;
+  border-radius: 8rpx;
+  background: #ffffff;
+  color: #7a4a00;
+  font-size: 21rpx;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.material-card__meta {
+  display: grid;
+  gap: 6rpx;
+  margin-top: 12rpx;
+}
+
+.material-card__meta text,
+.material-card__suggestion {
+  color: #52615b;
+  font-size: 23rpx;
+  line-height: 1.36;
+}
+
+.material-card__suggestion {
+  margin-top: 10rpx;
+  color: #1f6b4f;
+  font-weight: 800;
+}
+
+.material-card__action {
+  margin-top: 10rpx;
+  color: #1f6b4f;
+  font-size: 23rpx;
+  font-weight: 850;
+}
+
+.todo-boundary {
+  padding: 20rpx 22rpx;
+  border: 1rpx solid #dce4df;
+  background: #ffffff;
+}
+
+.todo-boundary__item {
+  color: #596963;
+  font-size: 24rpx;
+  line-height: 1.45;
+}
+
+.todo-boundary__item + .todo-boundary__item {
+  margin-top: 10rpx;
+}

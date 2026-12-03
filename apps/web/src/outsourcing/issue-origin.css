@@ -1,0 +1,14 @@
+.os-origin { margin-top: 1rem; color: #193135; }
+.os-origin h4 { margin: 0 0 .55rem; }
+.os-origin-record, .os-origin-state { border: 1px solid #d8e3df; border-radius: .7rem; background: #fbfcfa; margin: .4rem 0; }
+.os-origin-record summary { padding: .7rem .85rem; cursor: pointer; overflow-wrap: anywhere; }
+.os-origin-record summary:focus-visible { outline: 2px solid #23675b; outline-offset: 2px; }
+.os-origin-record summary span { margin-inline-start: .65rem; font-size: .8rem; color: #24594e; }
+.os-origin-record dl { margin: 0 .85rem; padding: .55rem 0 .75rem; border-top: 1px solid #d8e3df; display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap: .7rem 1rem; }
+.os-origin-record dt { color: #52615f; font-size: .8rem; }
+.os-origin-record dd { margin: .2rem 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.os-origin-record dd small, .os-origin-state strong { display: block; margin-bottom: .15rem; }
+.os-origin-record dd small { margin-top: .2rem; }
+.os-origin-proof { grid-column: 1 / -1; }
+.os-origin-state { padding: .7rem .85rem; color: #4b5857; }
+.os-origin-pending { background: #fcf7ec; color: #6c511c; border-color: #e9ddc0; }

@@ -1,0 +1,17 @@
+<wxs module="ui" src="../../utils/strings.wxs" />
+<view class="summary-list">
+  <view wx:if="{{!items.length}}" class="summary-list__empty">{{ui.t(emptyText, lang)}}</view>
+  <block wx:for="{{items}}" wx:key="id">
+    <view class="summary-list__item summary-list__item--{{item.tone}}">
+      <view class="summary-list__head">
+        <text class="summary-list__title">{{ui.record(item.title, lang, demoCopy)}}</text>
+        <text wx:if="{{item.badge}}" class="summary-list__badge">{{ui.t(item.badge, lang)}}</text>
+      </view>
+      <text wx:if="{{item.summary}}" class="summary-list__summary">{{ui.record(item.summary, lang, demoCopy)}}</text>
+      <view wx:if="{{item.meta}}" class="summary-list__meta">
+        <text>{{ui.record(item.meta, lang, demoCopy)}}</text>
+      </view>
+      <text wx:if="{{item.updatedAt}}" class="summary-list__time">{{ui.t('更新时间：{0}', lang, item.updatedAt)}}</text>
+    </view>
+  </block>
+</view>

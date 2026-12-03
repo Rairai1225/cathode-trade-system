@@ -1,0 +1,19 @@
+.section-title {
+  margin: 12rpx 0 18rpx;
+}
+
+.section-title__text {
+  display: block;
+  color: #1b332a;
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.section-title__subtitle {
+  display: block;
+  margin-top: 6rpx;
+  color: #68766f;
+  font-size: 25rpx;
+  line-height: 1.45;
+}

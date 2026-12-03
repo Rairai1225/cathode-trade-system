@@ -1,0 +1,57 @@
+.status-card {
+  margin-bottom: 24rpx;
+  padding: 28rpx;
+  border: 1rpx solid #dce4df;
+  border-left: 8rpx solid #1f6b4f;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.status-card--attention,
+.status-card--warning {
+  border-left-color: #d97706;
+}
+
+.status-card--danger {
+  border-left-color: #b42318;
+}
+
+.status-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18rpx;
+}
+
+.status-card__title {
+  flex: 1;
+  color: #1b332a;
+  font-size: 34rpx;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.status-card__tag {
+  flex: none;
+  padding: 6rpx 14rpx;
+  border-radius: 8rpx;
+  background: #edf4f1;
+  color: #1f6b4f;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.status-card__summary {
+  display: block;
+  margin-top: 18rpx;
+  color: #46564f;
+  font-size: 29rpx;
+  line-height: 1.55;
+}
+
+.status-card__time {
+  display: block;
+  margin-top: 18rpx;
+  color: #6f7d77;
+  font-size: 24rpx;
+}

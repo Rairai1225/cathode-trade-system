@@ -1,0 +1,185 @@
+.progress-chain {
+  padding: 2rpx 0;
+}
+
+.progress-node {
+  position: relative;
+  display: flex;
+  gap: 18rpx;
+  padding-bottom: 22rpx;
+}
+
+.progress-node::before {
+  position: absolute;
+  top: 26rpx;
+  bottom: -2rpx;
+  left: 13rpx;
+  width: 2rpx;
+  background: #d8e2dd;
+  content: "";
+}
+
+.progress-node:last-child::before {
+  display: none;
+}
+
+.progress-node__marker {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34rpx;
+  height: 34rpx;
+  margin-top: 8rpx;
+  border: 4rpx solid #a7b7af;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.progress-node__order {
+  color: #52615b;
+  font-size: 19rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.progress-node--done .progress-node__marker,
+.progress-node--completed .progress-node__marker {
+  border-color: #1f6b4f;
+  background: #1f6b4f;
+}
+
+.progress-node--completed .progress-node__order {
+  color: #ffffff;
+}
+
+.progress-node--processing .progress-node__marker,
+.progress-node--warning .progress-node__marker {
+  border-color: #d97706;
+  background: #d97706;
+}
+
+.progress-node--processing .progress-node__order,
+.progress-node--warning .progress-node__order {
+  color: #ffffff;
+}
+
+.progress-node--blocked .progress-node__marker,
+.progress-node--danger .progress-node__marker,
+.progress-node--overdue .progress-node__marker {
+  border-color: #b42318;
+  background: #b42318;
+}
+
+.progress-node--blocked .progress-node__order,
+.progress-node--danger .progress-node__order,
+.progress-node--overdue .progress-node__order {
+  color: #ffffff;
+}
+
+.progress-node--current .progress-node__body {
+  border-color: #f0c37a;
+  background: #fffaf0;
+}
+
+.progress-node__body {
+  flex: 1;
+  min-width: 0;
+  padding: 22rpx;
+  border: 1rpx solid #dce4df;
+  border-radius: 12rpx;
+  background: #ffffff;
+}
+
+.progress-node__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14rpx;
+}
+
+.progress-node__title {
+  flex: 1;
+  color: #1b332a;
+  font-size: 29rpx;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.progress-node__badges {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8rpx;
+  max-width: 220rpx;
+}
+
+.progress-node__current,
+.progress-node__status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6rpx 12rpx;
+  border-radius: 8rpx;
+  background: #edf4f1;
+  color: #1f6b4f;
+  font-size: 23rpx;
+  font-weight: 600;
+}
+
+.progress-node__current {
+  background: #fff4df;
+  color: #a15c00;
+}
+
+.progress-node--blocked .progress-node__status,
+.progress-node--danger .progress-node__status,
+.progress-node--overdue .progress-node__status {
+  background: #fcebea;
+  color: #b42318;
+}
+
+.progress-node--warning .progress-node__status {
+  background: #fff4df;
+  color: #a15c00;
+}
+
+.progress-node--processing .progress-node__status,
+.progress-node--pending .progress-node__status {
+  background: #eef1f0;
+  color: #52615b;
+}
+
+.progress-node__summary,
+.progress-node__action,
+.progress-node__time {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 25rpx;
+  line-height: 1.5;
+}
+
+.progress-node__summary {
+  color: #46564f;
+}
+
+.progress-node__action {
+  color: #1f6b4f;
+}
+
+.progress-node__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx 18rpx;
+  margin-top: 12rpx;
+  color: #68766f;
+  font-size: 24rpx;
+}
+
+.progress-node__time {
+  color: #6f7d77;
+  font-size: 23rpx;
+}

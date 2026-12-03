@@ -1,0 +1,83 @@
+name: Verify demo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.16.0'
+      - name: Install locked dependencies and initialize the demo database
+        run: |
+          npm ci --registry=https://registry.npmjs.org
+          npm run db:generate
+          npm run db:migrate
+          npm run db:seed
+      - name: Check API, shared code and web build
+        run: npm run check
+      - name: Run all web and mini program unit tests
+        run: |
+          node --test 'apps/web/src/**/*.test.mjs'
+          node --test 'miniapps/wechat-project-monitor/**/*.test.js'
+      - name: Verify business records and read-only permissions over HTTP
+        run: npm --workspace apps/api run verify:demo
+      - name: Install Chromium
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+      - name: Sign in and read a manual through the built website
+        run: |
+          HOST=127.0.0.1 PORT=3001 node apps/api/src/server.js &
+          api_pid=$!
+          node node_modules/vite/bin/vite.js preview apps/web --host 127.0.0.1 --port 3000 --strictPort &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+          for url in http://127.0.0.1:3001/api/v1/health http://127.0.0.1:3000; do
+            curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 "$url" --output /dev/null
+          done
+
+          node --input-type=module <<'JS'
+          import { chromium, expect } from '@playwright/test';
+          const browser = await chromium.launch();
+          try {
+            const page = await browser.newPage({ locale: 'zh-CN' });
+            await page.goto('http://127.0.0.1:3000/#/login');
+            await expect(page.getByLabel('邮箱')).toHaveValue('viewer@example.test');
+            await page.getByRole('button', { name: '登录', exact: true }).click();
+            await expect(page.locator('.topbar h1')).toBeVisible();
+            await page.goto('http://127.0.0.1:3000/#/manuals');
+            await expect(page.getByText('DEMO-MAN-01', { exact: true }).first()).toBeVisible();
+          } finally {
+            await browser.close();
+          }
+          JS
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+          cache-disabled: true
+      - name: Build the Android debug app
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-25' 'build-tools;35.0.0'
+          ./apps/pda/android/gradlew --no-daemon assembleDebug

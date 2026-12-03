@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "联合演示",
+  "usingComponents": {
+    "demo-banner": "../../components/demo-banner/index",
+    "section-title": "../../components/section-title/index"
+  }
+}

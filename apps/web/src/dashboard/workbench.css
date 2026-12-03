@@ -1,0 +1,105 @@
+.operations-home {
+  color: #203331;
+  font-variant-numeric: tabular-nums;
+}
+.operations-home > .page-heading {
+  padding: 16px 0 18px;
+  border-bottom: 1px solid #cbd9d3;
+}
+.operations-home .eyebrow { color: #3b675c; font-weight: 650; }
+.work-queue {
+  min-width: 0;
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid #c8d8d2;
+  border-top: 3px solid #23645a;
+  border-radius: 10px;
+  background: #fff;
+  color: #233a34;
+}
+.work-queue-heading, .work-queue-choices {
+  display: flex;
+  gap: 8px 14px;
+  align-items: center;
+}
+.work-queue-heading { justify-content: space-between; flex-wrap: wrap; }
+.work-queue-heading h3 { margin: 0; font-size: 20px; }
+.work-queue-heading > span, .work-queue-records > p, .work-queue-record .queue-record-trigger > span:last-child {
+  color: #50645c;
+  font-size: 13px;
+}
+.work-queue-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 15px; }
+.work-queue-choices button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid #c9d6d0;
+  border-radius: 6px;
+  background: #f6f9f7;
+  color: #294840;
+  cursor: pointer;
+  font-size: 14px;
+  text-align: left;
+}
+.work-queue-choices button[data-attention="true"] > strong { color: #8c4215; }
+.work-queue-choices button[aria-expanded="true"] {
+  border-color: #2c6656;
+  box-shadow: inset 0 -3px #2c6656;
+  background: #e8f4ed;
+}
+.work-queue-choices button > strong { font-size: 23px; line-height: 1.3; }
+.work-queue :is(button, summary):focus-visible { outline: 3px solid #267365; outline-offset: 2px; }
+.work-queue-records { margin-top: 12px; }
+.work-queue-records > p { margin: 0; padding-block: 9px 4px; }
+.work-queue-record { border-top: 1px solid #dfe6e1; }
+.work-queue-record .queue-record-trigger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(100px, auto) 14px;
+  gap: 6px 12px;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 2px;
+  cursor: pointer;
+  list-style: none;
+}
+.work-queue-record .queue-record-trigger::-webkit-details-marker { display: none; }
+.work-queue-record .queue-record-trigger::after { content: "+"; color: #235e58; font-weight: 700; }
+
+.work-record-title { overflow-wrap: anywhere; font-size: 15px; font-weight: 650; }
+.work-queue-record dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+  gap: 10px 18px;
+  margin: 0 0 12px;
+  padding: 12px;
+  border-radius: 5px;
+  background: #f3f7f5;
+}
+.work-queue-record dt { color: #50645c; font-size: 12px; }
+.work-queue-record dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.work-record-description { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+  .operations-home > .page-heading { padding-block: 0 8px; }
+  .operations-home .page-heading-actions { flex-wrap: wrap; gap: 6px; }
+  .operations-home .page-heading-actions > :is(a, button) { min-height: 44px; }
+  .work-queue-choices { gap: 5px; }
+  .work-queue-choices button { flex-direction: column; align-items: start; padding-inline: 7px; font-size: 13px; }
+  .work-queue-record .queue-record-trigger { grid-template-columns: minmax(0, 1fr) auto 10px; }
+  .work-queue-record .queue-record-trigger .status-badge { grid-column: 2; }
+  .work-queue-record .queue-record-trigger::after { grid-column: 3; grid-row: 1; }
+  .work-queue-record .queue-record-trigger > span:last-child { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.work-queue-item { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; column-gap:12px; border-top:1px solid #dfe6e1; }
+.work-queue-item:first-child { border-top:0; }
+.work-queue-item > .work-queue-record { min-width:0; border:0; }
+.work-queue-item .work-queue-open { align-self:start; margin-block:7px; white-space:nowrap; }
+
+.queue-record-trigger {
+  width: 100%; border: 0; background: transparent; text-align: start; font: inherit; color: inherit;
+}
+.queue-record-facts dd { margin: .2rem 0 0; overflow-wrap: anywhere; }
+.queue-record-facts dt { color: var(--muted-ink); font-size: .875rem; }

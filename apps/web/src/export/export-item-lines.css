@@ -1,0 +1,80 @@
+.export-line-section {
+  container: export-lines / inline-size;
+  min-width: 0;
+}
+.export-item-location-source {
+  display: block;
+  color: var(--muted-ink, #465958);
+}
+.export-item-cards {
+  display: none;
+}
+
+@container export-lines (max-width: 48rem) {
+  .export-item-table {
+    display: none;
+  }
+  .export-item-cards {
+    display: grid;
+    gap: .75rem;
+    padding: 0;
+    margin: .8rem 0 0;
+    list-style: none;
+  }
+  .export-item-cards > li {
+    padding: .85rem;
+    min-width: 0;
+    background: var(--surface, #fff);
+    border: 1px solid var(--line, #d2dedb);
+    border-radius: .65rem;
+    overflow-wrap: anywhere;
+  }
+  .export-item-heading, .export-item-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: .4rem .8rem;
+  }
+  .export-item-heading > div { min-width: 0; }
+  .export-item-heading span, .export-item-facts dt {
+    color: var(--muted-ink, #465958);
+    font-size: .8rem;
+  }
+  .export-item-heading h4 { margin: .2rem 0 0; font-size: 1rem; }
+  .export-item-quantity {
+    margin: 0;
+    color: var(--accent, #12574e);
+    font-size: 1.35rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .export-item-quantity-label { display: block; font-weight: 400; }
+  .export-item-quantity small { font-size: .8rem; }
+  .export-item-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+    gap: .6rem .8rem;
+    margin: .8rem 0;
+  }
+  .export-item-facts dd { margin: .2rem 0 0; }
+  .export-item-controls .table-actions { gap: .5rem; }
+  .export-item-controls .table-actions button { min-height: 44px; min-width: 44px; }
+  .export-item-state {
+    max-width: 100%;
+    color: var(--muted-ink, #465958);
+    font-size: .8rem;
+    line-height: 1.45;
+  }
+  .export-item-state.posted { color: #24584e; }
+  .export-item-supplement {
+    border-top: 1px solid var(--line, #d2dedb);
+    margin-top: .5rem;
+  }
+  .export-item-supplement summary {
+    padding: .7rem 0 .2rem;
+    color: var(--accent, #12574e);
+    cursor: pointer;
+    font-size: .875rem;
+  }
+}
