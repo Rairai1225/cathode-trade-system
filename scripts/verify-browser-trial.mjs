@@ -26,7 +26,9 @@ const delivery = "CASE-F01-DEL-B";
 const api = origin + "/api/v1";
 
 async function checkDelivery(page, language, viewport) {
-  await page.goto(origin + "/#/login");
+  const manualUrl = origin + "/#/manual-overview?manualId=" + manualId;
+  const opensBookmark = viewport.name === "mobile";
+  await page.goto(opensBookmark ? manualUrl : origin + "/#/login");
   await page.locator(".language-trigger").click();
   await page.getByRole("menuitemradio", { name: language.name, exact: true }).click();
   await expect(page.locator("html")).toHaveAttribute("lang", language.locale);
@@ -37,7 +39,8 @@ async function checkDelivery(page, language, viewport) {
   const { data: viewer } = await (await signedIn).json();
   expect(viewer.canWriteBusiness).toBe(false);
   await expect(page.locator(".topbar h1")).toBeVisible();
-  await page.goto(origin + "/#/manual-overview?manualId=" + manualId);
+  if (!opensBookmark) await page.goto(manualUrl);
+  await expect(page).toHaveURL(manualUrl);
   await expect(page.getByRole("heading", { name: "CASE-F01", exact: true })).toBeVisible();
   await page.locator(".supervision-controls").getByRole("button", { name: language.documents, exact: true }).click();
   const receipt = page.getByRole("listitem").filter({ hasText: delivery });

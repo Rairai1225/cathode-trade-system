@@ -482,10 +482,12 @@ export default function App() {
   }, [token]);
 
   useEffect(() => {
-    if (token && access?.user && getBaseRouteKey(currentRoute) === "login") navigateTo("dashboard");
+    // A link may have changed the hash before this effect runs.
+    if (token && access?.user && getBaseRouteKey(getRouteFromHash()) === "login") navigateTo("dashboard");
   }, [access, currentRoute, token]);
 
   function handleLogin(session) {
+    if (getBaseRouteKey(getRouteFromHash()) === "login") navigateTo("dashboard");
     setToken(session.token);
     setAccess(session.access);
   }
