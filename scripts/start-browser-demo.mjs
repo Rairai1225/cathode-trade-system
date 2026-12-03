@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
-import { createServer } from "node:net";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -69,7 +69,11 @@ async function start() {
   delete process.env.DATABASE_URL;
 
   // Keep concurrent starts on the same port out of the install/build step.
-  const reservation = createServer(socket => socket.end());
+  // Codespaces and other readiness probes may connect before the build is ready.
+  const reservation = createServer((_req, res) => {
+    res.writeHead(503, { Connection: "close", "Retry-After": "2", "Cache-Control": "no-store" });
+    res.end("Preparing the demo. Please refresh in a moment.");
+  });
   reservation.listen(port, loopback);
   await once(reservation, "listening");
   const dependencies = ["vite/package.json", "prisma/package.json", "@prisma/client/package.json"];
@@ -84,7 +88,10 @@ async function start() {
   const { preview } = await import("vite");
   const { createPortfolioServer } = require(join(rehearsal, "apps/api/src/server.js"));
   const api = createPortfolioServer(); // Dispatch to the API without opening a second port.
-  await new Promise(resolve => reservation.close(resolve));
+  await new Promise(resolve => {
+    reservation.close(resolve);
+    reservation.closeAllConnections();
+  });
   await preview({
     configFile: false, root: rehearsal, publicDir: false, build: { outDir: "site" },
     preview: {
