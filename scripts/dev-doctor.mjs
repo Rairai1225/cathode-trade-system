@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { cwd } from "node:process";
 
 import { formatPortRows, readAllDevPortProcesses } from "./dev-port-utils.mjs";
-import { API_PORT, WEB_PORT, buildLanAccessInfo, getPreferredLanIp } from "./dev-network-utils.mjs";
+import { deviceConnectionGuide } from "./dev-network-utils.mjs";
 
 function check(label, ok, passMessage, failMessage) {
   const mark = ok ? "OK" : "WARN";
@@ -32,33 +32,22 @@ const prismaClientPaths = [
   join(root, "apps/api/node_modules/.prisma/client"),
 ];
 
-console.log("本地开发健康检查");
+console.log("本机演示环境检查");
 console.log("================");
 console.log(`[INFO] Node: ${nodeVersion}`);
 console.log(`[INFO] npm: ${npmVersion || "无法读取"}`);
 
 check("项目 package.json", existsSync(packageJsonPath), "存在", "未找到，请确认在项目根目录执行");
 check("Prisma schema", existsSync(schemaPath), "存在", "未找到 apps/api/prisma/schema.prisma");
-check("SQLite dev.db", existsSync(sqlitePath), "存在", "未找到，可执行 npm run db:migrate 和 npm run db:seed");
+check("项目依赖", existsSync(join(root, "node_modules/.bin/vite")), "已安装", "首次使用请按 README 在本目录执行 npm ci");
+check("演示数据库", existsSync(sqlitePath), "已找到", "首次安装后，依次执行 npm run db:generate、npm run db:migrate、npm run db:seed");
 check("Vite 配置", existsSync(viteConfigPath), "存在", "未找到 apps/web/vite.config.js");
-check("网页端 .env", existsSync(webEnvPath), "存在", "未找到；如未配置，网页端将使用默认 API 地址");
+console.log(existsSync(webEnvPath) ? "[INFO] 网页端使用本机 .env 配置。" : "[INFO] 网页端使用默认后端地址。");
 check("Prisma Client", prismaClientPaths.some((targetPath) => existsSync(targetPath)), "已生成", "未确认生成状态，可执行 npm run db:generate");
 
 console.log("");
-console.log("PDA / 局域网访问");
-console.log("----------------");
-const lanIp = getPreferredLanIp();
-const lanInfo = buildLanAccessInfo(lanIp);
-console.log(`[INFO] 前端端口: ${WEB_PORT}`);
-console.log(`[INFO] 后端端口: ${API_PORT}`);
-if (lanInfo) {
-  console.log(`[INFO] 本机局域网 IP: ${lanInfo.ipAddress}`);
-  console.log(`[INFO] PDA 测试地址: ${lanInfo.pdaTestUrl}`);
-  console.log(`[INFO] API 健康检查地址: ${lanInfo.apiHealthUrl}`);
-} else {
-  console.log("[WARN] 本机局域网 IP: 未检测到");
-  console.log("[WARN] 无法生成 PDA 测试地址；请确认电脑已连接 Wi-Fi 或有线网络，且 PDA 与电脑在同一网段。");
-}
+console.log("完成首次安装后，可按以下步骤查看演示");
+console.log(deviceConnectionGuide);
 
 console.log("");
 console.log("端口占用");

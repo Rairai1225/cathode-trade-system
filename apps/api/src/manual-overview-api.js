@@ -6,8 +6,10 @@ const { buildAlertsFromData, loadAlertData } = require("./p1-alerts-api");
 const { buildBottleneckPayload, loadBottleneckData } = require("./bottleneck-api");
 const { buildCustomsPackageFromData, loadCustomsPackageData, serializeManualProject } = require("./customs-package-api");
 
+const { isCompanyExportComplete } = require("./shipment-kind");
+
 const MANUAL_OVERVIEW_BOUNDARY_NOTE =
-  "手册一页式监管视图为内部监管汇总页面，基于系统已有手册、资料、单耗、进口、库存、外发、生产、出口、倒挂预警、卡点、任务和风险记录生成。该页面只用于内部复核、领导汇报、海关沟通准备和试用反馈。不代表海关正式认定，不自动生成正式资料，不自动提交海关，不自动修改业务数据，不自动冲正库存流水，也不代表财务、税务或绩效考核结论。";
+  "手册一页式监管视图为内部监管汇总页面，基于系统已有手册、资料、单耗、进口、库存、外发、生产、出口、业务异常提醒、卡点、任务和风险记录生成。该页面只用于内部复核、领导汇报、海关沟通准备和试用反馈。不代表海关正式认定，不自动生成正式资料，不自动提交海关，不自动修改业务数据，不自动冲正库存流水，也不代表财务、税务或绩效考核结论。";
 
 const MANUAL_OVERVIEW_SECTION_KEYS = [
   "manualBase",
@@ -417,27 +419,27 @@ function buildProductionSection(records = []) {
 function buildExportSection(batches = []) {
   const outbound = batches.filter((item) => /已出库|已出口/.test(cleanText(item.exportStatus)));
   const declared = batches.filter((item) => item.customsDeclarationStatus === "已报关");
-  const exported = batches.filter((item) => item.exportStatus === "已出口");
+  const exported = batches.filter(isCompanyExportComplete);
   const documentPending = batches.filter((item) => !COMPLETED_EXPORT_DOCUMENT_STATUSES.includes(item.documentStatus));
-  const outboundNotDeclared = batches.filter((item) => /已出库|已出口/.test(cleanText(item.exportStatus)) && item.customsDeclarationStatus !== "已报关");
+  const outboundNotDeclared = batches.filter((item) => /已出库|已出口/.test(cleanText(item.exportStatus)) && !["已报关", "不适用"].includes(item.customsDeclarationStatus));
   const tips = [];
-  if (batches.length > outbound.length) tips.push(tip("中", "存在待出口出库的出口批次。"));
-  if (outboundNotDeclared.length) tips.push(tip("中", `${outboundNotDeclared.length} 个出口批次已出库但未完成报关。`));
-  if (documentPending.length) tips.push(tip("中", `${documentPending.length} 个出口批次单证状态待补。`));
+  if (batches.length > outbound.length) tips.push(tip("中", "有出货批次尚待确认出库。"));
+  if (outboundNotDeclared.length) tips.push(tip("中", `${outboundNotDeclared.length} 个出货批次已出库，报关状态待核对。`));
+  if (documentPending.length) tips.push(tip("中", `${documentPending.length} 个出货批次的单证待补。`));
 
   return section(
     "export",
-    "出口批次情况",
+    "出货批次情况",
     [
-      metric("出口批次", batches.length),
+      metric("出货批次", batches.length),
       metric("已出库", outbound.length),
       metric("已报关", declared.length),
-      metric("已出口", exported.length),
+      metric("本企业已直接出口", exported.length),
       metric("单证待补", documentPending.length, documentPending.length ? "warning" : ""),
     ],
     batches.slice(0, 5).map((item) => record(item.exportBatchNo, `报关：${item.customsDeclarationStatus}；单证：${item.documentStatus}`, item.exportStatus, `明细 ${item.items?.length || 0}`, "p1-export-batches", item.id)),
     tips,
-    [{ label: "进入出口批次", route: "p1-export-batches" }],
+    [{ label: "查看出货批次", route: "p1-export-batches" }],
   );
 }
 
@@ -445,13 +447,13 @@ function buildAlertsBottlenecksSection(alerts = [], bottleneckPayload = {}) {
   const highAlerts = alerts.filter((item) => item.alertLevel === "高");
   const bottleneckSummary = bottleneckPayload.summary || {};
   const tips = [];
-  if (highAlerts.length) tips.push(tip("高", `${highAlerts.length} 条高风险倒挂预警待人工复核。`));
+  if (highAlerts.length) tips.push(tip("高", `${highAlerts.length} 条高风险业务异常提醒待人工复核。`));
   if ((bottleneckSummary.overdue || 0) > 0) tips.push(tip("高", `${bottleneckSummary.overdue} 个卡点已逾期。`));
   if ((bottleneckSummary.unclearOwner || 0) > 0) tips.push(tip("中", `${bottleneckSummary.unclearOwner} 个卡点责任不清。`));
 
   return section(
     "alertsBottlenecks",
-    "倒挂预警和卡点",
+    "业务异常提醒和卡点",
     [
       metric("预警总数", alerts.length),
       metric("高风险预警", highAlerts.length, highAlerts.length ? "danger" : ""),
@@ -465,7 +467,7 @@ function buildAlertsBottlenecksSection(alerts = [], bottleneckPayload = {}) {
     ],
     tips,
     [
-      { label: "进入倒挂预警", route: "p1-alerts" },
+      { label: "进入业务异常提醒", route: "p1-alerts" },
       { label: "进入卡点管理", route: "bottlenecks" },
     ],
   );
@@ -572,7 +574,7 @@ function buildManualOverviewFromData(data = {}) {
       { label: "进料加工手册", route: "manuals" },
       { label: "海关资料包", route: "customs-package" },
       { label: "卡点管理", route: "bottlenecks" },
-      { label: "倒挂预警", route: "p1-alerts" },
+      { label: "业务异常提醒", route: "p1-alerts" },
       { label: "手册余额", route: "p1-manual-balances" },
       { label: "库存流水", route: "p1-inventory-movements" },
     ],

@@ -1,7 +1,7 @@
 export const MANUAL_TIMELINE_EMPTY_TEXT = "请选择一本进料加工手册后查看全链路时间线。";
 
 export const MANUAL_TIMELINE_BOUNDARY_NOTE =
-  "手册全链路时间线为内部过程复盘视图，基于系统已有手册、资料、单耗、进口、库存流水、外发、生产、出口、倒挂预警、卡点、任务和风险记录生成。该页面只做只读汇总和来源跳转，不自动修改业务数据，不自动重算手册余额，不自动冲正库存流水，不自动生成任务或风险，不自动生成正式资料，不自动提交海关，也不代表海关正式认定。倒挂预警和卡点为当前规则型计算结果，不代表历史预警快照或绩效考核结论。";
+  "手册全链路时间线为内部过程复盘视图，基于系统已有手册、资料、单耗、进口、库存流水、外发、生产、出口、业务异常提醒、卡点、任务和风险记录生成。该页面只做只读汇总和来源跳转，不自动修改业务数据，不自动重算手册余额，不自动冲正库存流水，不自动生成任务或风险，不自动生成正式资料，不自动提交海关，也不代表海关正式认定。业务异常提醒和卡点为当前规则型计算结果，不代表历史预警快照或绩效考核结论。";
 
 const SOURCE_MODULE_LABELS = {
   manual: "手册",
@@ -12,8 +12,8 @@ const SOURCE_MODULE_LABELS = {
   inventory: "库存流水",
   outsourcing: "外发",
   production: "生产",
-  export: "出口",
-  alert: "倒挂预警",
+  export: "出货",
+  alert: "业务异常提醒",
   bottleneck: "卡点",
   task: "任务",
   risk: "风险",
@@ -74,7 +74,7 @@ const QUICK_FILTERS = [
   { key: "all", label: "全部" },
   { key: "inventory", label: "只看库存动作" },
   { key: "documents", label: "只看资料 / 附件" },
-  { key: "businessFlow", label: "只看进口 / 外发 / 生产 / 出口" },
+  { key: "businessFlow", label: "只看进口 / 外发 / 生产 / 出货" },
   { key: "abnormal", label: "只看异常 / 预警 / 卡点" },
   { key: "taskRisk", label: "只看任务 / 风险" },
 ];

@@ -129,3 +129,70 @@ page .page {
   background: #ffffff;
   font-size: 25rpx;
 }
+
+.record-panel {
+  padding: 28rpx 32rpx calc(28rpx + env(safe-area-inset-bottom));
+  background: #fff;
+  color: #1b3033;
+}
+
+.record-panel__header,
+.record-panel__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 24rpx;
+}
+
+.record-panel__title {
+  font-size: 34rpx;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.record-panel__close,
+.record-panel__related {
+  margin: 0;
+  padding: 8rpx 20rpx;
+  font-size: 27rpx;
+}
+
+.record-panel__close {
+  flex-shrink: 0;
+}
+
+.record-panel__body {
+  height: 60vh;
+  margin-top: 12rpx;
+}
+
+.record-panel__status,
+.record-panel__label {
+  display: block;
+  color: #52615e;
+}
+
+.record-panel__row,
+.record-panel__step {
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #dce4df;
+  overflow-wrap: anywhere;
+}
+
+.record-panel__row .record-panel__label {
+  flex-shrink: 0;
+  max-width: 45%;
+}
+
+.record-panel__step text {
+  display: block;
+}
+
+.record-panel__related {
+  margin: 24rpx auto 0;
+}
+
+.record-origin--returned {
+  outline: 3rpx solid #197155;
+  outline-offset: -3rpx;
+}

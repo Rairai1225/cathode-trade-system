@@ -329,21 +329,19 @@ test("action form validation and help text explain inventory behavior", () => {
   assert.match(exportActionHelpText.updateDocuments, /不生成库存流水/);
   assert.match(exportActionHelpText.abnormalClose, /不会删除已生成库存流水/);
   assert.match(exportActionSuccessText.confirmOutbound, /保持不重复/);
-  assert.match(exportInventoryImpactText, /只有“确认出口出库并生成库存流水”/);
-  assert.match(exportInventoryImpactText, /出口出库 \/ 减少 \/ product_item/);
-  assert.match(exportInventoryImpactText, /报关、出口完成和单证状态/);
+  assert.match(exportInventoryImpactText, /扣减成品库存并重算手册余额/);
+  assert.match(exportInventoryImpactText, /更新报关或单证状态时，库存不变/);
   assert.match(exportOutboundRiskText, /产品、数量、出库地点和日期无误/);
   assert.match(exportOutboundRiskText, /重复确认不会重复生成库存流水/);
-  assert.match(exportInventoryHelpText, /确认出口出库动作生成/);
-  assert.match(exportInventoryHelpText, /不建议手工修改/);
-  assert.match(exportInventoryEmptyText, /确认出口出库后会显示/);
+  assert.match(exportInventoryHelpText, /仓库的出库确认/);
+  assert.match(exportInventoryHelpText, /出库数量和库位/);
+  assert.match(exportInventoryEmptyText, /仓库确认出库后可在这里查看/);
   assert.match(exportLockHelpText, /避免库存流水和手册余额被手工改乱/);
   assert.match(exportItemLockDetailText, /出口产品、出口数量、单位和出库库存地点不可修改/);
   assert.match(exportItemLockDetailText, /毛重、净重、包装数量、包装方式和备注仍可补充/);
   assert.match(exportStatusSectionHelpText, /只更新业务状态/);
   assert.match(exportStatusSectionHelpText, /不重算手册余额/);
-  assert.match(exportNotesHelpText, /不生成正式商业发票/);
-  assert.match(exportNotesHelpText, /倒挂预警/);
+  assert.match(exportNotesHelpText, /交接情况、单证差异和待核对事项/);
 
   assert.deepEqual(validateConfirmOutboundForm(createConfirmOutboundForm({})), []);
   assert.deepEqual(validateConfirmDeclaredForm(createConfirmDeclaredForm({})), []);

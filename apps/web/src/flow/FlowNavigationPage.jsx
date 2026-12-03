@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../api";
+import { usePermissions } from "../permissions/PermissionContext";
 import PageGuide from "../components/PageGuide";
 import { pageGuideContent } from "../components/page-guide-content.mjs";
 import {
@@ -9,8 +10,6 @@ import {
   getFlowStepTagLabel,
   getFlowSteps,
 } from "./flow-utils.mjs";
-
-const FLOW_INTERNAL_NOTE = "当前流程导航用于内部试用和跨部门对齐，后续正式操作仍以对应业务页面和关务复核结果为准。";
 
 function useFlowSummary(path) {
   const [attempt, setAttempt] = useState(0);
@@ -62,11 +61,13 @@ function StatusCards({ cards, sources }) {
 }
 
 function LinkButtons({ primaryLink, secondaryLinks }) {
+  const { canViewPage } = usePermissions();
+  const visible = link => canViewPage(link.hash.slice(2));
   return (
     <div className="flow-link-groups">
-      <a className="primary-button compact-link" href={primaryLink.hash}>{primaryLink.label}</a>
+      {visible(primaryLink) && <a className="primary-button compact-link" href={primaryLink.hash}>{primaryLink.label}</a>}
       <div className="dashboard-actions flow-secondary-links">
-        {secondaryLinks.map((link) => (
+        {secondaryLinks.filter(visible).map((link) => (
           <a className="ghost-button compact" href={link.hash} key={link.hash}>{link.label}</a>
         ))}
       </div>
@@ -120,6 +121,7 @@ function FlowStepCard({ index, step }) {
 }
 
 export default function FlowNavigationPage() {
+  const { canViewPage } = usePermissions();
   const p1Summary = useFlowSummary("/dashboard/p1-summary");
   const alertsSummary = useFlowSummary("/p1/alerts/summary");
   const steps = useMemo(() => getFlowSteps(), []);
@@ -134,12 +136,11 @@ export default function FlowNavigationPage() {
 
   return (
     <div className="page-stack flow-navigation-page">
-      <PageGuide {...pageGuideContent.flowNavigation} limitationLabel="P1 暂不支持" />
+      <PageGuide {...pageGuideContent.flowNavigation} />
 
       <div className="info-surface module-surface">
         <strong>使用方式</strong>
-        <p>本页只负责说明流程和跳转入口，不会新增、确认、删除、冲正或修改任何业务数据。</p>
-        <p>具体数据维护、确认动作和异常处理仍在对应业务页面完成。</p>
+        <p>先找到要办理的步骤，再点按钮进入对应页面。</p>
       </div>
 
       <StatusCards cards={statusCards} sources={sources} />
@@ -147,19 +148,15 @@ export default function FlowNavigationPage() {
       <section className="module-surface">
         <div className="section-title-row">
           <div>
-            <h2>P1 主闭环流程</h2>
-            <p>按步骤理解系统用途，再进入对应页面处理数据。</p>
+            <h2>进料加工业务流程</h2>
+            <p>每一步列出了负责部门、需要登记的内容，以及何时更新库存。</p>
           </div>
-          <a className="ghost-button compact" href="#/p1-alerts">直接查看倒挂预警</a>
+          {canViewPage("p1-alerts") && <a className="ghost-button compact" href="#/p1-alerts">查看业务异常提醒</a>}
         </div>
         <div className="flow-steps">
           {steps.map((step, index) => (
             <FlowStepCard index={index} key={step.key} step={step} />
           ))}
-        </div>
-        <div className="flow-brand-note">
-          <p>本流程由业务端牵头梳理，结合关务、仓库、生产/工艺等部门协同需求，形成进料加工主链路内部管理路径。</p>
-          <span>{FLOW_INTERNAL_NOTE}</span>
         </div>
       </section>
     </div>

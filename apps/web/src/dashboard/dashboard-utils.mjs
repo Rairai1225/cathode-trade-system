@@ -29,39 +29,39 @@ export function buildSummaryCards(summary = {}) {
 }
 
 export const P1_DASHBOARD_BOUNDARY_TEXT =
-  "P1 保税闭环提醒当前以进口批次、库存流水和手册余额为主；本周总结和领导驾驶舱已提供规则型内部汇总，不代表正式海关报核、财务或税务结论。";
+  "这些提醒来自进口批次、库存流水和手册余额。关务可以点开记录，核对哪些原料还没入库、哪本手册余额异常。";
 
 export const SYSTEM_OPERATION_PATH_BOUNDARY_TEXT =
-  "外发加工页面已开放；本周总结和领导驾驶舱入口已在首页提供，第一版均为规则型汇总。生产投入产出、流程导航等入口后续单独归档。";
+  "在工作台查看整体进展。需要登记或核对某笔业务时，打开对应的业务页面。";
 
 export function getSystemOperationPathSteps() {
   return [
     {
-      title: "先维护基础档案",
+      title: "登记客户、产品和原料",
       description: "客户、项目、料件、成品/中间品、加工路径。",
     },
     {
-      title: "再维护手册备案",
+      title: "整理手册备案资料",
       description: "进料加工手册、资料清单、单耗、附件。",
     },
     {
-      title: "然后处理保税进口",
+      title: "确认进口原料入库",
       description: "进口批次确认报关和入库，系统生成库存流水并重算手册余额。",
     },
     {
-      title: "当前可查看保税闭环结果",
-      description: "手册余额、库存流水和首页 Dashboard 提醒。",
+      title: "核对库存和手册余额",
+      description: "按手册核对收了多少、发了多少、还剩多少。",
     },
     {
-      title: "再处理外发加工",
-      description: "记录交付委外加工方、返还前驱体/中间品，并通过确认动作生成库存流水。",
+      title: "登记外发加工和返厂",
+      description: "发料出库扣减原料库存；加工品返厂入库增加前驱体等中间品库存。",
     },
     {
-      title: "后续将扩展",
-      description: "生产投入产出、流程导航等入口后续单独归档；出口批次和倒挂预警已按独立模块归档。",
+      title: "登记生产和成品交付",
+      description: "在生产记录里核对投料和产量，再按批次确认成品出库。",
     },
     {
-      title: "异常事项统一闭环",
+      title: "跟进待办和风险",
       description: "各模块发现的问题通过任务管理和风险事项跟进。",
     },
   ];
@@ -88,7 +88,7 @@ export function buildP1SummaryCards(summary = {}) {
 }
 
 export const WEEKLY_SUMMARY_BOUNDARY_NOTE =
-  "本周总结为系统基于现有任务、风险、手册、进口、外发、生产、出口和倒挂预警生成的规则型汇总，不接 AI，不自动发送，不代表正式报告，也不自动修改业务数据。";
+  "本周总结按已登记的业务汇总进度、待办和风险，供内部查看。原始记录可在对应业务页面核对。";
 
 const ROLE_VIEW_LABELS = {
   management: "管理视角",
@@ -132,14 +132,14 @@ export function getWeeklySummaryEmptyText(sectionKey) {
 
 export function buildWeeklySummaryMetricCards(metrics = {}) {
   return [
-    { key: "importInboundConfirmedCount", label: "进口入库", value: metrics.importInboundConfirmedCount ?? 0 },
-    { key: "outsourcingIssueConfirmedCount", label: "外发出库", value: metrics.outsourcingIssueConfirmedCount ?? 0 },
-    { key: "outsourcingReturnConfirmedCount", label: "外发返还", value: metrics.outsourcingReturnConfirmedCount ?? 0 },
-    { key: "productionCustomsConfirmedCount", label: "生产确认", value: metrics.productionCustomsConfirmedCount ?? 0 },
-    { key: "exportOutboundConfirmedCount", label: "出口出库", value: metrics.exportOutboundConfirmedCount ?? 0 },
-    { key: "alertHighCount", label: "倒挂预警", value: metrics.alertHighCount ?? metrics.alertTotalCount ?? 0, tone: "warning" },
-    { key: "overdueTaskCount", label: "逾期任务", value: metrics.overdueTaskCount ?? 0, tone: "warning" },
-    { key: "highRiskCount", label: "高风险事项", value: metrics.highRiskCount ?? 0, tone: "danger" },
+    { key: "importInboundConfirmedCount", label: "进口入库", value: metrics.importInboundConfirmedCount ?? null },
+    { key: "outsourcingIssueConfirmedCount", label: "外发出库", value: metrics.outsourcingIssueConfirmedCount ?? null },
+    { key: "outsourcingReturnConfirmedCount", label: "外发返还", value: metrics.outsourcingReturnConfirmedCount ?? null },
+    { key: "productionCustomsConfirmedCount", label: "生产确认", value: metrics.productionCustomsConfirmedCount ?? null },
+    { key: "exportOutboundConfirmedCount", label: "出口出库", value: metrics.exportOutboundConfirmedCount ?? null },
+    { key: "alertHighCount", label: "高风险预警", value: metrics.alertHighCount ?? null, tone: "warning" },
+    { key: "overdueTaskCount", label: "逾期任务", value: metrics.overdueTaskCount ?? null, tone: "warning" },
+    { key: "highRiskCount", label: "高风险事项", value: metrics.highRiskCount ?? null, tone: "danger" },
   ];
 }
 
@@ -233,10 +233,6 @@ export function formatMilestoneDate(value) {
   return formatDate(value);
 }
 
-export function getExecutiveCompletionDescription(value) {
-  return `${formatExecutiveMetricValue(value, "%")} · 该完成度为内部管理视角估算，不代表正式项目完成比例。`;
-}
-
 export function getP1ItemName(item) {
   return item?.material?.name || item?.productItem?.name || item?.material?.code || item?.productItem?.code || "-";
 }
@@ -268,7 +264,7 @@ export function getP1NavigationLinks() {
     { label: "查看库存流水", hash: "#/p1-inventory-movements" },
     { label: "查看外发加工", hash: "#/p1-outsourcing-orders" },
     { label: "查看出口批次", hash: "#/p1-export-batches" },
-    { label: "查看倒挂预警", hash: "#/p1-alerts" },
+    { label: "查看业务异常提醒", hash: "#/p1-alerts" },
   ];
 }
 

@@ -270,26 +270,26 @@ function buildExecutiveHeadline(metricsInput = {}) {
   const metrics = normalizeMetrics(metricsInput);
 
   if (metrics.alertHighCount > 0) {
-    return `当前进料加工主链路已形成记录闭环，但存在 ${metrics.alertHighCount} 条高风险预警，建议优先复核数量倒挂、手册余额和资料状态。`;
+    return `当前有 ${metrics.alertHighCount} 条高风险预警。请打开提醒，核对对应的手册、数量和单据。`;
   }
 
   if (metrics.bottleneckHighRiskCount > 0) {
-    return `当前主链路可追溯，但存在 ${metrics.bottleneckHighRiskCount} 个高风险卡点，建议优先明确责任人、截止时间和处理动作。`;
+    return `有 ${metrics.bottleneckHighRiskCount} 个高风险事项阻碍业务办理。请先确认由谁处理、何时办完。`;
   }
 
   if (metrics.overdueTaskCount > 0) {
-    return `当前主链路总体可运行，但存在 ${metrics.overdueTaskCount} 项逾期任务，建议责任部门优先处理卡点。`;
+    return `有 ${metrics.overdueTaskCount} 项逾期任务，请负责人查看待办并更新处理进展。`;
   }
 
   if (metrics.bottleneckOverdueCount > 0) {
-    return `当前主链路总体可运行，但存在 ${metrics.bottleneckOverdueCount} 个逾期卡点，建议责任部门优先处理。`;
+    return `有 ${metrics.bottleneckOverdueCount} 个阻碍业务办理的问题已经逾期，请负责人更新处理进展。`;
   }
 
   if (metrics.exportOutboundConfirmedCount > 0 && metrics.exportDocumentPendingCount > 0) {
-    return "当前已发生出口出库，需重点跟进报关和单证状态，避免出库与单证闭环不同步。";
+    return "已有成品出库，请核对相应的报关和交付资料是否齐全。";
   }
 
-  return "当前进料加工主链路运行平稳，暂无高风险预警，建议持续维护资料、库存流水和手册余额。";
+  return "当前没有高风险预警。可继续核对手册余额和库存流水。";
 }
 
 function metricItem(key, label, value, unit = "项", level = "normal", description = "") {
@@ -315,7 +315,7 @@ function buildCompletionMetric(metrics) {
 
   return {
     value: percent,
-    description: "该完成度为内部管理视角估算，不代表正式项目完成比例。",
+    description: `7 项检查中有 ${completed} 项满足条件，统计范围是当前视图中的业务记录和可用入口。`,
   };
 }
 
@@ -324,9 +324,9 @@ function buildRiskHighlights(metrics) {
 
   if (metrics.alertHighCount > 0) {
     highlights.push({
-      title: "高风险倒挂预警",
+      title: "高风险业务提醒",
       level: "高",
-      source: "倒挂预警",
+      source: "业务异常提醒",
       description: `当前存在 ${metrics.alertHighCount} 条高风险预警，需要优先复核数量、手册余额和来源单据。`,
       suggestion: "请关务牵头核对库存流水、手册备案和业务事实。",
     });
@@ -499,7 +499,7 @@ function buildDepartmentTodos(metrics) {
       total: metrics.documentPendingCount + metrics.consumptionPendingCount + metrics.alertHighCount + (bottleneckByDepartment["关务"] || 0),
       high: metrics.alertHighCount + metrics.bottleneckHighRiskCount,
       overdue: 0,
-      examples: ["复核手册资料、单耗状态和倒挂预警。"],
+      examples: ["复核手册资料、单耗状态和业务异常提醒。"],
     },
     warehouse: {
       total: metrics.pendingImportInboundCount + metrics.pendingOutsourcingReturnCount + metrics.pendingExportOutboundCount + (bottleneckByDepartment["仓库"] || 0),
@@ -541,7 +541,7 @@ function buildNextFocus(metrics, view = "management") {
   const focus = [];
 
   if (metrics.alertHighCount > 0) {
-    focus.push("优先复核高风险倒挂预警，确认是否为录入错误或实际业务未闭环。");
+    focus.push("优先复核高风险业务异常提醒，确认是否为录入错误或实际业务未闭环。");
   }
   if (metrics.bottleneckOverdueCount > 0 || metrics.bottleneckUnclearOwnerCount > 0) {
     focus.push("优先处理卡点管理中的逾期和责任不清事项，明确责任部门、责任人和截止时间。");
@@ -561,12 +561,12 @@ function buildNextFocus(metrics, view = "management") {
 
   if (focus.length === 0) {
     if (view === "customs") {
-      return ["持续复核手册余额、单耗资料和倒挂预警，保持关务闭环资料可追溯。"];
+      return ["持续复核手册余额、单耗资料和业务异常提醒，保持关务闭环资料可追溯。"];
     }
     if (view === "business") {
       return ["持续跟进出口节奏、客户沟通和单证状态，确保出货节点清晰。"];
     }
-    return ["保持进口、外发、生产、出口关键节点及时确认，并定期复核倒挂预警。"];
+    return ["保持进口、外发、生产、出口关键节点及时确认，并定期复核业务异常提醒。"];
   }
 
   return focus.slice(0, 6);
@@ -629,7 +629,7 @@ function buildExecutiveOverviewFromMetrics({
       ]),
     },
     keyMetrics: [
-      metricItem("completionPercent", "P1 主链路完成度", completion.value, "%", completion.value >= 80 ? "normal" : "warning", completion.description),
+      metricItem("completionPercent", "业务环节检查通过率", completion.value, "%", completion.value >= 80 ? "normal" : "warning", completion.description),
       metricItem("bottleneckTotalCount", "当前卡点", metrics.bottleneckTotalCount, "个", metrics.bottleneckTotalCount > 0 ? "warning" : "normal"),
       metricItem("bottleneckOverdueCount", "逾期卡点", metrics.bottleneckOverdueCount, "个", metrics.bottleneckOverdueCount > 0 ? "danger" : "normal"),
       metricItem("bottleneckHighRiskCount", "高风险卡点", metrics.bottleneckHighRiskCount, "个", metrics.bottleneckHighRiskCount > 0 ? "danger" : "normal"),

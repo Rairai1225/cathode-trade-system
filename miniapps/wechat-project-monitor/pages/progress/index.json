@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "路径",
+  "navigationBarTitleText": "交付进度",
   "usingComponents": {
     "data-state-card": "../../components/data-state-card/index",
     "demo-banner": "../../components/demo-banner/index",

@@ -1,0 +1,24 @@
+<wxs module="ui" src="../utils/strings.wxs" />
+<template name="recordDialogPanel">
+  <page-container show="{{recordVisible}}" position="bottom" round="{{true}}" bind:clickoverlay="closeRecord" bind:afterleave="onRecordClosed">
+    <view wx:if="{{recordDialog}}" class="record-panel" aria-role="dialog" aria-label="{{ui.record(recordDialog.title, lang, !recordDialog.authoredTitle || demoCopy)}}">
+      <view class="record-panel__header">
+        <text class="record-panel__title">{{ui.record(recordDialog.title, lang, !recordDialog.authoredTitle || demoCopy)}}</text>
+        <button class="record-panel__close" bindtap="closeRecord">{{ui.t('关闭', lang)}}</button>
+      </view>
+      <scroll-view scroll-y="{{true}}" class="record-panel__body">
+        <text class="record-panel__status">{{ui.t(recordDialog.status, lang)}}</text>
+        <view wx:for="{{recordDialog.rows}}" wx:key="label" class="record-panel__row">
+          <text class="record-panel__label">{{ui.t(item.label, lang)}}</text>
+          <text>{{item.authored && item.label === '建议' ? ui.suggestion(item.value, lang, demoCopy) : ui.record(item.value, lang, !item.authored || demoCopy)}}</text>
+        </view>
+        <view wx:for="{{recordDialog.steps}}" wx:key="id" class="record-panel__step">
+          <text>{{ui.record(item.nodeName, lang, demoCopy)}} · {{ui.t(item.statusLabel, lang)}}</text>
+          <text class="record-panel__label">{{ui.t(item.departmentLabel, lang)}}</text>
+          <text wx:if="{{item.suggestionText}}">{{ui.suggestion(item.suggestionText, lang, demoCopy)}}</text>
+        </view>
+        <button wx:if="{{recordDialog.topic && recordDialog.topic.route}}" class="record-panel__related" bindtap="openRelatedTopic">{{ui.t('查看相关页面', lang)}}</button>
+      </scroll-view>
+    </view>
+  </page-container>
+</template>

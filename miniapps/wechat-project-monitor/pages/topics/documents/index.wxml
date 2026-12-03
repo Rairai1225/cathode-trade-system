@@ -8,19 +8,18 @@
   <view wx:if="{{pageState.showContent}}">
 
   <view class="topic-hero topic-hero--{{header.tone}}">
-    <text class="topic-hero__eyebrow">{{ui.t('专题驾驶舱', lang)}}</text>
     <view class="topic-hero__head">
       <text class="topic-hero__title">{{ui.t(header.title, lang)}}</text>
       <text class="topic-hero__status">{{ui.t(header.statusLabel, lang)}}</text>
     </view>
-    <text class="topic-hero__summary">{{ui.t(header.summary, lang)}}</text>
+    <text class="topic-hero__summary">{{ui.t(header.summary, lang, header.required, header.ready, header.missing)}}</text>
     <view class="topic-hero__source">
       <text wx:if="{{isLoading}}">{{ui.t('正在读取数据', lang)}}</text>
       <text>{{ui.t('更新时间：{0}', lang, header.updatedAt)}}</text>
     </view>
   </view>
 
-  <section-title lang="{{lang}}" title="资料状态" subtitle="看已备、缺失和补齐方向。" />
+  <section-title lang="{{lang}}" title="资料状态" subtitle="查看已备齐和仍待补充的资料。" />
   <view class="topic-stat-grid">
     <view wx:for="{{summaryCards}}" wx:key="id" class="topic-stat topic-stat--{{item.tone}}">
       <text class="topic-stat__label">{{ui.t(item.label, lang)}}</text>
@@ -29,14 +28,14 @@
     </view>
   </view>
 
-  <section-title lang="{{lang}}" title="资料分类" subtitle="按资料类型查看缺口方向。" />
+  <section-title lang="{{lang}}" title="资料分类" subtitle="查看每类资料还缺多少。" />
   <view class="topic-list">
     <view wx:for="{{categoryCards}}" wx:key="id" class="topic-card topic-card--{{item.tone}}">
       <view class="topic-card__head">
         <text class="topic-card__title">{{ui.t(item.title, lang)}}</text>
         <text class="topic-card__badge">{{ui.t(item.statusLabel, lang)}}</text>
       </view>
-      <text class="topic-card__summary">{{ui.t('总数：{0} 项，缺失：{1} 项。', lang, item.totalCount, item.missingCount)}}</text>
+      <text class="topic-card__summary">{{item.countsKnown ? ui.t('总数：{0} 项，缺失：{1} 项。', lang, item.totalCount, item.missingCount) : ui.t('资料数量尚未确认。', lang)}}</text>
     </view>
   </view>
 
@@ -46,7 +45,7 @@
       <text class="topic-card__title">{{ui.t(item.title, lang)}}</text>
       <text class="topic-card__badge">{{ui.t(item.statusLabel, lang)}}</text>
     </view>
-    <text class="topic-card__value">{{ui.t('{0} 项', lang, item.count)}}</text>
+    <text class="topic-card__value">{{item.count === null ? ui.t('资料数量尚未确认。', lang) : ui.t('{0} 项', lang, item.count)}}</text>
     <text class="topic-card__summary">{{ui.t(item.summary, lang)}}</text>
   </view>
 

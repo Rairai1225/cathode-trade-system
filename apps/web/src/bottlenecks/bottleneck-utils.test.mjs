@@ -57,7 +57,7 @@ test("source module and department mappings cover P1 bottleneck sources", () => 
   assert.equal(getSourceModuleLabel("outsourcing"), "外发加工");
   assert.equal(getSourceModuleLabel("production"), "生产投入产出");
   assert.equal(getSourceModuleLabel("export"), "出口批次");
-  assert.equal(getSourceModuleLabel("alert"), "倒挂预警");
+  assert.equal(getSourceModuleLabel("alert"), "业务异常提醒");
   assert.equal(getSourceModuleLabel("task"), "任务管理");
   assert.equal(getSourceModuleLabel("risk"), "风险事项");
   assert.equal(normalizeBottleneckDepartment(""), "责任不清");

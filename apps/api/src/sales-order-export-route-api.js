@@ -11,7 +11,7 @@ const STATUS_ENABLED = "启用";
 const STATUS_DISABLED = "停用";
 const DEFAULT_ROUTE_STATUS = "待确认";
 const SALES_ORDER_EXPORT_ROUTE_BOUNDARY_NOTE =
-  "销售订单出口路径仅用于内部管理台账和路径留痕，不自动生成出口批次，不生成库存流水，不修改手册余额，不影响手册余额，不影响保税扣减，不影响倒挂预警，也不改变进口、外发、生产、出口确认逻辑。";
+  "销售订单出口路径仅用于内部管理台账和路径留痕，不自动生成出口批次，不生成库存流水，不修改手册余额，不影响手册余额，不影响保税扣减，不影响业务异常提醒，也不改变进口、外发、生产、出口确认逻辑。";
 
 const ROUTE_TYPE_LABELS = {
   direct_export: "直接出口",

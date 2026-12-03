@@ -43,7 +43,7 @@ test('builds unified alerts from risks, todos, documents, manual, progress and w
   );
   assert.match(model.focusHighlights[0].summary, /先看/);
   assert.match(model.focusHighlights[1].summary, /已超期|超期/);
-  assert.match(model.focusHighlights[2].summary, /节点|路径/);
+  assert.match(model.focusHighlights[2].summary, /交付/);
   assert.ok(model.allAlerts.some((item) => item.pathName === '直接出口'));
   assert.ok(model.allAlerts.some((item) => item.pathName === '结转交付'));
   const alertIds = model.allAlerts.map((item) => item.alertId);

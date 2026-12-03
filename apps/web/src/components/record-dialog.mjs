@@ -1,7 +1,7 @@
 import { Children, cloneElement, createElement as h, forwardRef, useContext, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { LanguageMenu, LocaleContext } from "../i18n/language-menu.mjs";
-import { translateUI } from "../i18n/locale.mjs";
+import { translateChildren, translateUI } from "../i18n/locale.mjs";
 
 function DialogFrame({ open, title, onClose, children, className = "", id }) {
   const locale = useContext(LocaleContext);
@@ -15,7 +15,7 @@ function DialogFrame({ open, title, onClose, children, className = "", id }) {
     role:open?"dialog":undefined, "aria-modal":open||undefined, "aria-labelledby":heading, id,
   },
     h("header",{className:"modal-header record-dialog-header"},
-      h("h2",{id:heading},typeof title==="string"?translateUI(title,locale):title),
+      h("h2",{id:heading},translateChildren(title,locale)),
       h(LanguageMenu),
       h("button",{type:"button",className:"record-dialog-close","data-dialog-dismiss":"true",
         "aria-label":dismiss,title:dismiss,onClick:onClose},h("span",{"aria-hidden":"true"},"×"))),
@@ -52,7 +52,7 @@ export const DisclosureDialog = forwardRef(function DisclosureDialog({children,o
     if(details.current) details.current.open=false;
     setOpen(false);
   }
-  return h("details",{...props,ref:assignRef,onToggle:toggle,"data-dialog-disclosure":""},
+  return h("details",{...props,open,ref:assignRef,onToggle:toggle,"data-dialog-disclosure":""},
     cloneElement(summary,{"aria-haspopup":"dialog","aria-controls":dialogId,"aria-expanded":open,
       onClick:event=>{
         summary.props.onClick?.(event);

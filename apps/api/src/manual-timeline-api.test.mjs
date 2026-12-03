@@ -261,7 +261,7 @@ test("manual timeline payload combines core event sources and current rule resul
   assert.equal(payload.summary.inventoryEventCount, 1);
   assert.equal(payload.summary.highRiskEventCount >= 2, true);
   assert.match(payload.boundaryNote, /不自动重算手册余额/);
-  assert.match(payload.boundaryNote, /倒挂预警和卡点为当前规则型计算结果/);
+  assert.match(payload.boundaryNote, /业务异常提醒和卡点为当前规则型计算结果/);
 });
 
 test("manual timeline filters by source, type, level, dates and sort order", () => {
@@ -330,4 +330,15 @@ test("manual timeline admits only attachments with a matching scoped owner and t
     ["export-number","issue","one","production"]);
   assert.deepEqual(attachmentIds("manual-b",
     [{ id: "order-b", manualId: "manual-b", issueItems: [{ id: "issue-b" }] }]), ["foreign-row","two"]);
+});
+
+test("only the company's direct exports appear as export completion events", () => {
+  const routes = ["direct_export", "transfer_delivery", "domestic_transfer_then_export", "other", undefined];
+  const batches = routes.map((routeType, i) => ({
+    id: "synthetic-" + i, exportBatchNo: "S-" + i, salesOrderExportRoute: routeType && {routeType},
+    createdAt: "2026-01-01", outboundDate: "2026-01-02", actualExportDate: "2026-01-03", exportStatus: "已出口",
+  }));
+  const { events } = buildManualTimelineFromData({ exportBatches: batches });
+  assert.deepEqual(events.filter(e => e.eventType === "exported").map(e => e.sourceId), ["synthetic-0"]);
+  assert.equal(events.filter(e => e.eventType === "outbound").length, 5);
 });

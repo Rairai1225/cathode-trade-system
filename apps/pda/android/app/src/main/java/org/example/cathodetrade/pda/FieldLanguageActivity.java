@@ -102,8 +102,12 @@ public class FieldLanguageActivity extends Activity {
         rendering = false;
         View button = findViewById(R.id.languageButton);
         button.setContentDescription(getString(R.string.ui_language) + " · " + NAMES[index]);
+        findViewById(R.id.horizontalLabelPreviewCard).setContentDescription(getString(R.string.open_label_preview));
         refreshSpinners(findViewById(R.id.pageRoot));
+        onFieldLanguageChanged();
     }
+
+    protected void onFieldLanguageChanged() {}
 
     // The signed paper template stays in its original language. Only the operator interface changes.
     protected String paperText(int id) {

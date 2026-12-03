@@ -27,7 +27,6 @@ import {
   getDepartmentLabel,
   getDisplayName,
   getExecutiveBoundaryNote,
-  getExecutiveCompletionDescription,
   getExecutiveEmptyText,
   getExecutiveStatusClassName,
   getExecutiveStatusLabel,
@@ -120,7 +119,7 @@ function SummaryCards({ resource }) {
 function P1SummaryCards({ resource }) {
   if (resource.loading) {
     return (
-      <section className="summary-grid" aria-label="P1 保税闭环统计加载中">
+      <section className="summary-grid" aria-label="正在读取保税收发和结余">
         {Array.from({ length: 8 }).map((_, index) => (
           <div className="summary-card loading-card" key={index}>
             正在加载
@@ -133,7 +132,7 @@ function P1SummaryCards({ resource }) {
   if (resource.error) return <div className="summary-error">{resource.error}</div>;
 
   return (
-    <section className="summary-grid" aria-label="P1 保税闭环统计">
+    <section className="summary-grid" aria-label="保税收发和结余">
       {buildP1SummaryCards(resource.data).map((card) => (
         <div className={`summary-card ${card.tone || ""}`.trim()} key={card.label}>
           <span>{card.label}</span>
@@ -351,9 +350,9 @@ function WeeklySummaryMetricCards({ summary, onOpenPending }) {
     <section className="summary-grid weekly-summary-metrics" aria-label="本周总结指标">
       {buildWeeklySummaryMetricCards(summary.metrics).map(card => {
         const pending = summary.pendingItems?.find(item => item.key === card.key);
-        const content = <><span>{card.label}</span><strong>{formatMetricValue(card.value)}</strong></>;
+        const content = <><span>{card.label}</span><strong>{card.value == null ? "—" : formatMetricValue(card.value)}</strong></>;
         const style = `summary-card ${card.tone || ""}`.trim();
-        return pending && canViewPage(pending.detailPage)
+        return card.value != null && pending && canViewPage(pending.detailPage)
           ? <button className={style} key={card.key} type="button" onClick={() => onOpenPending(card.key)} aria-label={`查看${card.label} ${card.value} 项`}>{content}</button>
           : <div className={style} key={card.key}>{content}</div>;
       })}
@@ -473,7 +472,7 @@ function WeeklySummaryPanel({ open, onClose, standalone = false }) {
             </div>
             <StatusBadge tone="warning">{getRoleViewLabel(summary.roleView)}</StatusBadge>
             <p>{summary.headline}</p>
-            {scope === "mine" && <p>倒挂预警为全局提示，个人待办按责任人核对。</p>}
+            {scope === "mine" && <p>业务异常提醒涵盖所有人。个人待办只列出分给你的事项。</p>}
           </div>
 
           <WeeklySummaryMetricCards summary={summary} onOpenPending={key => {
@@ -494,7 +493,7 @@ function WeeklySummaryPanel({ open, onClose, standalone = false }) {
             </div>
             <div className="weekly-summary-card">
               <h4>风险摘要</h4>
-              {scope === "mine" && <p className="weekly-pending-note">规则型倒挂预警按全局统计。人工风险和卡点按本人责任统计。</p>}
+              {scope === "mine" && <p className="weekly-pending-note">系统提醒统计所有业务，人工登记的风险和受阻事项只统计你负责的部分。</p>}
               <WeeklySummarySection emptyKey="riskSummary" items={summary.riskSummary || []} title="数量" />
             </div>
             <div className="weekly-summary-card wide-weekly-summary-card">
@@ -732,7 +731,7 @@ function ExecutiveDashboardPanel({ open, onClose, standalone = false }) {
           <ExecutiveMetricCards items={overview.keyMetrics || []} />
 
           <div className="executive-section">
-            <h4>主链路进度</h4>
+            <h4>各环节进度</h4>
             <ExecutiveProgressCards progress={overview.progress || {}} />
           </div>
 
@@ -753,7 +752,7 @@ function ExecutiveDashboardPanel({ open, onClose, standalone = false }) {
             </section>
           </div>
 
-          <div className="section-note">{getExecutiveCompletionDescription(overview.keyMetrics?.[0]?.value || 0)}</div>
+          <div className="section-note">分别检查有没有手册、进口入库、外发、生产、成品出库、任务或风险记录，以及能否查询提醒。</div>
         </>
       ) : null}
     </section>
@@ -835,8 +834,9 @@ function P1BalanceAlerts({ items }) {
           </div>
           <div className="row-meta">
             <StatusBadge tone={item.balanceStatus === "超量" ? "danger" : "warning"}>{item.balanceStatus}</StatusBadge>
-            <span>当前库存 {formatP1Quantity(item.currentStockQuantity)}</span>
-            <span>剩余 {formatP1Quantity(item.remainingQuantity)}</span>
+            {!item.registeredUnit && <small>单位待核</small>}
+            <span>当前库存 {formatP1Quantity(item.currentStockQuantity, item.registeredUnit)}</span>
+            <span>剩余 {formatP1Quantity(item.remainingQuantity, item.registeredUnit)}</span>
           </div>
         </article>
       ))}
@@ -990,11 +990,11 @@ function DashboardHome() {
         <details className="operational-guide operations-overview">
           <summary>业务概况</summary>
           <SummaryCards resource={summary} />
-          <h3>P1 保税闭环提醒</h3><P1SummaryCards resource={p1Summary} />
+          <h3>保税原料收发和结余提醒</h3><P1SummaryCards resource={p1Summary} />
           <p>{P1_DASHBOARD_BOUNDARY_TEXT}</p>
         </details>
         <details className="operational-guide"><summary>业务操作路径</summary><SystemOperationPath /></details>
-        <OperationalGuide content={pageGuideContent.dashboard} title="工作台统计口径与使用说明" />
+        <OperationalGuide content={pageGuideContent.dashboard} title="工作台数据说明" />
       </div>
     </div>
   );

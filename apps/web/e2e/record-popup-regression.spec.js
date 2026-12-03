@@ -143,8 +143,8 @@ for (const width of [1320, 390]) {
         return { ...batch, remark: "详情凭据 " + batch.id };
       });
       const open = batch => page.getByRole("row").filter({ hasText: batch.exportBatchNo }).getByRole("button", { name: "详情", exact: true });
-      const dialog = page.getByRole("dialog", { name: "出口批次详情" });
-      const outbound = dialog.getByRole("button", { name: "确认出口出库并生成库存流水" });
+      const dialog = page.getByRole("dialog", { name: "出货单详情", exact: true });
+      const outbound = dialog.getByRole("button", { name: "确认成品出库", exact: true });
       await expect(open(batches[0])).toBeVisible();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await open(batches[0]).click();

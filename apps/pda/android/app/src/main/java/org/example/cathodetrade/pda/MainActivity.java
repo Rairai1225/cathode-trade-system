@@ -3,6 +3,7 @@ package org.example.cathodetrade.pda;
 import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.SharedPreferences;
@@ -61,8 +62,13 @@ public class MainActivity extends FieldLanguageActivity {
     private static final String KEY_USER_NAME = "user_name";
     private static final String KEY_USER_EMAIL = "user_email";
     private static final String KEY_LOGIN_TIME = "login_time";
+    private static final String KEY_CAN_REGISTER = "can_register";
+    private static final String KEY_CAN_PRINT = "can_print";
+    private static final String LOOKUP_ONLY = "当前账号只可查询标签。";
+    private static final String REGISTER_ALLOWED = "当前账号可以保存扫码记录、提交作业申请。";
     private static final String KEY_ACTION_CODE = "action_code";
-    private static final String KEY_RECENT_SUBMISSIONS = "recent_submissions";
+    private static final String KEY_LOGIN_SERVER = "login_server";
+    private static final String KEY_RECEIPT_BUCKET = "account_receipt_bucket";
     private static final String KEY_LAST_K319_DEVICE_ADDRESS = "last_k319_device_address";
 
     private static final int REQUEST_TIMEOUT_MS = 8000;
@@ -115,15 +121,6 @@ public class MainActivity extends FieldLanguageActivity {
         "production_output",
         "export_outbound"
     };
-    private static final String[] ACTION_LABELS = {
-        "查询（query）",
-        "原料入库扫码（inbound）",
-        "外发出库扫码（outsource_issue）",
-        "返还入库扫码（outsource_return）",
-        "生产领用扫码（production_issue）",
-        "生产产出扫码（production_output）",
-        "出口出库扫码（export_outbound）"
-    };
     private static final String[] ACTION_SCENE_LABELS = {
         "扫码查询",
         "原料入库扫码",
@@ -154,12 +151,12 @@ public class MainActivity extends FieldLanguageActivity {
     };
     private static final String[] ACTION_SCENE_DESCRIPTIONS = {
         "只查询二维码台账，不涉及库存。",
-        "记录原料入库扫码事实，不直接入库。",
-        "记录外发出库扫码事实，不直接出库。",
-        "记录返还入库扫码事实，不直接入库。",
-        "记录生产领用扫码事实，不直接扣库存。",
-        "记录生产产出扫码事实，不直接入库。",
-        "记录出口出库扫码事实，不直接出库。"
+        "扫描收到的原料，核对标签。",
+        "扫描发往外协工厂的原料，核对标签。",
+        "扫描外协工厂送回的前驱体，核对标签。",
+        "扫描车间领用的物料，核对标签。",
+        "扫描本次生产的产品，核对标签。",
+        "扫描准备出口的产品，核对标签。"
     };
 
     private SharedPreferences prefs;
@@ -187,6 +184,7 @@ public class MainActivity extends FieldLanguageActivity {
     private TextView qrDetailText;
     private TextView submitStatusText;
     private TextView recentSubmissionsText;
+    private LinearLayout recentRecordRows;
     private TextView qrBoundaryText;
     private HorizontalLabelQrPreviewView horizontalLabelQrPreviewView;
     private TextView horizontalLabelQrShortCodeText;
@@ -205,6 +203,7 @@ public class MainActivity extends FieldLanguageActivity {
     private TextView horizontalLabelPreviewNoteText;
     private ImageView horizontalLabelBitmapPreviewImage;
     private FrameLayout fullScreenLabelPreviewOverlay;
+    private Dialog labelPreviewDialog;
     private FrameLayout fullScreenLabelPreviewViewport;
     private LinearLayout fullScreenLabelPreviewSurface;
     private ImageView fullScreenLabelBitmapPreviewImage;
@@ -323,6 +322,7 @@ public class MainActivity extends FieldLanguageActivity {
         wireActions();
         refreshAuthState();
         showHomePage();
+        refreshLegacySessionPermissions();
         scheduleAutoConnectLastK319();
     }
 
@@ -333,6 +333,7 @@ public class MainActivity extends FieldLanguageActivity {
 
     @Override
     protected void onDestroy() {
+        hideFullScreenLabelPreview();
         recycleLabelPreviewBitmaps();
         releaseK319Connection("");
         super.onDestroy();
@@ -392,6 +393,7 @@ public class MainActivity extends FieldLanguageActivity {
         qrDetailText = (TextView) findViewById(R.id.qrDetailText);
         submitStatusText = (TextView) findViewById(R.id.submitStatusText);
         recentSubmissionsText = (TextView) findViewById(R.id.recentSubmissionsText);
+        recentRecordRows = (LinearLayout) findViewById(R.id.recentRecordRows);
         qrBoundaryText = (TextView) findViewById(R.id.qrBoundaryText);
         horizontalLabelQrPreviewView = (HorizontalLabelQrPreviewView) findViewById(R.id.horizontalLabelQrPreviewView);
         horizontalLabelQrShortCodeText = (TextView) findViewById(R.id.horizontalLabelQrShortCodeText);
@@ -487,7 +489,7 @@ public class MainActivity extends FieldLanguageActivity {
     }
 
     private void configureActionSpinner() {
-        ArrayAdapter<String> adapter = new LanguageAdapter(ACTION_LABELS);
+        ArrayAdapter<String> adapter = new LanguageAdapter(ACTION_SCENE_LABELS);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         actionSpinner.setAdapter(adapter);
 
@@ -670,14 +672,14 @@ public class MainActivity extends FieldLanguageActivity {
     private void loadSavedValues() {
         serverAddressInput.setText(prefs.getString(KEY_SERVER_BASE, ""));
         emailInput.setText(prefs.getString(KEY_USER_EMAIL, ""));
-        connectionStatusText.setText("请填写后端根地址，例如 http://192.168.x.x:3001。");
+        connectionStatusText.setText("模拟器请填 http://10.0.2.2:3001。真机设置 USB 端口转发后，请填 http://127.0.0.1:3001。");
         loginStatusText.setText("请先测试服务器连接，再使用本地演示账号登录。");
         lastScanText.setText("最近扫码内容：未输入");
         scanStatusText.setText("请先选择动作，再扫码或手动输入二维码。按 Enter 只展示扫码内容，不会自动提交。");
         qrDetailText.setText("二维码详情：待查询");
         hideHorizontalLabelPreview();
         submitStatusText.setText("提交状态：待扫码。提交按钮只创建扫码流水，不生成库存流水。");
-        workRequestStatusText.setText("作业申请：库存影响型场景可提交待审核申请。查询场景不创建作业申请。");
+        workRequestStatusText.setText("办理入库、出库或生产领用时，可提交作业申请。");
         showK319ConnectionStatus("连接状态：未检查。请进入页面后刷新已配对设备。", null);
         showK319RecentError("最近错误：无。当前仅为连接测试，不影响业务数据。", null);
         showK319PrintStatus("打印状态：请先连接 K319 后再打印测试标签。", null);
@@ -929,14 +931,16 @@ public class MainActivity extends FieldLanguageActivity {
 
         if (horizontalLabelPreviewCard != null) {
             horizontalLabelPreviewCard.setClickable(true);
+            horizontalLabelPreviewCard.setFocusable(true);
             horizontalLabelPreviewCard.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View view) {
-                    showFullScreenLabelPreview();
+                    showFullScreenLabelPreview(view);
                 }
             });
         }
 
+        findViewById(R.id.closeLabelPreviewButton).setOnClickListener(view -> hideFullScreenLabelPreview());
         if (fullScreenLabelPreviewOverlay != null) {
             fullScreenLabelPreviewOverlay.setClickable(true);
             fullScreenLabelPreviewOverlay.setOnClickListener(new View.OnClickListener() {
@@ -2500,8 +2504,9 @@ public class MainActivity extends FieldLanguageActivity {
         if (printK319FormalLabelButton != null) {
             boolean hasServer = hasServerBaseInput();
             boolean hasToken = prefs != null && !TextUtils.isEmpty(prefs.getString(KEY_TOKEN, ""));
-            printK319FormalLabelButton.setVisibility(hasPreview ? View.VISIBLE : View.GONE);
-            printK319FormalLabelButton.setEnabled(hasPreview && activeK319 && canInteract && hasServer && hasToken && isCurrentFormalPrintMaterialAllowed());
+            boolean allowed = prefs != null && prefs.getBoolean(KEY_CAN_PRINT, false);
+            printK319FormalLabelButton.setVisibility(hasPreview && hasToken && allowed ? View.VISIBLE : View.GONE);
+            printK319FormalLabelButton.setEnabled(hasPreview && activeK319 && canInteract && hasServer && hasToken && allowed && isCurrentFormalPrintMaterialAllowed());
         }
     }
 
@@ -2564,9 +2569,9 @@ public class MainActivity extends FieldLanguageActivity {
     private void updateScenarioPresentation() {
         if (scenarioTitleText == null || scenarioDescriptionText == null) return;
         scenarioTitleText.setText(sceneLabel(selectedActionCode));
-        String nextStep = isWorkRequestAction(selectedActionCode)
-            ? "\n扫码后先查询或核对，再按需提交扫码事实或待审核作业申请。"
-            : "\n查询场景只做台账查询和扫码流水，不创建作业申请。";
+        String nextStep = canRegister() && isWorkRequestAction(selectedActionCode)
+            ? "\n先核对标签，再保存扫码记录或填写作业申请。"
+            : "\n扫描标签或输入编号即可查看记录。";
         scenarioDescriptionText.setText(sceneDescription(selectedActionCode) + nextStep);
         updateWorkRequestPresentation();
     }
@@ -2631,9 +2636,8 @@ public class MainActivity extends FieldLanguageActivity {
     private void updateActionHint() {
         actionHintText.setText(
             "当前场景：" + sceneLabel(selectedActionCode) + "\n" +
-            "动作代码：" + selectedActionCode + "\n" +
             sceneDescription(selectedActionCode) + "\n" +
-            "选择动作只是记录现场意图。提交扫码事实只创建扫码流水，不生成库存流水。"
+            "请选择现场正在办理的业务。保存扫码记录不会增减库存。"
         );
     }
 
@@ -2643,13 +2647,10 @@ public class MainActivity extends FieldLanguageActivity {
         qrBoundaryText.setText(
             "当前选择动作：" + actionLabel(selectedActionCode) + "\n" +
             "二维码状态：" + status + "；对象类型：" + objectType + "\n" +
-            (isWorkRequestAction(selectedActionCode)
-                ? "本页可以提交扫码事实，也可以提交 pda_work_requests 待审核作业申请。\n"
-                : "查询场景只提交扫码事实，不创建作业申请。\n") +
-            "提交成功不代表入库成功、出库成功或库存已变化。\n" +
-            "PDA 不会生成库存流水，不会重算手册余额，不会修改二维码状态。\n" +
-            "PDA 不会自动报关、不会自动出口完成、不会自动生成或更新单证。\n" +
-            "是否能最终联动库存，以网页端扫码确认和后端联动服务校验为准。"
+            ((!prefs.getString(KEY_TOKEN, "").isEmpty() && !canRegister()) ? LOOKUP_ONLY + "\n" : isWorkRequestAction(selectedActionCode)
+                ? "有登记权限的账号可以保存扫码记录，也可以提交作业申请。\n"
+                : "这里只查询标签，也可用有登记权限的账号保存扫码记录。\n") +
+            "库存收发由网页端人员核对后办理。"
         );
     }
 
@@ -2708,7 +2709,7 @@ public class MainActivity extends FieldLanguageActivity {
             if (!allowShortQuery) {
                 showScanStatus(message.toString(), false);
                 lastScanAnalysis = analyzeScanContent(content);
-                qrDetailText.setText(buildScanAnalysisText(lastScanAnalysis, "内容较短，仍可手动查询或提交原始扫码事实。"));
+                qrDetailText.setText(buildScanAnalysisText(lastScanAnalysis, "扫码内容较短。请核对编号，再查询或保存记录。"));
                 submitStatusText.setText("提交状态：已读取扫码内容。提交前请确认这只是记录现场事实。");
                 updateWorkRequestPresentation();
                 updateSubmitButtonState();
@@ -2721,7 +2722,7 @@ public class MainActivity extends FieldLanguageActivity {
         showScanStatus(message.toString(), duplicate ? null : true);
         ScanAnalysis analysis = analyzeScanContent(content);
         lastScanAnalysis = analysis;
-        qrDetailText.setText(buildScanAnalysisText(analysis, "尚未查询二维码台账。请核对内容后点击“查询二维码详情”，或确认后提交原始扫码事实。"));
+        qrDetailText.setText(buildScanAnalysisText(analysis, "请核对编号，再点“查询二维码详情”查看标签记录。"));
         submitStatusText.setText("提交状态：已读取扫码内容。提交前会再次确认，不会生成库存流水。");
         updateBoundaryText(null);
         updateWorkRequestPresentation();
@@ -2749,7 +2750,7 @@ public class MainActivity extends FieldLanguageActivity {
 
         final String token = getValidToken();
         if (TextUtils.isEmpty(token)) {
-            showScanStatus("登录已过期，请重新登录。", false);
+            showScanStatus("请在设置中登录当前服务器。", false);
             return;
         }
 
@@ -2773,14 +2774,14 @@ public class MainActivity extends FieldLanguageActivity {
                         return;
                     }
 
-                    String successMessage = "查询成功。命中关键词：" + shortText(result.hitKeyword, 48) + "。可在二次确认后提交扫码事实。";
+                    String successMessage = "查询成功。命中关键词：" + shortText(result.hitKeyword, 48) + "。请核对下方的标签详情。";
                     if (result.multipleMatches) {
                         successMessage += "\n提示：存在多个候选命中，后续建议网页端复核。";
                     }
                     postQrResult(successMessage, true, result.matchedItem, buildQrDetailText(result.matchedItem) + "\n\n" + lookupSummary, analysis, result);
                 } catch (Exception error) {
                     postQrResult(
-                        "连接失败，请检查 PDA 和电脑是否在同一网络、后端是否启动、服务器地址是否正确。详情：" + toReadableNetworkError(error),
+                        "连接失败。请检查电脑上的演示服务和设备上填写的地址。详情：" + toReadableNetworkError(error),
                         false,
                         null,
                         buildScanAnalysisText(analysis, "查询失败：网络连接异常。"),
@@ -3065,7 +3066,7 @@ public class MainActivity extends FieldLanguageActivity {
     private void saveAndTestConnection() {
         final String serverBase = getServerBaseFromInput();
         if (TextUtils.isEmpty(serverBase)) {
-            showConnectionStatus("请填写服务器地址，例如 http://192.168.x.x:3001。", false);
+            showConnectionStatus("请输入演示服务器地址。模拟器使用 http://10.0.2.2:3001。", false);
             return;
         }
 
@@ -3141,8 +3142,9 @@ public class MainActivity extends FieldLanguageActivity {
                     String userName = user == null ? "" : user.optString("name", "");
                     String userEmail = user == null ? email : user.optString("email", email);
 
-                    prefs.edit()
-                        .putString(KEY_TOKEN, data.optString("token", ""))
+                    SharedPreferences.Editor session = prefs.edit();
+                    savePermissions(session, data, serverBase);
+                    session.putString(KEY_TOKEN, data.optString("token", ""))
                         .putString(KEY_TOKEN_TYPE, data.optString("tokenType", "Bearer"))
                         .putLong(KEY_EXPIRES_AT, expiresAt)
                         .putString(KEY_USER_NAME, userName)
@@ -3150,7 +3152,7 @@ public class MainActivity extends FieldLanguageActivity {
                         .putLong(KEY_LOGIN_TIME, now)
                         .apply();
 
-                    postLoginResult("登录成功。后续请求将使用 Bearer token。", true);
+                    postLoginResult("登录成功。", true);
                 } catch (Exception error) {
                     postLoginResult("登录失败：" + toReadableNetworkError(error), false);
                 }
@@ -3158,15 +3160,62 @@ public class MainActivity extends FieldLanguageActivity {
         });
     }
 
+    private void savePermissions(SharedPreferences.Editor session, JSONObject access, String server) {
+        JSONObject user = access.optJSONObject("user");
+        String account = user == null ? "" : user.optString("id", "");
+        session.putString(KEY_RECEIPT_BUCKET, PdaSessionAccess.receiptBucket(server, account));
+        session.putString(KEY_LOGIN_SERVER, server);
+        boolean canRegister = access.optBoolean("canWriteBusiness", false);
+        JSONArray permissions = access.optJSONArray("actionPermissions");
+        boolean canPrint = false;
+        for (int i = 0; permissions != null && i < permissions.length(); i++) {
+            if ("action.labelPrint.create".equals(permissions.optString(i))) canPrint = true;
+        }
+        session.putBoolean(KEY_CAN_REGISTER, canRegister).putBoolean(KEY_CAN_PRINT, canRegister && canPrint);
+    }
+
+    // Sessions saved by earlier releases have a token but no permissions.
+    private void refreshLegacySessionPermissions() {
+        String token = prefs.getString(KEY_TOKEN, "");
+        String server = prefs.getString(KEY_SERVER_BASE, "");
+        if (token.isEmpty() || server.isEmpty() || prefs.contains(KEY_LOGIN_SERVER)) return;
+        runInBackground(() -> {
+            try {
+                ApiResponse response = getJson(appendPath(server, "/api/v1/auth/me"), token);
+                JSONObject access = response.body.optJSONObject("data");
+                if (!response.success || access == null) return;
+                runOnUiThread(() -> {
+                    if (isDestroyed() || !token.equals(prefs.getString(KEY_TOKEN, ""))) return;
+                    SharedPreferences.Editor session = prefs.edit();
+                    savePermissions(session, access, server);
+                    session.apply();
+                    refreshAuthState();
+                });
+            } catch (Exception ignored) {
+                // Keep lookup available on reconnect. Relogin also refreshes permissions.
+            }
+        });
+    }
+
+    private boolean canRegister() {
+        return !prefs.getString(KEY_TOKEN, "").isEmpty() && prefs.getBoolean(KEY_CAN_REGISTER, false);
+    }
+
     private void logout() {
         prefs.edit()
             .remove(KEY_TOKEN)
             .remove(KEY_TOKEN_TYPE)
+            .remove(KEY_LOGIN_SERVER)
+            .remove(KEY_RECEIPT_BUCKET)
+            .remove(KEY_CAN_REGISTER)
+            .remove(KEY_CAN_PRINT)
             .remove(KEY_EXPIRES_AT)
             .remove(KEY_USER_NAME)
             .remove(KEY_LOGIN_TIME)
             .apply();
         passwordInput.setText("");
+        clearScanInput();
+        renderRecentSubmissions();
         showLoginStatus("已退出登录，token 已清除。", true);
         refreshAuthState();
     }
@@ -3174,10 +3223,14 @@ public class MainActivity extends FieldLanguageActivity {
     private void refreshAuthState() {
         String token = prefs.getString(KEY_TOKEN, "");
         long expiresAt = prefs.getLong(KEY_EXPIRES_AT, 0);
-        if (!TextUtils.isEmpty(token) && expiresAt > 0 && expiresAt < System.currentTimeMillis()) {
+        if (!TextUtils.isEmpty(token) && !PdaSessionAccess.isActive(token, expiresAt, System.currentTimeMillis())) {
             prefs.edit()
                 .remove(KEY_TOKEN)
                 .remove(KEY_TOKEN_TYPE)
+                .remove(KEY_LOGIN_SERVER)
+                .remove(KEY_RECEIPT_BUCKET)
+                .remove(KEY_CAN_REGISTER)
+                .remove(KEY_CAN_PRINT)
                 .remove(KEY_EXPIRES_AT)
                 .remove(KEY_USER_NAME)
                 .remove(KEY_LOGIN_TIME)
@@ -3190,6 +3243,7 @@ public class MainActivity extends FieldLanguageActivity {
         logoutButton.setVisibility(loggedIn ? View.VISIBLE : View.GONE);
         updateHomeStatus(loggedIn);
         updateSubmitButtonState();
+        updateBoundaryText(lastMatchedItem);
         updateBusinessTestLabelPrintButton();
     }
 
@@ -3217,13 +3271,15 @@ public class MainActivity extends FieldLanguageActivity {
         builder.append("当前账号：").append(loginText).append("\n");
         builder.append("登录时间：").append(loggedIn ? formatTime(loginTime) : "-").append("\n");
         builder.append("token 到期：").append(loggedIn ? formatTime(expiresAt) : "-").append("\n");
-        builder.append("\n当前版本可提交扫码流水事实，但不做扫码确认、不做库存联动。");
+        if (loggedIn) builder.append("\n").append(canRegister() ? REGISTER_ALLOWED : LOOKUP_ONLY);
 
         homeStatusText.setText(builder.toString());
     }
 
     private String getValidToken() {
         refreshAuthState();
+        String requestedServer = getServerBaseFromInput();
+        if (!PdaSessionAccess.sameServer(prefs.getString(KEY_LOGIN_SERVER, ""), requestedServer)) return "";
         return prefs.getString(KEY_TOKEN, "");
     }
 
@@ -3235,7 +3291,10 @@ public class MainActivity extends FieldLanguageActivity {
         boolean hasScan = !TextUtils.isEmpty(lastScanContent) || !TextUtils.isEmpty(content);
         boolean hasAction = !TextUtils.isEmpty(selectedActionCode);
         boolean hasParsed = lastScanAnalysis != null;
-        submitScanButton.setEnabled(hasToken && hasServer && hasScan && hasAction && hasParsed);
+        boolean lookupOnly = hasToken && !canRegister();
+        submitScanButton.setVisibility(lookupOnly ? View.GONE : View.VISIBLE);
+        if (lookupOnly) submitStatusText.setText(LOOKUP_ONLY);
+        submitScanButton.setEnabled(canRegister() && hasServer && hasScan && hasAction && hasParsed);
         updateWorkRequestButtonState();
     }
 
@@ -3246,7 +3305,8 @@ public class MainActivity extends FieldLanguageActivity {
         String content = scanInput == null ? "" : scanInput.getText().toString().trim();
         boolean hasScan = !TextUtils.isEmpty(lastScanContent) || !TextUtils.isEmpty(content);
         boolean hasParsed = lastScanAnalysis != null;
-        setWorkRequestSubmitButtonEnabled(hasToken && hasServer && hasScan && hasParsed && isWorkRequestAction(selectedActionCode));
+        if (workRequestCard != null) workRequestCard.setVisibility(isWorkRequestAction(selectedActionCode) && (!hasToken || canRegister()) ? View.VISIBLE : View.GONE);
+        setWorkRequestSubmitButtonEnabled(canRegister() && hasServer && hasScan && hasParsed && isWorkRequestAction(selectedActionCode));
     }
 
     private void setWorkRequestSubmitButtonEnabled(boolean enabled) {
@@ -3263,6 +3323,7 @@ public class MainActivity extends FieldLanguageActivity {
     }
 
     private void confirmSubmitScanEvent() {
+        if (!canRegister()) return;
         final String rawContent = getCurrentScanContentForSubmit();
         if (TextUtils.isEmpty(rawContent)) {
             showSubmitStatus("请先扫码或手动输入二维码。", false);
@@ -3274,7 +3335,7 @@ public class MainActivity extends FieldLanguageActivity {
         }
 
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle(displayPhrase("确认提交扫码事实"));
+        builder.setTitle(displayPhrase("保存这次扫码记录？"));
         builder.setMessage(displayPhrase(buildSubmitConfirmationText(rawContent)));
         builder.setPositiveButton(displayPhrase("确认提交"), (dialog, which) -> submitScanEvent(rawContent));
         builder.setNegativeButton(displayPhrase("取消"), null);
@@ -3290,7 +3351,7 @@ public class MainActivity extends FieldLanguageActivity {
         builder.append("内部台账命中：").append(matched ? "已命中 " + FieldScreenText.raw(matchedQrCode) : "未命中").append("\n");
         builder.append("命中关键词：").append(TextUtils.isEmpty(lastMatchedKeyword) ? "未命中" : FieldScreenText.raw(shortText(lastMatchedKeyword, 80))).append("\n\n");
         if (!matched) {
-            builder.append("未命中内部二维码台账，建议先确认是否需要提交原始扫码事实。\n\n");
+            builder.append("系统里没有查到这个二维码。请核对编号后再保存记录。\n\n");
         }
         builder.append("提交后只创建扫码流水，不代表入库 / 出库成功。\n");
         builder.append("不会生成库存流水，不会重算手册余额，不会修改二维码状态。\n");
@@ -3307,7 +3368,7 @@ public class MainActivity extends FieldLanguageActivity {
 
         final String token = getValidToken();
         if (TextUtils.isEmpty(token)) {
-            showSubmitStatus("登录已过期，请重新登录。", false);
+            showSubmitStatus("请在设置中登录当前服务器。", false);
             return;
         }
 
@@ -3317,9 +3378,10 @@ public class MainActivity extends FieldLanguageActivity {
         final String qrCodeForApi = matched ? matchedQrCode : rawContent;
         final String matchedKeyword = TextUtils.isEmpty(lastMatchedKeyword) ? "" : lastMatchedKeyword;
         final String submitTime = isoNow();
+        final String bucket = receiptBucket();
 
         setSubmitting(true);
-        showSubmitStatus("正在提交扫码事实。只会创建扫码流水，不会改库存。", null);
+        showSubmitStatus("正在保存扫码记录。库存数量保持原数。", null);
 
         runInBackground(new Runnable() {
             @Override
@@ -3336,15 +3398,15 @@ public class MainActivity extends FieldLanguageActivity {
                     );
                     ApiResponse response = postJson(appendPath(serverBase, "/api/v1/scan-events"), payload, token);
                     if (!response.success) {
-                        postSubmitResult("提交失败：" + response.message, false, null, rawContent, matchedKeyword, matched, submitTime);
+                        postSubmitResult(bucket, "提交失败：" + response.message, false, null, rawContent, matchedKeyword, matched, submitTime);
                         return;
                     }
 
                     JSONObject event = response.body.optJSONObject("data");
-                    postSubmitResult("扫码流水已记录，但库存尚未变化。请到网页端扫码确认页面复核。", true, event, rawContent, matchedKeyword, matched, submitTime);
+                    postSubmitResult(bucket, "扫码流水已记录，但库存尚未变化。请到网页端扫码确认页面复核。", true, event, rawContent, matchedKeyword, matched, submitTime);
                 } catch (Exception error) {
-                    postSubmitResult(
-                        "网络连接失败，请检查服务器地址、Wi-Fi 和后端是否启动。详情：" + toReadableNetworkError(error),
+                    postSubmitResult(bucket,
+                        "连接失败。请核对演示服务器地址和电脑上的服务状态。详情：" + toReadableNetworkError(error),
                         false,
                         null,
                         rawContent,
@@ -3427,6 +3489,7 @@ public class MainActivity extends FieldLanguageActivity {
     }
 
     private void postSubmitResult(
+        final String bucket,
         final String message,
         final boolean success,
         final JSONObject event,
@@ -3439,6 +3502,7 @@ public class MainActivity extends FieldLanguageActivity {
             @Override
             public void run() {
                 setSubmitting(false);
+                if (!bucket.equals(receiptBucket())) return;
                 showSubmitStatus(buildSubmitStatusText(message, success, event, rawContent, matchedKeyword, matched, submitTime), success);
                 if (success && event != null) {
                     lastSubmittedScanEvent.remember(
@@ -3447,7 +3511,7 @@ public class MainActivity extends FieldLanguageActivity {
                         rawContent,
                         selectedActionCode
                     );
-                    saveRecentSubmission(event, rawContent, matchedKeyword, matched, submitTime);
+                    saveRecentSubmission(bucket, event, rawContent, matchedKeyword, matched, submitTime);
                     renderRecentSubmissions();
                     showSubmitResultActions();
                 } else {
@@ -3486,6 +3550,7 @@ public class MainActivity extends FieldLanguageActivity {
     }
 
     private void confirmSubmitWorkRequest() {
+        if (!canRegister()) return;
         if (!isWorkRequestAction(selectedActionCode)) {
             showWorkRequestStatus("当前为查询场景，不创建作业申请。请仅保留扫码流水。", false);
             return;
@@ -3594,13 +3659,13 @@ public class MainActivity extends FieldLanguageActivity {
         builder.append("原始扫码内容：\n").append(FieldScreenText.raw(shortText(draft.rawContent, 180))).append("\n\n");
         builder.append("命中二维码：").append(TextUtils.isEmpty(draft.matchedQrCode) ? "未命中" : FieldScreenText.raw(draft.matchedQrCode)).append("\n");
         builder.append("关联扫码流水：")
-            .append(TextUtils.isEmpty(draft.scanEventCode) ? "确认提交时将自动记录扫码事实并关联" : draft.scanEventCode)
+            .append(TextUtils.isEmpty(draft.scanEventCode) ? "提交时会一并保存扫码记录" : draft.scanEventCode)
             .append("\n");
         builder.append("数量：").append(FieldScreenText.raw(readable(draft.quantity))).append("\n");
         builder.append("单位：").append(FieldScreenText.raw(readable(draft.unit))).append("\n");
         builder.append("库位 / 现场位置：").append(FieldScreenText.raw(readable(draft.location))).append("\n");
         builder.append("备注：").append(FieldScreenText.raw(readable(draft.remark))).append("\n\n");
-        builder.append("系统将先记录扫码事实，再提交待审核作业申请；不会改变库存。\n");
+        builder.append("提交申请时会一并保存扫码记录。申请提交后，库存暂时保持原数。\n");
         builder.append("提交后进入“待审核”。\n");
         builder.append("不会立即入库，不会立即出库，不会改变库存。\n");
         builder.append("不会重算手册余额，不会修改二维码状态。\n");
@@ -3617,12 +3682,13 @@ public class MainActivity extends FieldLanguageActivity {
 
         final String token = getValidToken();
         if (TextUtils.isEmpty(token)) {
-            showWorkRequestStatus("登录已过期，请重新登录。", false);
+            showWorkRequestStatus("请在设置中登录当前服务器。", false);
             return;
         }
 
+        draft.receiptBucket = receiptBucket();
         setSubmitting(true);
-        showWorkRequestStatus("正在记录扫码事实并提交作业申请。申请只进入待审核，不会改库存。", null);
+        showWorkRequestStatus("正在保存扫码记录并提交申请。申请提交后，等待网页端人员审核。", null);
 
         runInBackground(new Runnable() {
             @Override
@@ -3645,7 +3711,7 @@ public class MainActivity extends FieldLanguageActivity {
                     postWorkRequestResult("作业申请已提交，等待管理员审核。当前库存尚未变化。", true, request, draft);
                 } catch (Exception error) {
                     postWorkRequestResult(
-                        "网络连接失败，请检查服务器地址、Wi-Fi 和后端是否启动。详情：" + toReadableNetworkError(error),
+                        "连接失败。请核对演示服务器地址和电脑上的服务状态。详情：" + toReadableNetworkError(error),
                         false,
                         null,
                         draft
@@ -3689,7 +3755,6 @@ public class MainActivity extends FieldLanguageActivity {
 
             draft.scanEventId = event.optString("id", "");
             draft.scanEventCode = event.optString("eventCode", "");
-            lastSubmittedScanEvent.remember(draft.scanEventId, draft.scanEventCode, draft.rawContent, draft.actionCode);
             return "";
         } catch (Exception error) {
             return buildScanEventRequiredMessage(toReadableNetworkError(error));
@@ -3698,7 +3763,7 @@ public class MainActivity extends FieldLanguageActivity {
 
     private String buildScanEventRequiredMessage(String detail) {
         StringBuilder builder = new StringBuilder();
-        builder.append("未能记录扫码事实，暂不能提交作业申请。请检查网络或登录状态后重试。");
+        builder.append("扫码记录未保存，作业申请尚未提交。请检查连接和账号权限。");
         if (!TextUtils.isEmpty(detail)) {
             builder.append("\n详情：").append(detail);
         }
@@ -3773,7 +3838,7 @@ public class MainActivity extends FieldLanguageActivity {
         }
         builder.append("PDA 作业申请；状态待审核；库存尚未变化。");
         if (TextUtils.isEmpty(draft.scanEventId)) {
-            builder.append("\n提交确认时将自动记录扫码事实并关联。");
+            builder.append("\n提交申请时会一并保存扫码记录。");
         } else {
             builder.append("\n关联扫码流水=").append(draft.scanEventCode);
         }
@@ -3808,10 +3873,14 @@ public class MainActivity extends FieldLanguageActivity {
             @Override
             public void run() {
                 setSubmitting(false);
+                if (!draft.receiptBucket.equals(receiptBucket())) return;
+                if (!TextUtils.isEmpty(draft.scanEventId)) {
+                    lastSubmittedScanEvent.remember(draft.scanEventId, draft.scanEventCode, draft.rawContent, draft.actionCode);
+                }
                 showWorkRequestStatus(buildWorkRequestStatusText(message, success, request, draft), success);
                 if (success && request != null) {
                     lastSubmittedScanEvent.markWorkRequestSubmitted(request.optString("requestCode", ""));
-                    saveRecentWorkRequest(request, draft);
+                    saveRecentWorkRequest(draft.receiptBucket, request, draft);
                     renderRecentSubmissions();
                     showSubmitResultActions();
                 } else {
@@ -3843,8 +3912,7 @@ public class MainActivity extends FieldLanguageActivity {
         return builder.toString();
     }
 
-    private void saveRecentSubmission(JSONObject event, String rawContent, String matchedKeyword, boolean matched, String submitTime) {
-        JSONArray next = new JSONArray();
+    private void saveRecentSubmission(String bucket, JSONObject event, String rawContent, String matchedKeyword, boolean matched, String submitTime) {
         JSONObject record = new JSONObject();
         try {
             record.put("recordType", RECORD_TYPE_SCAN_EVENT);
@@ -3856,21 +3924,13 @@ public class MainActivity extends FieldLanguageActivity {
             record.put("matchedKeyword", matchedKeyword);
             record.put("matched", matched);
             record.put("submittedAt", submitTime);
-            next.put(record);
-
-            JSONArray existing = new JSONArray(prefs.getString(KEY_RECENT_SUBMISSIONS, "[]"));
-            for (int index = 0; index < existing.length() && next.length() < RECENT_SUBMISSION_LIMIT; index += 1) {
-                JSONObject old = existing.optJSONObject(index);
-                if (old != null) next.put(old);
-            }
+            rememberReceipt(bucket, record);
         } catch (Exception ignored) {
             // 本机最近记录只是现场查看用，失败不影响服务器扫码流水。
         }
-        prefs.edit().putString(KEY_RECENT_SUBMISSIONS, next.toString()).apply();
     }
 
-    private void saveRecentWorkRequest(JSONObject request, WorkRequestDraft draft) {
-        JSONArray next = new JSONArray();
+    private void saveRecentWorkRequest(String bucket, JSONObject request, WorkRequestDraft draft) {
         JSONObject record = new JSONObject();
         try {
             record.put("recordType", RECORD_TYPE_WORK_REQUEST);
@@ -3885,79 +3945,88 @@ public class MainActivity extends FieldLanguageActivity {
             record.put("unit", draft.unit);
             record.put("warehouseLocation", draft.location);
             record.put("submittedAt", request.optString("submittedAt", draft.submitTime));
-            next.put(record);
-
-            JSONArray existing = new JSONArray(prefs.getString(KEY_RECENT_SUBMISSIONS, "[]"));
-            for (int index = 0; index < existing.length() && next.length() < RECENT_SUBMISSION_LIMIT; index += 1) {
-                JSONObject old = existing.optJSONObject(index);
-                if (old != null) next.put(old);
-            }
+            rememberReceipt(bucket, record);
         } catch (Exception ignored) {
             // 本机最近记录只是现场查看用，失败不影响服务器作业申请。
         }
-        prefs.edit().putString(KEY_RECENT_SUBMISSIONS, next.toString()).apply();
+    }
+
+    private void rememberReceipt(String bucket, JSONObject record) throws Exception {
+        if (bucket.isEmpty()) return;
+        JSONArray existing = new JSONArray(prefs.getString(bucket, "[]"));
+        JSONArray next = new JSONArray().put(record);
+        for (int i = 0; i < existing.length() && next.length() < RECENT_SUBMISSION_LIMIT; i++) {
+            JSONObject previous = existing.optJSONObject(i);
+            if (previous != null) next.put(previous);
+        }
+        prefs.edit().putString(bucket, next.toString()).apply();
+    }
+
+    private String receiptBucket() {
+        if (prefs == null || !PdaSessionAccess.isActive(prefs.getString(KEY_TOKEN, ""),
+                prefs.getLong(KEY_EXPIRES_AT, 0), System.currentTimeMillis())) return "";
+        return prefs.getString(KEY_RECEIPT_BUCKET, "");
+    }
+
+    @Override
+    protected void onFieldLanguageChanged() {
+        if (currentVisiblePage == recentPage && recentRecordRows != null) renderRecentSubmissions();
     }
 
     private void renderRecentSubmissions() {
-        if (recentSubmissionsText == null) return;
+        if (recentRecordRows == null) return;
+        recentRecordRows.removeAllViews();
+        String bucket = receiptBucket();
         try {
-            JSONArray records = new JSONArray(prefs.getString(KEY_RECENT_SUBMISSIONS, "[]"));
-            if (records.length() == 0) {
-                recentSubmissionsText.setText("最近扫码流水：暂无。本机记录只用于现场查看，不影响服务器流水。");
-                return;
-            }
-
-            StringBuilder builder = new StringBuilder();
-            builder.append("最近扫码记录（本机最多 10 条，只读查看，不做离线补传，不删除服务器流水）：\n");
-            for (int index = 0; index < records.length(); index += 1) {
-                JSONObject record = records.optJSONObject(index);
+            JSONArray records = bucket.isEmpty() ? new JSONArray() : new JSONArray(prefs.getString(bucket, "[]"));
+            for (int i = 0; i < records.length(); i++) {
+                JSONObject record = records.optJSONObject(i);
                 if (record == null) continue;
-                String recordType = record.optString("recordType", RECORD_TYPE_SCAN_EVENT);
-                String actionCode = record.optString("actionCode", "query");
-                if (RECORD_TYPE_WORK_REQUEST.equals(recordType)) {
-                    builder.append(index + 1)
-                        .append(". 作业申请 / ")
-                        .append(record.optString("requestCode", "未返回"))
-                        .append("\n   场景：")
-                        .append(actionLabel(actionCode))
-                        .append("；状态：")
-                        .append("submitted".equals(record.optString("status", "")) ? "待审核" : readable(record.optString("status", "")))
-                        .append("\n   二维码：")
-                        .append(FieldScreenText.raw(shortText(firstNonEmpty(record.optString("internalQrCode", ""), record.optString("rawScanContent", "")), 72)))
-                        .append("\n   扫码流水：")
-                        .append(readable(record.optString("scanEventCode", "")))
-                        .append("\n   数量：")
-                        .append(readable(record.optString("quantity", "")))
-                        .append(" ")
-                        .append(FieldScreenText.raw(readable(record.optString("unit", ""))))
-                        .append("\n   库位：")
-                        .append(FieldScreenText.raw(readable(record.optString("warehouseLocation", ""))))
-                        .append("\n   时间：")
-                        .append(record.optString("submittedAt", "未返回"))
-                        .append("\n");
-                } else {
-                    String resultStatus = record.optString("resultStatus", "");
-                    String readableResult = "success".equalsIgnoreCase(resultStatus) ? "成功" : (TextUtils.isEmpty(resultStatus) ? "未返回" : "失败 / " + resultStatus);
-                    builder.append(index + 1)
-                        .append(". 扫码流水 / ")
-                        .append(record.optString("eventCode", "未返回"))
-                        .append("\n   场景：")
-                        .append(actionLabel(actionCode))
-                        .append("；结果：")
-                        .append(readableResult)
-                        .append("；")
-                        .append(record.optBoolean("matched", false) ? "命中台账" : "未命中台账")
-                        .append("\n   内容：")
-                        .append(FieldScreenText.raw(shortText(record.optString("rawScanContent", ""), 72)))
-                        .append("\n   时间：")
-                        .append(record.optString("submittedAt", "未返回"))
-                        .append("\n");
-                }
+                boolean request = RECORD_TYPE_WORK_REQUEST.equals(record.optString("recordType"));
+                String code = record.optString(request ? "requestCode" : "eventCode", "");
+                String label = getString(request ? R.string.recent_work_request : R.string.recent_scan);
+                Button opener = new Button(this, null, 0, R.style.FieldSecondary);
+                opener.setAllCaps(false);
+                opener.setGravity(android.view.Gravity.START | android.view.Gravity.CENTER_VERTICAL);
+                opener.setText(label + "  " + code + "\n" + displayPhrase(actionLabel(record.optString("actionCode", "query"))));
+                opener.setOnClickListener(view -> {
+                    if (!bucket.equals(receiptBucket())) { renderRecentSubmissions(); return; }
+                    AlertDialog details = new AlertDialog.Builder(this)
+                        .setTitle(label + "  " + code)
+                        .setMessage(displayPhrase(receiptDetails(record, request)))
+                        .setPositiveButton(R.string.close_record_detail, null).create();
+                    details.setOnDismissListener(dialog -> restoreRecordFocus(view));
+                    details.show();
+                });
+                recentRecordRows.addView(opener);
             }
-            recentSubmissionsText.setText(builder.toString());
+            recentSubmissionsText.setVisibility(recentRecordRows.getChildCount() == 0 ? View.VISIBLE : View.GONE);
+            recentSubmissionsText.setText(getString(bucket.isEmpty() ? R.string.recent_sign_in : R.string.recent_empty));
         } catch (Exception error) {
+            recentSubmissionsText.setVisibility(View.VISIBLE);
             recentSubmissionsText.setText("最近扫码流水：本机记录读取失败，不影响服务器扫码流水。");
         }
+    }
+
+    private String receiptDetails(JSONObject record, boolean request) {
+        StringBuilder details = new StringBuilder();
+        appendDetail(details, "场景", actionLabel(record.optString("actionCode", "query")));
+        if (request) {
+            String status = record.optString("status", "");
+            appendDetail(details, "当前状态", "submitted".equals(status) ? "待审核" : status);
+            appendDetail(details, "二维码", firstNonEmpty(record.optString("internalQrCode"), record.optString("rawScanContent")));
+            appendDetail(details, "关联扫码流水", record.optString("scanEventCode"));
+            appendDetail(details, "数量", record.optString("quantity"));
+            appendDetail(details, "单位", record.optString("unit"));
+            appendDetail(details, "库位", record.optString("warehouseLocation"));
+        } else {
+            String status = record.optString("resultStatus", "");
+            appendDetail(details, "扫码结果", "success".equalsIgnoreCase(status) ? "成功" : status);
+            appendDetail(details, "是否命中二维码台账", record.optBoolean("matched", false) ? "是" : "否");
+            appendDetail(details, "二维码", record.optString("rawScanContent"));
+        }
+        appendDetail(details, "提交时间", record.optString("submittedAt"));
+        return details.toString().trim();
     }
 
     private void showSubmitStatus(String message, Boolean success) {
@@ -4046,13 +4115,17 @@ public class MainActivity extends FieldLanguageActivity {
                 updateSubmitButtonState();
                 if (currentVisiblePage == scanPage && !isFinishing() && !isDestroyed()) {
                     AlertDialog.Builder dialog = new AlertDialog.Builder(MainActivity.this)
-                        .setTitle(R.string.query_qr_detail)
+                        .setTitle(R.string.qr_detail_title)
                         .setMessage(displayPhrase(hasDetailText ? detailText : message))
                         .setPositiveButton(R.string.close_record_detail, null);
+                    if (item != null) dialog.setNeutralButton(R.string.open_label_preview, null);
+                    AlertDialog details = dialog.create();
+                    details.setOnDismissListener(d -> restoreRecordFocus(queryQrButton));
+                    details.show();
                     if (item != null) {
-                        dialog.setNeutralButton(R.string.open_label_preview, (whichDialog, which) -> showFullScreenLabelPreview());
+                        Button preview = details.getButton(AlertDialog.BUTTON_NEUTRAL);
+                        preview.setOnClickListener(view -> showFullScreenLabelPreview(view));
                     }
-                    dialog.show();
                 }
             }
         });
@@ -4142,24 +4215,47 @@ public class MainActivity extends FieldLanguageActivity {
         horizontalLabelPreviewNoteText.setText("实时预览：点击卡片可放大全屏查看。预览与打印共用位图主体；左侧 QR 为视觉占位，纸面真实可扫 QR 由 K319 指令叠加。测试打印需二次确认，不写后端、不改库存、手册余额或二维码状态。");
     }
 
-    private void showFullScreenLabelPreview() {
+    private void restoreRecordFocus(View opener) {
+        opener.post(() -> {
+            if (!isFinishing() && !isDestroyed() && opener.isShown() && opener.isAttachedToWindow()) {
+                opener.requestFocusFromTouch();
+            }
+        });
+    }
+
+    private void showFullScreenLabelPreview(View opener) {
+        if (isFullScreenLabelPreviewVisible()) return;
         if (fullScreenLabelPreviewOverlay == null || lastHorizontalLabelPreviewData == null) return;
         if (horizontalLabelPreviewCard == null || horizontalLabelPreviewCard.getVisibility() != View.VISIBLE) return;
-        renderFullScreenLabelPreview(lastHorizontalLabelPreviewData);
+        ViewGroup parent = (ViewGroup) fullScreenLabelPreviewOverlay.getParent();
+        int index = parent.indexOfChild(fullScreenLabelPreviewOverlay);
+        ViewGroup.LayoutParams layout = fullScreenLabelPreviewOverlay.getLayoutParams();
+        parent.removeView(fullScreenLabelPreviewOverlay);
+        Dialog preview = new Dialog(this, android.R.style.Theme_Material_Light_NoActionBar_Fullscreen);
+        labelPreviewDialog = preview;
+        preview.setTitle(R.string.open_label_preview);
+        preview.setContentView(fullScreenLabelPreviewOverlay);
         fullScreenLabelPreviewOverlay.setVisibility(View.VISIBLE);
-        fullScreenLabelPreviewOverlay.bringToFront();
+        renderFullScreenLabelPreview(lastHorizontalLabelPreviewData);
+        preview.setOnDismissListener(dialog -> {
+            ((ViewGroup) fullScreenLabelPreviewOverlay.getParent()).removeView(fullScreenLabelPreviewOverlay);
+            fullScreenLabelPreviewOverlay.setVisibility(View.GONE);
+            parent.addView(fullScreenLabelPreviewOverlay, index, layout);
+            labelPreviewDialog = null;
+            recycleFullScreenLabelPreviewBitmap();
+            restoreRecordFocus(opener);
+        });
+        preview.show();
+        preview.findViewById(R.id.closeLabelPreviewButton).requestFocusFromTouch();
         resizeFullScreenLabelPreviewSurface();
     }
 
     private void hideFullScreenLabelPreview() {
-        if (fullScreenLabelPreviewOverlay != null) {
-            fullScreenLabelPreviewOverlay.setVisibility(View.GONE);
-        }
-        recycleFullScreenLabelPreviewBitmap();
+        if (labelPreviewDialog != null) labelPreviewDialog.dismiss();
     }
 
     private boolean isFullScreenLabelPreviewVisible() {
-        return fullScreenLabelPreviewOverlay != null && fullScreenLabelPreviewOverlay.getVisibility() == View.VISIBLE;
+        return labelPreviewDialog != null && labelPreviewDialog.isShowing();
     }
 
     private void renderFullScreenLabelPreview(LabelPreviewData data) {
@@ -4483,10 +4579,10 @@ public class MainActivity extends FieldLanguageActivity {
     private String toReadableNetworkError(Exception error) {
         String message = error.getMessage();
         if (TextUtils.isEmpty(message)) {
-            return "网络不可用，请检查服务器地址、Wi-Fi、端口和防火墙。";
+            return "未能连接演示服务。使用真机时，请检查 USB 连接和端口转发。";
         }
         if (message.contains("timed out")) {
-            return "连接超时，请检查服务器是否启动、PDA 是否和电脑在同一局域网。";
+            return "连接超时。请确认电脑上的演示服务已启动，并核对设备上的服务器地址。";
         }
         if (message.contains("Connection refused")) {
             return "服务器拒绝连接，请确认后端 3001 端口已启动。";
@@ -4690,6 +4786,7 @@ public class MainActivity extends FieldLanguageActivity {
     }
 
     private static class WorkRequestDraft {
+        String receiptBucket = "";
         String rawContent = "";
         String actionCode = "";
         String sceneLabel = "";

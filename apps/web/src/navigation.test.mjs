@@ -81,7 +81,7 @@ test("business mainline keeps core P1 pages visible", () => {
     "船务节点台账",
     "保险台账",
     "车间简化操作",
-    "倒挂预警",
+    "业务异常提醒",
     "卡点管理",
     "异常处置",
     "资料库 / 附件中心",

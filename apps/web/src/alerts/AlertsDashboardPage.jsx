@@ -1,6 +1,6 @@
 import RecordDialog from "../components/RecordDialog.jsx";
 import BusinessRecordList from "../components/BusinessRecordList";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { apiRequest } from "../api";
 import PageGuide from "../components/PageGuide";
 import { pageGuideContent } from "../components/page-guide-content.mjs";
@@ -38,7 +38,7 @@ function StatusText({ error, message }) {
 function SummaryCards({ loading, summary }) {
   if (loading) {
     return (
-      <section className="summary-grid" aria-label="倒挂预警摘要加载中">
+      <section className="summary-grid" aria-label="正在读取业务异常提醒">
         {Array.from({ length: 8 }).map((_, index) => (
           <div className="summary-card loading-card" key={index}>正在加载</div>
         ))}
@@ -47,11 +47,11 @@ function SummaryCards({ loading, summary }) {
   }
 
   return (
-    <section className="summary-grid" aria-label="倒挂预警摘要">
+    <section className="summary-grid" aria-label="业务异常提醒汇总">
       {buildAlertSummaryCards(summary).map((card) => (
         <div className={`summary-card ${card.tone || ""}`.trim()} key={card.key}>
           <span>{card.label}</span>
-          <strong>{card.value}</strong>
+          <strong>{card.value ?? "—"}</strong>
         </div>
       ))}
     </section>
@@ -135,11 +135,11 @@ function AlertFilters({ filters, manuals, onChange, onSubmit }) {
 }
 
 function AlertsTable({ alerts, loading, onSelect, selectedId }) {
-  if (loading) return <div className="section-empty">正在加载倒挂预警...</div>;
+  if (loading) return <div className="section-empty">正在读取业务异常提醒</div>;
   if (!alerts.length) return <div className="section-empty">{ALERT_EMPTY_TEXT}</div>;
 
   return (
-    <BusinessRecordList label="倒挂预警列表" className="table-scroll">
+    <BusinessRecordList label="业务异常提醒列表" className="table-scroll">
       <table className="data-table">
         <thead>
           <tr>
@@ -229,82 +229,90 @@ export default function AlertsDashboardPage() {
   const [selectedAlert, setSelectedAlert] = useState(null);
   const [filters, setFilters] = useState(createDefaultAlertFilters());
   const [page, setPage] = useState(1);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(false);
-  const [summaryLoading, setSummaryLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [total, setTotal] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const [optionsError, setOptionsError] = useState("");
+  const [summaryError, setSummaryError] = useState("");
+  const [listError, setListError] = useState("");
+  const [query, setQuery] = useState(() => ({ filters, page: 1 }));
 
   const pageGuide = pageGuideContent.alertsDashboard;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const visibleAlerts = useMemo(() => alerts, [alerts]);
 
   function updateFilter(field, value) {
     setFilters((current) => ({ ...current, [field]: value }));
   }
 
-  async function loadOptions() {
-    try {
-      const manualData = await apiRequest("/manuals?page=1&pageSize=100");
-      setManuals(manualData.items || []);
-    } catch (loadError) {
-      setError(loadError.message || "加载手册选项失败");
-    }
-  }
-
-  async function loadSummary() {
-    setSummaryLoading(true);
-    try {
-      const data = await apiRequest("/p1/alerts/summary");
-      setSummary(data);
-    } catch (loadError) {
-      setError(loadError.message || "加载倒挂预警摘要失败");
-    } finally {
-      setSummaryLoading(false);
-    }
-  }
-
-  async function loadAlerts(targetPage = page) {
-    setLoading(true);
-    setError("");
-    try {
-      const data = await apiRequest(`/p1/alerts${buildQueryString({ page: targetPage, pageSize: PAGE_SIZE, ...filters })}`);
-      setAlerts(data.items || []);
-      setTotal(data.total || 0);
-      setPage(data.page || targetPage);
-      setSelectedAlert((current) => {
-        if (current && (data.items || []).some((alert) => alert.id === current.id)) return current;
-        return data.items?.[0] || null;
-      });
-    } catch (loadError) {
-      setError(loadError.message || "加载倒挂预警失败");
-    } finally {
-      setLoading(false);
-    }
-  }
-
   useEffect(() => {
-    loadOptions();
-    loadSummary();
-    loadAlerts(1);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    let active = true;
+    apiRequest("/manuals?page=1&pageSize=100").then(
+      data => { if (active) setManuals(data.items || []); },
+      error => { if (active) setOptionsError(error.message || "加载手册选项失败"); },
+    );
+    return () => { active = false; };
   }, []);
 
-  async function handleSearch(event) {
+  useEffect(() => {
+    let active = true;
+    setSummaryLoading(true);
+    setSummaryError("");
+    apiRequest("/p1/alerts/summary").then(
+      data => { if (active) setSummary(data); },
+      error => {
+        if (!active) return;
+        setSummary(null);
+        setSummaryError(error.message || "暂时无法读取提醒汇总");
+      },
+    ).finally(() => { if (active) setSummaryLoading(false); });
+    return () => { active = false; };
+  }, [query.filters]);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setListError("");
+    setTotal(null);
+    apiRequest(`/p1/alerts${buildQueryString({ ...query.filters, page: query.page, pageSize: PAGE_SIZE })}`).then(
+      data => {
+        if (!active) return;
+        const items = data.items || [];
+        setAlerts(items);
+        setTotal(data.total);
+        setPage(data.page || query.page);
+        setSelectedAlert(current => items.find(item => item.id === current?.id) || null);
+      },
+      error => {
+        if (!active) return;
+        setAlerts([]);
+        setSelectedAlert(null);
+        setListError(error.message || "暂时无法读取提醒列表");
+      },
+    ).finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [query]);
+
+  function handleSearch(event) {
     event.preventDefault();
-    await loadAlerts(1);
-    await loadSummary();
+    setQuery({ filters: { ...filters }, page: 1 });
+  }
+
+  function clearFilters() {
+    const cleared = createDefaultAlertFilters();
+    setFilters(cleared);
+    setQuery({ filters: cleared, page: 1 });
   }
 
   return (
     <div className="page-stack">
-      <PageGuide {...pageGuide} limitationLabel="P1 暂不支持" />
+      <PageGuide {...pageGuide} />
       <div className="info-surface module-surface">
-        <strong>预警边界</strong>
+        <strong>收到提醒后怎么做</strong>
         <p>{ALERT_BOUNDARY_NOTICE}</p>
-        <p>页面不会提供一键修改库存、一键冲正或一键生成正式风险事项。</p>
       </div>
 
-      <StatusText error={error} />
+      <StatusText error={optionsError} />
+      <StatusText error={summaryError} />
 
       <SummaryCards loading={summaryLoading} summary={summary} />
 
@@ -312,14 +320,11 @@ export default function AlertsDashboardPage() {
         <div className="section-title-row">
           <div>
             <h2>预警筛选</h2>
-            <p>按手册、类型、等级和来源模块查看当前规则型提醒。</p>
+            <p>上方是全部业务的提醒数量。下方可按手册、类型或风险等级查找具体记录。</p>
           </div>
           <button
             className="ghost-button"
-            onClick={() => {
-              setFilters(createDefaultAlertFilters());
-              setSelectedAlert(null);
-            }}
+            onClick={clearFilters}
             type="button"
           >
             清空筛选
@@ -332,15 +337,15 @@ export default function AlertsDashboardPage() {
         <div className="section-title-row">
           <div>
             <h2>预警列表</h2>
-            <p>共 {total} 条。预警只提示，不自动修改任何数据。</p>
+            {total != null && <p>共 {total} 条。预警只提示，不自动修改任何数据。</p>}
           </div>
-          <div className="pagination-controls">
-            <button className="ghost-button" disabled={page <= 1} onClick={() => loadAlerts(page - 1)} type="button">上一页</button>
+          {total != null && <div className="pagination-controls">
+            <button className="ghost-button" disabled={page <= 1} onClick={() => setQuery({ ...query, page: page - 1 })} type="button">上一页</button>
             <span>{page} / {totalPages}</span>
-            <button className="ghost-button" disabled={page >= totalPages} onClick={() => loadAlerts(page + 1)} type="button">下一页</button>
-          </div>
+            <button className="ghost-button" disabled={page >= totalPages} onClick={() => setQuery({ ...query, page: page + 1 })} type="button">下一页</button>
+          </div>}
         </div>
-        <AlertsTable alerts={visibleAlerts} loading={loading} onSelect={(alert, view) => { setSelectedAlert(alert); setDetailView(view); }} selectedId={selectedAlert?.id} />
+        {listError ? <StatusText error={listError} /> : <AlertsTable alerts={alerts} loading={loading} onSelect={(alert, view) => { setSelectedAlert(alert); setDetailView(view); }} selectedId={selectedAlert?.id} />}
       </section>
 
       <RecordDialog open={Boolean(detailView)} title={detailView === "source" ? "来源摘要" : "预警详情"} onClose={() => setDetailView(null)}>

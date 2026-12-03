@@ -268,8 +268,8 @@ export default function ManualOverviewPage() {
 
   function handleSubmit(event) {
     event.preventDefault();
-    if (loading) return;
-    if (filters.manualId) setResultView("dialog");
+    if (loading || !filters.manualId) return;
+    setResultView("dialog");
     loadOverview(filters);
   }
 
@@ -305,7 +305,7 @@ export default function ManualOverviewPage() {
             <button className={`ghost-button compact ${getActionButtonClassName("viewSource")}`} onClick={() => navigateTo("manuals")} type="button">进料加工手册</button>
             <button className={`ghost-button compact ${getActionButtonClassName("viewCustomsPackage")}`} onClick={() => navigateTo(routeWithManualScope("customs-package", filters.manualId))} type="button">海关资料包</button>
             <button className={`ghost-button compact ${getActionButtonClassName("viewBottlenecks")}`} onClick={() => navigateTo("bottlenecks")} type="button">卡点管理</button>
-            <button className={`ghost-button compact ${getActionButtonClassName("viewSource")}`} onClick={() => navigateTo("p1-alerts")} type="button">倒挂预警</button>
+            <button className={`ghost-button compact ${getActionButtonClassName("viewSource")}`} onClick={() => navigateTo("p1-alerts")} type="button">业务异常提醒</button>
           </div>
         </div>
 
@@ -325,7 +325,7 @@ export default function ManualOverviewPage() {
             </select>
           </label>
           <div className="filter-actions">
-            <button className={`primary-button ${getActionButtonClassName("refresh")}`} aria-disabled={loading} aria-haspopup="dialog" aria-label="刷新监管视图" type="submit">
+            <button className={`primary-button ${getActionButtonClassName("refresh")}`} disabled={!filters.manualId} aria-disabled={!filters.manualId || loading} aria-haspopup="dialog" aria-label="刷新监管视图" type="submit">
               {loading ? "刷新中..." : "刷新监管视图"}
             </button>
           </div>

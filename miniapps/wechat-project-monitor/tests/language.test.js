@@ -40,11 +40,13 @@ test('changing language persists the preference and preserves the record and rea
       home.onLanguageChange({ detail: { value: index } });
       assert.equal(titles.at(-1), title);
       assert.equal(tabs.at(-5), title);
+      assert.equal(tabs.at(-4), { zh: '交付进度', en: 'Deliveries', ja: '納品状況' }[language]);
       assert.equal(getLanguage(), language);
-      const detail = makePage('查看路径');
+      const detail = makePage('交付详情');
       const before = tabs.length;
       detail.onShow();
       assert.equal(detail.data.lang, language);
+      assert.equal(titles.at(-1), { zh: '交付详情', en: 'Delivery details', ja: '納品の詳細' }[language]);
       assert.deepEqual([detail.data.id, detail.data.quantity, detail.data.unit], ['DEMO-42', '13.25', 'kg']);
       assert.equal(tabs.length, before);
     }

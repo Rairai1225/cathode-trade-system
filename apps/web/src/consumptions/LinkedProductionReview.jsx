@@ -63,6 +63,7 @@ function AssayTrial({ review, reports, record, standard }) {
   const moisture = waters.find((row) => row.id === moistureId && row.id !== assayId);
   const element = assayElement(assay) || (symbols.size === 1 ? [...symbols.values()][0] : null);
   const elementLabel = element?.[1] || "元素";
+  const assayLabel = `${elementLabel}检测项目`;
   const amount = matched ? elementTrial(review, assay, basis, moisture) : null;
   if (!symbols.size) return null;
   return <details className="pr-sub"><summary>按化验报告试算折{elementLabel}量</summary>
@@ -71,7 +72,7 @@ function AssayTrial({ review, reports, record, standard }) {
       <div className="pr-fields">
         <label>本料件检测报告<select value={reportId} onChange={(e) => { setReport(e.target.value); setAssay(""); setMoisture(""); setBasis(""); setMatched(false); }}>
           <option value="">选择报告</option>{candidates.map((row) => <option key={row.id} value={row.id}>{row.reportNo}</option>)}</select></label>
-        <label>{elementLabel}检测项目<select value={assayId} onChange={(e) => { setAssay(e.target.value); setBasis(""); setMatched(false); }}>
+        <label>{assayLabel}<select aria-label={assayLabel} value={assayId} onChange={(e) => { setAssay(e.target.value); setBasis(""); setMatched(false); }}>
           <option value="">选择项目</option>{assays.map((row) => <option key={row.id} value={row.id}>{row.itemName} · {row.measuredValue}{row.unit}</option>)}</select></label>
         <label>报告的计量基准<select value={basis} onChange={(e) => { setBasis(e.target.value); setMatched(false); }}>
           <option value="">待确认</option>
@@ -80,10 +81,10 @@ function AssayTrial({ review, reports, record, standard }) {
         {basis === "dry" && <label>同口径水分项目<select value={moistureId} onChange={(e) => { setMoisture(e.target.value); setMatched(false); }}>
           <option value="">选择水分项目</option>{waters.filter((row) => row.id !== assayId).map((row) => <option key={row.id} value={row.id}>{row.itemName} · {row.measuredValue}{row.unit}</option>)}</select></label>}
       </div>
-      <label className="pr-check"><input type="checkbox" checked={matched} onChange={(e) => setMatched(e.target.checked)} />已核对{elementLabel}项目、计量基准和取样范围，报告覆盖本单全部目标料件投入。</label>
-      <p><strong>本批投料折{elementLabel}量 {show(amount)}{element ? ` kg ${element[0]}` : ""}</strong></p>
+      <label className="pr-check"><input type="checkbox" checked={matched} onChange={(e) => setMatched(e.target.checked)} />{`已核对${elementLabel}项目、计量基准和取样范围，报告覆盖本单全部目标料件投入。`}</label>
+      <p><strong>{amount === null ? `本批投料折${elementLabel}量待核` : `本批投料折${elementLabel}量 ${show(amount)} kg ${element[0]}`}</strong></p>
       {amount !== null && <><p>{report.reportNo} · {assay.itemName} {assay.measuredValue}%{basis === "dry" ? ` · 水分 ${moisture.measuredValue}%` : ""}</p>
-        {review.actual !== null && <p>按登记产出折算 {show(amount / review.outputQuantity)} kg {element?.[0]} / {review.outputUnit} 产出。</p>}</>}
+        {review.actual !== null && <p>{`按登记产出折算 ${show(amount / review.outputQuantity)} kg ${element[0]} / ${review.outputUnit} 产出。`}</p>}</>}
     </>}
     <p>登记版本未保存结构化的基准元素品位，登记元素单耗差待补。</p>
   </details>;

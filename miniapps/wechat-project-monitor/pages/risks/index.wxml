@@ -38,21 +38,21 @@
           <text class="reminder-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
           <text class="reminder-card__badge">{{ui.t(item.severityLabel, lang)}}</text>
         </view>
-        <text class="reminder-card__meta">{{ui.t('{0} · {1}', lang, item.pathName, item.departmentLabel)}}</text>
-        <text class="reminder-card__suggestion">{{ui.record(item.suggestedAction, lang, demoCopy)}}</text>
+        <text class="reminder-card__meta">{{ui.record(item.pathName, lang, demoCopy)}} · {{ui.t(item.departmentLabel, lang)}}</text>
+        <text class="reminder-card__suggestion">{{ui.suggestion(item.suggestedAction, lang, demoCopy)}}</text>
       </view>
     </view>
   </view>
   <view wx:else class="empty-note">{{ui.t('当前暂无高优先级提醒。', lang)}}</view>
 
-  <section-title lang="{{lang}}" title="按路径看提醒" subtitle="先看哪条路径更需要关注。" />
+  <section-title lang="{{lang}}" title="按交付方式看提醒" subtitle="看哪些交付事项需要跟进。" />
   <view class="risk-type-list">
     <view wx:for="{{pathReminderSummaries}}" wx:key="id" class="risk-type-pill risk-type-pill--{{item.tone}}">
       <text class="risk-type-pill__name">{{ui.record(item.pathName, lang, demoCopy)}}</text>
       <text class="risk-type-pill__count">{{ui.t('{0} 条', lang, item.count)}}</text>
       <text wx:if="{{item.focusCount}}" class="risk-type-pill__priority">{{ui.t('重点提醒 {0} 条', lang, item.focusCount)}}</text>
       <text wx:if="{{item.overdueCount}}" class="risk-type-pill__priority">{{ui.t('已超期 {0} 条', lang, item.overdueCount)}}</text>
-      <text class="risk-type-pill__summary">{{ui.record(item.suggestedAction, lang, demoCopy)}}</text>
+      <text class="risk-type-pill__summary">{{ui.suggestion(item.suggestedAction, lang, demoCopy)}}</text>
     </view>
   </view>
 

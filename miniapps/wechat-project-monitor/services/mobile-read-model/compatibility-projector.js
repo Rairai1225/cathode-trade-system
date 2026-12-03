@@ -371,7 +371,11 @@ function projectManual(data) {
   };
 }
 
-function projectDocuments(data) {
+function projectDocuments(data, meta) {
+  const unavailable = new Set(meta.missingFields);
+  const hasTotal = !unavailable.has('documents.summary.totalRequired');
+  const hasCompleted = hasTotal && !unavailable.has('documents.summary.completed');
+  const hasMissing = hasTotal && !unavailable.has('documents.summary.missing');
   const [status, statusLabel] = legacyPair(DOCUMENT_STATUS, data.summary.statusCode);
   const grouped = new Map();
   data.packages.forEach((item) => {
@@ -413,19 +417,19 @@ function projectDocuments(data) {
   const missingAlert = data.unassignedItems.find((item) => item.categoryCode === 'documents' && item.isMissing);
   const stampingAlert = data.unassignedItems.find((item) => item.categoryCode === 'manual' && item.isMissing);
   return {
-    totalRequired: data.summary.totalCount,
-    completed: data.summary.completedCount,
-    missing: data.summary.missingCount,
+    totalRequired: hasTotal ? data.summary.totalCount : null,
+    completed: hasCompleted ? data.summary.completedCount : null,
+    missing: hasMissing ? data.summary.missingCount : null,
     status,
     statusLabel,
     categorySummary,
     statusGroups: [
-      { id: 'completed', title: '已完成资料', count: statusCount('complete'), status: 'completed', statusLabel: '已完成', summary: '已完成资料摘要。', updatedAt: displayTime(data.updatedAt) },
-      { id: 'missing', alertId: missingAlert && missingAlert.alertId, primaryType: missingAlert && missingAlert.categoryCode, title: '待补充资料', count: data.summary.missingCount, status: 'warning', statusLabel: '待补齐', summary: '待补资料摘要。', updatedAt: displayTime(data.updatedAt) },
-      { id: 'stamping', alertId: stampingAlert && stampingAlert.alertId, primaryType: stampingAlert && stampingAlert.categoryCode, title: '待盖章资料', count: statusCount('stamping'), status: 'pending', statusLabel: '待盖章', summary: '待盖章资料摘要。', updatedAt: displayTime(data.updatedAt) },
-      { id: 'submitted', title: '已提交资料', count: 0, status: 'processing', statusLabel: '待确认', summary: '当前无独立提交事实。', updatedAt: displayTime(data.updatedAt) },
-      { id: 'archived', title: '已归档资料', count: statusCount('archived'), status: 'completed', statusLabel: '已归档', summary: '归档资料摘要。', updatedAt: displayTime(data.updatedAt) }
-    ],
+      { id: 'completed', title: '已完成资料', count: hasCompleted ? data.summary.completedCount : null, status: 'completed', statusLabel: '已完成', summary: '已完成资料摘要。', updatedAt: displayTime(data.updatedAt) },
+      { id: 'missing', alertId: missingAlert && missingAlert.alertId, primaryType: missingAlert && missingAlert.categoryCode, title: '待补充资料', count: hasMissing ? data.summary.missingCount : null, status: 'warning', statusLabel: '待补齐', summary: '待补资料摘要。', updatedAt: displayTime(data.updatedAt) },
+      { id: 'stamping', alertId: stampingAlert && stampingAlert.alertId, primaryType: stampingAlert && stampingAlert.categoryCode, title: '待盖章资料', count: data.packages.length ? statusCount('stamping') : null, status: 'pending', statusLabel: '待盖章', summary: '待盖章资料摘要。', updatedAt: displayTime(data.updatedAt) },
+      { id: 'submitted', title: '已提交资料', count: null, status: 'processing', statusLabel: '待确认', summary: '尚未记录提交情况。', updatedAt: displayTime(data.updatedAt) },
+      { id: 'archived', title: '已归档资料', count: data.packages.length ? statusCount('archived') : null, status: 'completed', statusLabel: '已归档', summary: '归档资料摘要。', updatedAt: displayTime(data.updatedAt) }
+    ].filter((group) => group.count !== null || data.packages.length || group.alertId),
     missingItems,
     updatedAt: displayTime(data.updatedAt)
   };
@@ -443,7 +447,7 @@ const PROJECTORS = {
 
 function projectMobileResourceForPages(response) {
   if (!response || !response.success || !response.meta || !PROJECTORS[response.meta.resourceKey]) return null;
-  const pageData = PROJECTORS[response.meta.resourceKey](response.data);
+  const pageData = PROJECTORS[response.meta.resourceKey](response.data, response.meta);
   if (response.meta.sourceMode === 'api') {
     const authoredLists = ['todayFocus', 'todayAlerts', 'risks', 'topRisks', 'todos', 'warningItems',
       'missingItems', 'completedItems', 'inProgressItems', 'newRisks', 'nextWeekFocus', 'coordinationNeeds'];

@@ -56,7 +56,7 @@ function nonNegativeError(value, label) {
 }
 
 export const exportBoundaryText =
-  "当前出口批次页面不生成正式商业发票、箱单、提单或报关单，不做收汇核销、财税自动测算或海关单一窗口对接；倒挂预警由独立页面处理。";
+  "这里登记出货和单证进度。商业发票、装箱单、提单和报关单需在相应业务渠道办理。";
 
 export const exportActionHelpText = {
   confirmOutbound:
@@ -76,15 +76,15 @@ export const exportActionSuccessText = {
 };
 
 export const exportInventoryImpactText =
-  "库存影响提示：只有“确认出口出库并生成库存流水”会生成“出口出库 / 减少 / product_item”库存流水并重算手册余额；报关、出口完成和单证状态更新只更新业务状态，不生成库存流水，不重算手册余额。";
+  "仓库确认出库后，系统扣减成品库存并重算手册余额。关务更新报关或单证状态时，库存不变。";
 
 export const exportOutboundRiskText =
   "请先确认出口产品、数量、出库地点和日期无误。提交后，已生成流水的出口明细关键字段会锁定；重复确认不会重复生成库存流水。";
 
 export const exportInventoryHelpText =
-  "出口出库库存流水由确认出口出库动作生成，不建议手工修改。确认报关、确认出口完成和更新单证状态不会生成库存流水。";
+  "在这里核对这批货的产品、出库数量和库位。记录来自仓库的出库确认。";
 
-export const exportInventoryEmptyText = "暂无出口相关库存流水。确认出口出库后会显示出口出库流水。";
+export const exportInventoryEmptyText = "尚无这批货的出库记录。仓库确认出库后可在这里查看。";
 
 export const exportItemLockDetailText =
   "已生成出口出库库存流水后，出口产品、出口数量、单位和出库库存地点不可修改；毛重、净重、包装数量、包装方式和备注仍可补充。这样做是为了避免库存流水和手册余额被手工改乱。";
@@ -96,7 +96,7 @@ export const exportStatusSectionHelpText =
   "确认报关、确认出口完成和更新单证状态只更新业务状态，不生成库存流水，也不重算手册余额。";
 
 export const exportNotesHelpText =
-  "当前出口批次页面只做出口批次、出库、报关、出口完成和单证状态台账；不生成正式商业发票、箱单、提单、报关单，不做收汇核销、财税自动测算或海关单一窗口对接；倒挂预警由独立页面处理。";
+  "可在备注中补记交接情况、单证差异和待核对事项。";
 
 export const TEMPLATE_DRAFT_NOTICE = "此出口批次由复制生成，请重新确认关键字段后再保存。";
 

@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "资料完整性专题",
+  "navigationBarTitleText": "资料准备情况",
   "usingComponents": {
     "data-state-card": "../../../components/data-state-card/index",
     "demo-banner": "../../../components/demo-banner/index",

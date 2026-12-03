@@ -4,7 +4,7 @@ const { scrollToTop } = require('../../utils/pageScroll');
 const { buildPathDetailPageModel } = require('./pathDetailPageModel');
 const { createLoadingPageState } = require('../../services/mobile-page-state/index.js');
 
-Page(withLanguage('查看路径', {
+Page(withLanguage('交付详情', {
   data: {
     header: {},
     path: {},

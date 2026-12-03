@@ -62,7 +62,7 @@ function normalizePath(path, index = 0) {
     updatedAt: path.updatedAt || '',
     nodes,
     route: stableId ? `/pages/pathDetail/index?pathId=${encodeURIComponent(stableId)}` : '',
-    actionLabel: stableId ? '查看节点详情' : ''
+    actionLabel: stableId ? '查看办理步骤' : ''
   };
 }
 
@@ -103,10 +103,10 @@ function buildProgressPageModel(progress, options = {}) {
 
   return {
     header: {
-      title: '两路径摘要',
+      title: '按交付方式查看进度',
       productName: safeDisplayText(source.productName || selectedPath.product, '产品待同步'),
       statusLabel: safeStatusLabel('project', source.statusLabel || source.overallStatus),
-      summary: '先看两条路径是否影响出口。',
+      summary: '查看直接出口和境内结转交付分别办到了哪一步。',
       updatedAt: source.updatedAt || selectedPath.updatedAt || '',
       tone: toneForUnknown(source.statusLabel, toneFromStatus(source.status || source.statusLabel || selectedPath.statusLabel)),
     },

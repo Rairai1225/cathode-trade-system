@@ -37,7 +37,7 @@ test('Demo showcase states four-end capability without overstating integration',
 test('Demo keeps the five leadership tabs unchanged', () => {
   const appConfig = JSON.parse(fs.readFileSync(path.join(ROOT, 'app.json'), 'utf8'));
   const showcaseConfig = JSON.parse(fs.readFileSync(path.join(ROOT, 'pages/showcase/index.json'), 'utf8'));
-  assert.deepEqual(appConfig.tabBar.list.map((item) => item.text), ['首页', '路径', '提醒', '资料', '说明']);
+  assert.deepEqual(appConfig.tabBar.list.map((item) => item.text), ['首页', '交付进度', '提醒', '资料', '说明']);
   assert.equal(showcaseConfig.navigationBarTitleText, '联合演示');
 });
 

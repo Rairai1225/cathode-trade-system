@@ -20,7 +20,7 @@ test("customs package sections cover customs review materials", () => {
   assert.ok(sectionTitles.includes("单耗依据资料"));
   assert.ok(sectionTitles.includes("外发加工资料"));
   assert.ok(sectionTitles.includes("生产投入产出资料"));
-  assert.ok(sectionTitles.includes("出口报关资料"));
+  assert.ok(sectionTitles.includes("出货资料（境内交付或直接出口）"));
 });
 
 test("customs package explains internal completeness and boundary", () => {
@@ -45,14 +45,14 @@ test("customs package maps related object types and links", () => {
   assert.equal(getRelatedObjectTypeLabel("Consumption"), "单耗");
   assert.equal(getRelatedObjectTypeLabel("OutsourcingOrder"), "外发加工");
   assert.equal(getRelatedObjectTypeLabel("ProductionRecord"), "生产投入产出");
-  assert.equal(getRelatedObjectTypeLabel("ExportBatch"), "出口批次");
+  assert.equal(getRelatedObjectTypeLabel("ExportBatch"), "出货批次");
 
   assert.deepEqual(getCustomsPackageLinkConfig("attachments"), {
     label: "资料库 / 附件中心",
     route: "attachments",
   });
   assert.deepEqual(getCustomsPackageLinkConfig("alerts"), {
-    label: "倒挂预警",
+    label: "业务异常提醒",
     route: "p1-alerts",
   });
 });

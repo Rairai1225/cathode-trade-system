@@ -66,7 +66,7 @@ function buildFullBoundary(isPersonalDemo, aboutPrototype) {
         'Personal Demo 使用模拟数据。',
         '当前为非正式系统，不代表公司正式上线。',
         '小程序当前使用统一演示数据，并保持只读。',
-        '四端正式关联仍需确认共享 ID、状态字典和聚合接口。',
+        '目前还不能在四个端按同一个批号查到完整记录。',
         '正式使用需由公司统一评估数据安全、权限、部署和归属。',
         '本样例使用虚构项目和只读数据。'
       ]
@@ -115,7 +115,7 @@ function buildProfilePageModel(profileData, selectedRoleCode) {
         {
           mode: 'api',
           title: 'API / 主系统数据',
-          summary: '仅用于内部联调 7 个移动端只读接口；失败时会显示 Mock 兜底提示。',
+          summary: '连接业务系统后可查看业务数据。连接失败时会提示当前显示示例数据。',
           isCurrent: dataMode === 'api'
         }
       ];
@@ -170,7 +170,7 @@ function buildProfilePageModel(profileData, selectedRoleCode) {
     showcaseEntry: isPersonalDemo
       ? {
           title: '查看四端联合演示',
-          summary: '按业务顺序查看各端现有能力和联调边界。',
+          summary: '查看网页、标签、手持机和小程序的使用示例。',
           route: '/pages/showcase/index',
           actionLabel: '查看'
         }

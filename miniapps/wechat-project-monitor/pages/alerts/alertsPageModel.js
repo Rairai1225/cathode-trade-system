@@ -395,7 +395,7 @@ function buildSummaryCards(summary) {
 }
 
 function buildFocusHighlights(alerts, summary) {
-  const priorityAlert = alerts.find((alert) => alert.priority === 'P0' || alert.priority === 'P1') || alerts[0];
+  const priorityAlert = alerts.find((alert) => alert.priority === 'P0' || alert.priority === 'P1');
   const overdueAlert = alerts.find((alert) => alert.isOverdue);
   const nodeAlert = alerts.find((alert) => alert.type === 'progress' && (alert.isOverdue || alert.priority === 'P0' || alert.priority === 'P1'));
 
@@ -403,22 +403,25 @@ function buildFocusHighlights(alerts, summary) {
     {
       id: 'priority',
       title: '马上要看',
-      value: `${summary.highPriority} 条`,
-      summary: priorityAlert ? `先看：${priorityAlert.title}` : '当前暂无重点提醒。',
+      count: summary.highPriority,
+      alertTitle: priorityAlert && priorityAlert.title,
+      summary: priorityAlert ? '先看：{0}' : '当前暂无重点提醒。',
       tone: summary.highPriority ? 'danger' : 'normal'
     },
     {
       id: 'overdue',
       title: '已超期',
-      value: `${summary.overdue} 条`,
-      summary: overdueAlert ? `已超期：${overdueAlert.title}` : '当前暂无超期提醒。',
+      count: summary.overdue,
+      alertTitle: overdueAlert && overdueAlert.title,
+      summary: overdueAlert ? '已超期：{0}' : '当前暂无超期提醒。',
       tone: summary.overdue ? 'danger' : 'normal'
     },
     {
       id: 'key-node',
       title: '关键节点',
-      value: nodeAlert ? nodeAlert.moduleLabel : '主链路',
-      summary: nodeAlert ? `节点提醒：${nodeAlert.title}` : '主链路暂无重点节点提醒。',
+      value: nodeAlert ? nodeAlert.moduleLabel : '交付进度',
+      alertTitle: nodeAlert && nodeAlert.title,
+      summary: nodeAlert ? '交付提醒：{0}' : '目前没有需要优先处理的交付提醒。',
       tone: nodeAlert ? nodeAlert.tone : 'normal'
     }
   ];
@@ -482,7 +485,7 @@ function buildAlertsPageModel(sourceData, filters = {}) {
     header: {
       title: '提醒中心',
       statusLabel: summary.highPriority ? '需关注' : '只读提醒',
-      summary: '只看今天必须关注的卡点、资料和出口准备事项。',
+      summary: '查看今天需要跟进的进度、资料和出口准备事项。',
       updatedAt: latestUpdatedAt(source),
       tone: summary.overdue || allAlerts.some((alert) => alert.priority === 'P0') ? 'danger' : summary.highPriority ? 'warning' : 'normal'
     },

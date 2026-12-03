@@ -1,3 +1,4 @@
+<import src="../../components/record-dialog.wxml" />
 <wxs module="ui" src="../../utils/strings.wxs" />
 <view class="page progress-page">
   <view class="locale-toolbar"><picker mode="selector" range="{{languageNames}}" value="{{languageIndex}}" bindchange="onLanguageChange" aria-label="{{ui.t('界面语言', lang)}}"><view class="locale-trigger"><text aria-hidden="true">🌐</text><text>{{languageNames[languageIndex]}}</text></view></picker></view>
@@ -25,10 +26,10 @@
     <view
       wx:for="{{pathSummaries}}"
       wx:key="id"
-      class="selected-path selected-path--{{item.tone}}"
-      aria-role="button"
+      class="selected-path selected-path--{{item.tone}} {{lastRecordId === item.id ? 'record-origin--returned' : ''}}"
+      aria-role="{{item.route ? 'button' : 'text'}}" aria-label="{{ui.record(item.name, lang, demoCopy)}}"
       hover-class="field-row-pressed"
-      data-route="{{item.route}}"
+      data-id="{{item.id}}" aria-expanded="{{activeRecordId === item.id && recordVisible}}"
       bindtap="onPathDetailTap"
     >
       <view class="selected-path__head">
@@ -38,19 +39,19 @@
       <text class="selected-path__counterpart">{{ui.record(item.counterpart, lang, demoCopy)}}</text>
       <view class="selected-path__grid">
         <view>
-          <text class="selected-path__label">{{ui.t('当前节点', lang)}}</text>
-          <text class="selected-path__value">{{ui.t(item.currentNode, lang)}}</text>
+          <text class="selected-path__label">{{ui.t('目前进展', lang)}}</text>
+          <text class="selected-path__value">{{ui.record(item.currentNode, lang, demoCopy)}}</text>
         </view>
         <view>
-          <text class="selected-path__label">{{ui.t('下一节点', lang)}}</text>
-          <text class="selected-path__value">{{ui.t(item.nextNode, lang)}}</text>
+          <text class="selected-path__label">{{ui.t('下一步', lang)}}</text>
+          <text class="selected-path__value">{{ui.record(item.nextNode, lang, demoCopy)}}</text>
         </view>
         <view>
           <text class="selected-path__label">{{ui.t('出口影响', lang)}}</text>
           <text class="selected-path__value">{{ui.t(item.exportImpact, lang)}}</text>
         </view>
         <view>
-          <text class="selected-path__label">{{ui.t('本周动作', lang)}}</text>
+          <text class="selected-path__label">{{ui.t('本周要办的事', lang)}}</text>
           <text class="selected-path__value">{{ui.record(item.weeklyAction, lang, demoCopy)}}</text>
         </view>
       </view>
@@ -62,4 +63,5 @@
 
   </view>
 
+  <template is="recordDialogPanel" data="{{recordDialog, recordVisible, lang, demoCopy}}" />
 </view>

@@ -17,7 +17,6 @@ import {
   getDepartmentLabel,
   getDisplayName,
   getExecutiveBoundaryNote,
-  getExecutiveCompletionDescription,
   getExecutiveEmptyText,
   getExecutiveStatusClassName,
   getExecutiveStatusLabel,
@@ -123,15 +122,14 @@ test("getP1ImportAlertGroups returns import alert groups with empty fallbacks", 
 
 test("P1 dashboard boundary text and navigation links are explicit", () => {
   assert.match(P1_DASHBOARD_BOUNDARY_TEXT, /进口批次、库存流水和手册余额/);
-  assert.match(P1_DASHBOARD_BOUNDARY_TEXT, /本周总结和领导驾驶舱已提供规则型内部汇总/);
-  assert.match(P1_DASHBOARD_BOUNDARY_TEXT, /不代表正式海关报核、财务或税务结论/);
+  assert.match(P1_DASHBOARD_BOUNDARY_TEXT, /核对哪些原料还没入库、哪本手册余额异常/);
   assert.deepEqual(getP1NavigationLinks().map((item) => item.label), [
     "查看手册余额",
     "查看进口批次",
     "查看库存流水",
     "查看外发加工",
     "查看出口批次",
-    "查看倒挂预警",
+    "查看业务异常提醒",
   ]);
 });
 
@@ -139,21 +137,18 @@ test("system operation path explains the recommended business flow and unopened 
   const steps = getSystemOperationPathSteps();
 
   assert.deepEqual(steps.map((step) => step.title), [
-    "先维护基础档案",
-    "再维护手册备案",
-    "然后处理保税进口",
-    "当前可查看保税闭环结果",
-    "再处理外发加工",
-    "后续将扩展",
-    "异常事项统一闭环",
+    "登记客户、产品和原料",
+    "整理手册备案资料",
+    "确认进口原料入库",
+    "核对库存和手册余额",
+    "登记外发加工和返厂",
+    "登记生产和成品交付",
+    "跟进待办和风险",
   ]);
-  assert.match(steps.map((step) => step.description).join(" "), /进口批次确认报关和入库/);
-  assert.match(steps.map((step) => step.description).join(" "), /交付委外加工方/);
-  assert.match(steps.map((step) => step.description).join(" "), /生产投入产出、流程导航/);
-  assert.match(steps.map((step) => step.description).join(" "), /出口批次和倒挂预警已按独立模块归档/);
-  assert.match(SYSTEM_OPERATION_PATH_BOUNDARY_TEXT, /外发加工页面已开放/);
-  assert.match(SYSTEM_OPERATION_PATH_BOUNDARY_TEXT, /本周总结和领导驾驶舱入口已在首页提供/);
-  assert.match(SYSTEM_OPERATION_PATH_BOUNDARY_TEXT, /规则型汇总/);
+  assert.match(steps[2].description, /确认报关和入库/);
+  assert.match(steps[4].description, /扣减原料库存.*返厂入库增加前驱体/);
+  assert.match(steps[5].description, /核对投料和产量.*成品出库/);
+  assert.match(SYSTEM_OPERATION_PATH_BOUNDARY_TEXT, /对应的业务页面/);
 });
 
 test("weekly summary helpers format period, role views and metric values", () => {
@@ -171,18 +166,15 @@ test("weekly summary helpers format period, role views and metric values", () =>
 
 test("weekly summary boundary and empty text are business safe", () => {
   const note = getWeeklySummaryBoundaryNote();
-  assert.match(note, /规则型汇总/);
-  assert.match(note, /不接 AI/);
-  assert.match(note, /不自动发送/);
-  assert.match(note, /不代表正式报告/);
-  assert.match(note, /不自动修改业务数据/);
+  assert.match(note, /已登记的业务汇总.*内部查看/);
+  assert.match(note, /原始记录.*对应业务页面核对/);
   assert.equal(getWeeklySummaryEmptyText("pendingItems"), "暂无待处理事项");
   assert.equal(getWeeklySummaryEmptyText("riskSummary"), "暂无风险摘要");
   assert.equal(getWeeklySummaryEmptyText("progressSummary"), "暂无本周进展");
 });
 
 test("weekly summary metric cards keep zero values", () => {
-  const cards = buildWeeklySummaryMetricCards({});
+  const cards = buildWeeklySummaryMetricCards({ importInboundConfirmedCount: 0, alertTotalCount: 9 });
 
   assert.deepEqual(cards.map((card) => card.label), [
     "进口入库",
@@ -190,12 +182,14 @@ test("weekly summary metric cards keep zero values", () => {
     "外发返还",
     "生产确认",
     "出口出库",
-    "倒挂预警",
+    "高风险预警",
     "逾期任务",
     "高风险事项",
   ]);
   assert.equal(cards[0].value, 0);
   assert.equal(cards[5].tone, "warning");
+  assert.equal(cards[5].value, null);
+  assert.equal(buildWeeklySummaryMetricCards({ alertTotalCount: 9, alertHighCount: 0 })[5].value, 0);
 });
 
 test("weekly summary item level maps to dashboard badge tones", () => {
@@ -237,7 +231,6 @@ test("executive dashboard labels, dates and completion descriptions are readable
   assert.equal(getDepartmentLabel("production"), "生产/工艺");
   assert.equal(getDepartmentLabel("management"), "管理人员");
   assert.equal(formatMilestoneDate("2026-06-13T10:30:00.000Z"), "2026-06-13");
-  assert.match(getExecutiveCompletionDescription(86), /内部管理视角估算/);
 });
 
 test("executive progress cards group the six P1 stages", () => {

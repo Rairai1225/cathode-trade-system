@@ -92,9 +92,11 @@ function inspectIdentity(source, fieldNames, diagnostics, fieldPath) {
   if (!hasIdentity) markMissing(diagnostics, fieldPath);
 }
 
-function inspectRequiredFields(source, fieldNames, diagnostics, fieldPath) {
+function inspectDocumentCounts(source, fieldNames, diagnostics, fieldPath) {
   fieldNames.forEach((fieldName) => {
-    if (!hasOwn(source, fieldName) || source[fieldName] === null || source[fieldName] === undefined) {
+    const raw = source[fieldName];
+    const count = typeof raw === 'string' && /^\d+$/.test(raw.trim()) ? Number(raw) : raw;
+    if (!Number.isSafeInteger(count) || count < 0) {
       markMissing(diagnostics, `${fieldPath}.${fieldName}`);
     }
   });
@@ -148,7 +150,7 @@ function auditSourcePresence({ resourceKey, data, sourceMode, diagnostics }) {
       inspectArrayGroup(data, rules.categories, diagnostics, 'documents.categories');
     }
     inspectArrayGroup(data, rules.items, diagnostics, 'documents.items');
-    inspectRequiredFields(data, rules.totals, diagnostics, 'documents.summary');
+    inspectDocumentCounts(data, rules.totals, diagnostics, 'documents.summary');
   }
 }
 

@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
 
 export const DEV_PORTS = [
-  { port: 3000, name: "web" },
-  { port: 3001, name: "api" },
-  { port: 3002, name: "legacy web temp" },
-  { port: 3100, name: "legacy smoke temp" },
+  { port: 3000, name: "网页" },
+  { port: 3001, name: "后台" },
+  { port: 3002, name: "旧版网页测试" },
+  { port: 3100, name: "旧版后台测试" },
 ];
 
 export function readListeningProcesses(port) {

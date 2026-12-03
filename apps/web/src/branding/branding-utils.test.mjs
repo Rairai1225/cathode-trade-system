@@ -15,48 +15,42 @@ import {
   getShortSystemName,
 } from "./branding-utils.mjs";
 
+import aboutCatalog from "../i18n/catalog-admin.mjs";
+import { registerCatalogs, translateUI } from "../i18n/locale.mjs";
+
+registerCatalogs(aboutCatalog);
+
 test("system branding uses the approved name, subtitle and version", () => {
   assert.equal(SYSTEM_NAME, "三元正极进料加工系统");
-  assert.equal(SYSTEM_SUBTITLE, "三元正极材料的手册、库存与批次追溯");
-  assert.equal(BRANDING_VERSION, "本地作品集演示版");
+  assert.match(SYSTEM_SUBTITLE, /电池正极材料等化工企业/);
+  assert.equal(BRANDING_VERSION, "公开演示版");
   assert.equal(getShortSystemName(), "三元正极进料加工系统");
 });
 
-test("contribution wording is restrained and collaborative", () => {
-  assert.equal(CONTRIBUTION_TEXT, "演示范围：手册、库存、工艺与追溯");
-  assert.equal(getContributionText(), "演示范围：手册、库存、工艺与追溯");
-  assert.match(SYSTEM_ABOUT_CONTENT.collaboration, /适用角色：业务、关务、仓库及生产人员/);
+test("the demo identifies its audience and fictional data", () => {
+  assert.equal(getContributionText(), CONTRIBUTION_TEXT);
+  assert.match(CONTRIBUTION_TEXT, /订单、工厂和数量都是虚构的/);
+  assert.match(SYSTEM_ABOUT_CONTENT.collaboration, /采购、仓库、生产、质量和关务/);
+  assert.match(getBrandingBoundaryText(), /原始单据办理/);
 });
 
-test("boundary text keeps customs, finance and business fact limits clear", () => {
-  const boundary = getBrandingBoundaryText();
-  assert.match(boundary, /内部管理工具/);
-  assert.match(boundary, /不代表海关正式认定/);
-  assert.match(boundary, /不自动完成海关申报/);
-  assert.match(boundary, /不自动生成财税结论|不代表财务或税务结论/);
-  assert.match(boundary, /不自动修改业务事实/);
-});
-
-test("about system content includes current core capabilities", () => {
+test("the introduction explains the audience, the two stages and the records in every language", () => {
   const about = buildAboutSystemContent();
+  assert.deepEqual(about.capabilities, SYSTEM_CAPABILITIES);
   assert.equal(about.name, SYSTEM_NAME);
   assert.equal(about.version, BRANDING_VERSION);
-  assert.ok(about.capabilities.includes("保税流程导航"));
-  assert.ok(about.capabilities.includes("P1 主闭环"));
-  assert.ok(about.capabilities.includes("倒挂预警"));
-  assert.ok(about.capabilities.includes("Dashboard 本周总结"));
-  assert.ok(about.capabilities.includes("领导驾驶舱"));
-  assert.ok(about.capabilities.includes("资料库 / 附件中心"));
-  assert.ok(about.capabilities.includes("海关资料包"));
-  assert.ok(about.capabilities.includes("关于系统"));
-  assert.ok(about.capabilities.includes("任务和风险闭环"));
-  assert.deepEqual(about.capabilities, SYSTEM_CAPABILITIES);
-});
-
-test("branding intro explains the platform without personal promotion", () => {
-  const intro = getBrandingIntroText();
-  assert.match(intro, /进口、外发、生产、出口/);
-  assert.match(intro, /数量、资料和流程追溯能力/);
+  assert.equal(getBrandingIntroText(), about.positioning);
+  const fields = [about.positioning, about.goal, about.contribution, about.collaboration,
+    about.subtitle, about.version, about.boundary, ...about.capabilities];
+  for (const [language, concepts] of [
+    ["zh-CN", [/化工企业/, /三元锂电池正极材料/, /前驱体/, /虚构/]],
+    ["en", [/chemical manufacturers/, /ternary cathode materials/, /precursor/, /fictional/]],
+    ["ja", [/化学メーカー/, /三元系正極材/, /前駆体/, /架空/]],
+  ]) {
+    const translated = fields.map(field => translateUI(field, language));
+    for (const concept of concepts) assert.match(translated.join(" "), concept);
+    if (language !== "zh-CN") translated.forEach((field, i) => assert.notEqual(field, fields[i]));
+  }
 });
 
 test("branding copy excludes exaggerated or sensitive claims", () => {

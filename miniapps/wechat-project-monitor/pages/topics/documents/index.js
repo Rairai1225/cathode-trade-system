@@ -4,7 +4,7 @@ const { scrollToTop } = require('../../../utils/pageScroll');
 const { buildDocumentsTopicModel } = require('./documentsTopicModel');
 const { createLoadingPageState } = require('../../../services/mobile-page-state/index.js');
 
-Page(withLanguage('资料完整性专题', {
+Page(withLanguage('资料准备情况', {
   data: {
     header: {},
     dataState: {},

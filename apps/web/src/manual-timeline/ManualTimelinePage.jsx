@@ -30,8 +30,8 @@ const SOURCE_OPTIONS = [
   ["inventory", "库存流水"],
   ["outsourcing", "外发"],
   ["production", "生产"],
-  ["export", "出口"],
-  ["alert", "倒挂预警"],
+  ["export", "出货"],
+  ["alert", "业务异常提醒"],
   ["bottleneck", "卡点"],
   ["task", "任务"],
   ["risk", "风险"],
@@ -265,7 +265,7 @@ export default function ManualTimelinePage({ initialManualId = "" }) {
       <div className="page-heading">
         <p className="eyebrow">手册全链路时间线</p>
         <h2>手册全链路时间线</h2>
-        <p>按单本手册串联备案、资料、单耗、进口、库存、外发、生产、出口、预警、卡点、任务和风险事件。</p>
+        <p>按日期查看这本手册的备案、资料、单耗、进口、库存、外发、生产、出货和待办事项。</p>
       </div>
 
       <PageGuide {...pageGuideContent.manualTimeline} />

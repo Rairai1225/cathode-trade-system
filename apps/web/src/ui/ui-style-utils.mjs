@@ -20,7 +20,7 @@ const ACTION_KIND_MAP = new Map([
   ["保存", ACTION_VISUAL_KINDS.primary],
   ["查看本周总结", ACTION_VISUAL_KINDS.primary],
   ["查看领导驾驶舱", ACTION_VISUAL_KINDS.primary],
-  ["查看倒挂预警", ACTION_VISUAL_KINDS.primary],
+  ["查看业务异常提醒", ACTION_VISUAL_KINDS.primary],
   ["确认入库", ACTION_VISUAL_KINDS.inventory],
   ["确认外发出库", ACTION_VISUAL_KINDS.inventory],
   ["确认返还入库", ACTION_VISUAL_KINDS.inventory],

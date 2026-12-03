@@ -114,7 +114,7 @@ test("customs package payload contains sections, links and boundary note", () =>
   assert.equal(payload.project.projectName, "示例项目");
   assert.equal(payload.sections.length, 8);
   assert.ok(payload.missingItems.some((item) => /暂无单耗依据正式版资料/.test(item.message)));
-  assert.ok(payload.riskTips.some((item) => /高风险倒挂预警/.test(item.message)));
+  assert.ok(payload.riskTips.some((item) => /高风险业务异常提醒/.test(item.message)));
   assert.ok(payload.relatedLinks.some((item) => item.route === "attachments"));
   assert.match(payload.boundaryNote, /不自动生成海关资料/);
   assert.match(payload.boundaryNote, /不代表资料已被海关认可/);
@@ -264,4 +264,20 @@ test("production evidence applies to the named production record and intended pu
   assert.equal(fixed.status, "ready");
   assert.equal(fixed.missingItems.length, 0);
   assert.equal(fixed.riskTips.length, 0);
+});
+
+test("filing links identify domestic deliveries, company exports and unclassified records", () => {
+  const routes = [
+    ["direct_export", "direct", "出口资料"], ["transfer_delivery", "domestic", "境内交付资料"],
+    ["domestic_transfer_then_export", "domestic", "境内交付资料"], ["other", "unknown", "出货资料"],
+    ["future_type", "unknown", "出货资料"], [undefined, "unknown", "出货资料"],
+  ];
+  for (const [routeType, kind, document] of routes) {
+    const batch = { ...batches[0], salesOrderExportRoute: routeType && {routeType}, documentStatus: "待准备" };
+    const section = evidenceSection("export", { exportBatches: [batch] });
+    assert.equal(section.records[0].shipmentKind, kind);
+    assert.equal(section.missingItems[0].shipmentKind, kind);
+    assert.ok(section.missingItems[0].message.includes(document));
+    assert.ok(section.riskTips.some(item => item.exportBatchId === batch.id && item.shipmentKind === kind));
+  }
 });

@@ -2,7 +2,7 @@
   "name": "overseas-processing-platform",
   "version": "0.1.0",
   "private": true,
-  "description": "海外客户与进料加工项目管理平台 P0 项目骨架",
+  "description": "面向化工企业的加工贸易管理系统，尤其适合三元电池正极材料厂管理进口原料、委外加工、生产和交付。",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -18,7 +18,7 @@
     "dev:clean": "node scripts/clean-dev-cache.mjs",
     "playwright:doctor": "npm --workspace apps/web run playwright:doctor",
     "visual:check": "npm --workspace apps/web run visual:check --",
-    "check": "npm run check --workspaces --if-present",
+    "check": "node --test scripts/*.test.mjs && npm run check --workspaces --if-present",
     "db:generate": "npm --workspace apps/api run db:generate",
     "db:generate:node22": "node scripts/prisma-generate-node22.mjs",
     "db:migrate": "npm --workspace apps/api run db:migrate",

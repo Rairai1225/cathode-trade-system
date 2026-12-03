@@ -16,7 +16,7 @@ test("P1 manual balance page explains current calculation boundary", () => {
   const source = readPage("manualBalance");
   assert.match(source, /结果汇总/);
   assert.match(source, /进口批次和库存流水为基础/);
-  assert.match(source, /外发加工、生产投入产出、出口批次和倒挂预警页面已开放/);
+  assert.match(source, /外发加工、生产投入产出、出口批次和业务异常提醒页面已开放/);
   assert.match(source, /独立看板实时计算/);
 });
 

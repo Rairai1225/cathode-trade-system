@@ -1,3 +1,4 @@
+<import src="../../components/record-dialog.wxml" />
 <wxs module="ui" src="../../utils/strings.wxs" />
 <view class="page alerts-page">
   <view class="locale-toolbar"><picker mode="selector" range="{{languageNames}}" value="{{languageIndex}}" bindchange="onLanguageChange" aria-label="{{ui.t('界面语言', lang)}}"><view class="locale-trigger"><text aria-hidden="true">🌐</text><text>{{languageNames[languageIndex]}}</text></view></picker></view>
@@ -29,14 +30,14 @@
     </view>
   </view>
 
-  <section-title lang="{{lang}}" title="优先查看" subtitle="先看马上要看、已超期和关键节点。" />
+  <section-title lang="{{lang}}" title="优先查看" subtitle="查看要优先处理的提醒。" />
   <view class="alerts-focus-grid">
     <view wx:for="{{focusHighlights}}" wx:key="id" class="alerts-focus alerts-focus--{{item.tone}}">
       <view class="alerts-focus__head">
-        <text class="alerts-focus__title">{{ui.record(item.title, lang, demoCopy)}}</text>
-        <text class="alerts-focus__value">{{ui.t(item.value, lang)}}</text>
+        <text class="alerts-focus__title">{{ui.t(item.title, lang)}}</text>
+        <text class="alerts-focus__value">{{item.id === 'key-node' ? ui.t(item.value, lang) : ui.t('{0} 条', lang, item.count)}}</text>
       </view>
-      <text class="alerts-focus__summary">{{ui.record(item.summary, lang, demoCopy)}}</text>
+      <text class="alerts-focus__summary">{{ui.field(item.summary, lang, item.alertTitle, demoCopy)}}</text>
     </view>
   </view>
 
@@ -68,16 +69,15 @@
     </view>
   </view>
 
-  <section-title lang="{{lang}}" title="提醒列表" subtitle="只读查看，跳转也只进入专题详情。" />
+  <section-title lang="{{lang}}" title="提醒列表" subtitle="点一条提醒，查看原因和建议。" />
   <view wx:if="{{visibleAlerts.length}}">
     <view
       wx:for="{{visibleAlerts}}"
       wx:key="id"
-      class="alert-item alert-item--{{item.tone}}"
-      data-route="{{item.route}}"
-      data-navigation-type="{{item.navigationType}}"
+      class="alert-item alert-item--{{item.tone}} {{lastRecordId === item.id ? 'record-origin--returned' : ''}}"
+      data-id="{{item.id}}" aria-expanded="{{activeRecordId === item.id && recordVisible}}"
       bindtap="onAlertTap"
-      aria-role="{{item.route ? 'button' : 'text'}}" aria-label="{{ui.record(item.title, lang, demoCopy)}}"
+      aria-role="button" aria-label="{{ui.record(item.title, lang, demoCopy)}}"
     >
       <view class="alert-item__head">
         <view class="alert-item__title-block">
@@ -91,15 +91,16 @@
         <text>{{ui.t('模块：{0}', lang, item.moduleLabel)}}</text>
         <text>{{ui.t('责任部门：{0}', lang, item.departmentLabel)}}</text>
       </view>
-      <text class="alert-item__suggestion">{{ui.record(item.suggestedAction, lang, demoCopy)}}</text>
+      <text class="alert-item__suggestion">{{ui.suggestion(item.suggestedAction, lang, demoCopy)}}</text>
       <view class="alert-item__footer">
         <text wx:if="{{item.isOverdue}}" class="alert-item__overdue">{{ui.t('已超期', lang)}}</text>
         <text>{{ui.t('更新时间：{0}', lang, item.updatedAt)}}</text>
-        <text wx:if="{{item.canNavigate}}">{{ui.t('查看只读详情', lang)}}</text>
+        <text>{{ui.t('查看详情', lang)}}</text>
       </view>
     </view>
   </view>
   <view wx:else class="empty-note">{{ui.t(emptyText, lang)}}</view>
 
   </view>
+  <template is="recordDialogPanel" data="{{recordDialog, recordVisible, lang, demoCopy}}" />
 </view>

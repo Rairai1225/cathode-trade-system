@@ -48,7 +48,7 @@ function buildPathDetailPageModel(progress, pathId) {
     return {
       found: false,
       header: {
-        title: '查看路径',
+        title: '交付详情',
         productName: safeDisplayText(source.productName, '产品待同步'),
         statusLabel: '未找到',
         tone: 'normal'
@@ -80,7 +80,7 @@ function buildPathDetailPageModel(progress, pathId) {
   return {
     found: true,
     header: {
-      title: '查看路径',
+      title: '交付详情',
       productName: safeDisplayText(selectedPath.product || source.productName, '产品待同步'),
       statusLabel: selectedPath.statusLabel,
       tone: selectedPath.tone

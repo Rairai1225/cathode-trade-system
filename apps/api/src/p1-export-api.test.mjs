@@ -6,6 +6,7 @@ import { withIsolatedCaseApi } from "../scripts/verify-manual-case-operations.mj
 const require = createRequire(import.meta.url);
 
 const {
+  assertDomesticDeliveryData,
   assertExportItemCanChange,
   buildExportMovementNo,
   calculateExportSummary,
@@ -125,14 +126,23 @@ test("linked export items reject key field changes but allow remark", () => {
 test("calculateExportSummary totals active export quantities", () => {
   const summary = calculateExportSummary({
     items: [
-      { exportQuantity: 800, deletedAt: null },
-      { exportQuantity: "200.5", deletedAt: null },
+      { exportQuantity: 800, unit: "kg", deletedAt: null },
+      { exportQuantity: "200.5", unit: "kg", deletedAt: null },
       { exportQuantity: 999, deletedAt: new Date() },
     ],
   });
 
   assert.equal(summary.exportItemCount, 2);
   assert.equal(summary.exportQuantitySummary, 1000.5);
+  assert.equal(summary.exportQuantityUnit, "kg");
+  for (const items of [
+    [{ unit: "kg", exportQuantity: 1 }, { unit: "t", exportQuantity: 2 }],
+    [{ exportQuantity: 1 }, { exportQuantity: 2 }],
+    [{ unit: "kg", exportQuantity: null }], [],
+  ]) {
+    assert.equal(calculateExportSummary({ items }).exportQuantitySummary, null);
+  }
+  assert.equal(calculateExportSummary({ items: [{ unit: "kg", exportQuantity: 0 }] }).exportQuantitySummary, 0);
 });
 
 test("serializeExportBatch returns controlled sales order export route summary", () => {
@@ -169,6 +179,7 @@ test("serializeExportBatch returns controlled sales order export route summary",
     ],
   });
 
+  assert.equal(batch.shipmentKind, "direct");
   assert.equal(batch.salesOrderExportRouteId, "route-1");
   assert.equal(batch.salesOrderExportRouteNoSnapshot, "DEMO-ROUTE-DIRECT-001");
   assert.deepEqual(batch.salesOrderExportRoute, {
@@ -233,4 +244,17 @@ test("posted export detail persists packing information without altering the out
       ...item, ...packing, grossWeight: 0, netWeight: null, packageCount: 0, remark: null, updatedAt: saved.updatedAt,
     });
   });
+});
+
+test("domestic deliveries reject new company export evidence and preserve unrelated edits to old entries", () => {
+  for (const routeType of ["transfer_delivery", "domestic_transfer_then_export"]) {
+    const route = { id: "synthetic-route", routeType };
+    assert.throws(() => assertDomesticDeliveryData(route, { exportStatus: "已出口" }), { code: "DOMESTIC_DELIVERY_NOT_EXPORT" });
+    assert.throws(() => assertDomesticDeliveryData(route, { actualExportDate: "2026-03-12" }), { code: "DOMESTIC_DELIVERY_NOT_EXPORT" });
+    const legacy = { salesOrderExportRouteId: route.id, exportStatus: "已出口", actualExportDate: new Date("2026-03-12") };
+    assert.doesNotThrow(() => assertDomesticDeliveryData(route, { remark: "补记交接凭证" }, legacy));
+    assert.doesNotThrow(() => assertDomesticDeliveryData(route, { exportStatus: "已出库", actualExportDate: null }, legacy));
+    assert.throws(() => assertDomesticDeliveryData(route, { actualExportDate: "2026-03-13" }, legacy));
+  }
+  assert.doesNotThrow(() => assertDomesticDeliveryData({ routeType: "direct_export" }, { exportStatus: "已出口" }));
 });

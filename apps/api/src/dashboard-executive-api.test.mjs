@@ -53,8 +53,8 @@ test("executive status maps normal, warning and danger states", () => {
 test("executive headline prioritizes high risk, overdue tasks, export documents and stable state", () => {
   assert.match(buildExecutiveHeadline({ alertHighCount: 2 }), /2 条高风险预警/);
   assert.match(buildExecutiveHeadline({ alertHighCount: 0, overdueTaskCount: 3 }), /3 项逾期任务/);
-  assert.match(buildExecutiveHeadline({ alertHighCount: 0, overdueTaskCount: 0, exportOutboundConfirmedCount: 1, exportDocumentPendingCount: 1 }), /报关和单证状态/);
-  assert.match(buildExecutiveHeadline({ alertHighCount: 0, overdueTaskCount: 0, exportDocumentPendingCount: 0 }), /运行平稳/);
+  assert.match(buildExecutiveHeadline({ alertHighCount: 0, overdueTaskCount: 0, exportOutboundConfirmedCount: 1, exportDocumentPendingCount: 1 }), /报关和交付资料/);
+  assert.match(buildExecutiveHeadline({ alertHighCount: 0, overdueTaskCount: 0, exportDocumentPendingCount: 0 }), /没有高风险预警/);
 });
 
 test("executive overview payload keeps complete structure", () => {
@@ -64,7 +64,7 @@ test("executive overview payload keeps complete structure", () => {
     metrics: {
       manualTotalCount: 1,
       importInboundConfirmedCount: 1,
-      outsourcingIssueConfirmedCount: 1,
+      outsourcingIssuedCount: 1,
       productionCustomsConfirmedCount: 1,
       exportOutboundConfirmedCount: 1,
       taskRiskEntryAvailableCount: 1,
@@ -81,6 +81,10 @@ test("executive overview payload keeps complete structure", () => {
   assert.ok(overview.progress.export);
   assert.ok(overview.progress.alerts);
   assert.equal(overview.keyMetrics.length, 8);
+  const coverage = overview.keyMetrics.find(metric => metric.key === "completionPercent");
+  assert.equal(coverage.label, "业务环节检查通过率");
+  assert.equal(coverage.value, 100);
+  assert.match(coverage.description, /7 项检查中有 7 项/);
   assert.deepEqual(overview.riskHighlights, []);
   assert.ok(Array.isArray(overview.bottlenecks));
   assert.equal(overview.departmentTodos.length, 5);

@@ -1,11 +1,17 @@
+const { alertDetails, openRecord, recordDialogMethods } = require('../../utils/recordDialog');
 const { withLanguage } = require('../../utils/language');
 const mobileDataService = require('../../services/mobileDataService');
-const { scrollToTop } = require('../../utils/pageScroll');
+const { scrollTabToTop } = require('../../utils/pageScroll');
 const { buildAlertsPageModel } = require('./alertsPageModel');
 const { createLoadingPageState } = require('../../services/mobile-page-state/index.js');
 
 Page(withLanguage('提醒中心', {
+  ...recordDialogMethods,
   data: {
+    recordDialog: null,
+    recordVisible: false,
+    activeRecordId: '',
+    lastRecordId: '',
     header: {},
     filters: {
       category: 'all',
@@ -29,7 +35,7 @@ Page(withLanguage('提醒中心', {
   },
 
   onShow() {
-    scrollToTop();
+    scrollTabToTop(this);
   },
 
   async loadData() {
@@ -97,22 +103,9 @@ Page(withLanguage('提醒中心', {
   },
 
   onAlertTap(event) {
-    const route = event.currentTarget.dataset.route;
-    const navigationType = event.currentTarget.dataset.navigationType;
-
-    if (!route) {
-      return;
-    }
-
-    if (navigationType === 'switchTab') {
-      wx.switchTab({
-        url: route
-      });
-      return;
-    }
-
-    wx.navigateTo({
-      url: route
-    });
+    const id = event.currentTarget.dataset.id;
+    const row = this.data.visibleAlerts.find((item) => item.id === id);
+    if (!row) return;
+    openRecord(this, id, alertDetails(row));
   }
 }));

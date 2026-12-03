@@ -1,3 +1,4 @@
+const { getShipmentKind } = require("./shipment-kind");
 const { returnPlanInclude, returnReversals } = require("./outsourcing-return-plans");
 const { buildManualAttachmentOwners, filterManualAttachments } = require("./manual-attachment-scope");
 const { prisma } = require("./db");
@@ -42,7 +43,7 @@ const SECTION_CONFIG = {
     attachmentCategories: ["生产投入产出资料", "生产资料", "生产台账", "生产投入产出台账", "加工路径 / 工艺说明", "工艺说明"],
   },
   export: {
-    title: "出口报关资料",
+    title: "出货资料（境内交付或直接出口）",
     attachmentCategories: ["出口报关资料", "出口资料", "客户合同 / 订单资料"],
   },
   customsCommunication: {
@@ -50,7 +51,7 @@ const SECTION_CONFIG = {
     attachmentCategories: ["海关沟通 / 补正资料", "补正材料", "会议纪要 / 内部确认资料", "风险处理资料"],
   },
   alertsRisks: {
-    title: "倒挂预警和风险复核",
+    title: "业务异常提醒和风险复核",
     attachmentCategories: ["风险处理资料", "会议纪要 / 内部确认资料"],
   },
 };
@@ -503,35 +504,39 @@ function buildExportSection(data, attachments) {
   const missingItems = [];
   const riskTips = [];
   const batches = data.exportBatches || [];
-  if (!batches.length) missingItems.push(createMissing("export", "该手册暂无出口批次，如已有出货，请维护出口批次和出口明细。"));
+  if (!batches.length) missingItems.push(createMissing("export", "这本手册还没有出货记录。若已发货，请登记批次和产品明细。"));
   const evidence = indexEvidence(attachments, ["exportbatch", "exportbatches", "出口批次"]);
   const records = batches.map((batch) => {
+    const shipmentKind = getShipmentKind(batch.salesOrderExportRoute?.routeType);
+    const source = { exportBatchId: batch.id, shipmentKind };
+    const documentName = { domestic: "境内交付资料", direct: "出口资料", unknown: "出货资料" }[shipmentKind];
     const archived = Boolean(batch.deletedAt) || ["作废", "停用"].includes(batch.exportStatus);
     const evidenceExempt = archived || batch.documentStatus === "不适用";
     const label = batch.exportBatchNo || batch.id;
     const hasFormalEvidence = hasOfficialAttachment(evidence.direct.get(batch.id) || []) ||
       hasOfficialAttachment(evidence.direct.get(batch.exportBatchNo) || []);
     if (!evidenceExempt && !hasFormalEvidence) {
-      missingItems.push({ ...createMissing("export", `${label} 尚未关联该批次的正式版出口资料，请核对附件台账。`), exportBatchId: batch.id });
+      missingItems.push({ ...createMissing("export", `${label} 尚未关联正式版${documentName}，请核对本批次的资料。`), ...source });
     }
     if (!archived) {
       if (["已出库", "已出口"].includes(batch.exportStatus) && !COMPLETED_EXPORT_DOCUMENT_STATUSES.includes(batch.documentStatus)) {
-        riskTips.push(createRisk("export", `${label} 已出库或已出口，但单证状态未完成，请补充出口报关资料台账。`, "中", "export_batches"));
+        riskTips.push({ ...createRisk("export", `${label} 已出库，请补齐本批次的${documentName}。`, "中", "export_batches"), ...source });
       }
       if (["已出库", "已出口"].includes(batch.exportStatus) && !["已报关", "不适用"].includes(batch.customsDeclarationStatus)) {
-        riskTips.push(createRisk("export", `${label} 已发生出口出库，但报关状态未完成。`, "中", "export_batches"));
+        riskTips.push({ ...createRisk("export", `${label} 已出库，请核对本环节的报关状态。`, "中", "export_batches"), ...source });
       }
       const outboundMissing = (batch.items || []).some((item) => !item.inventoryMovementId);
-      if (batch.exportStatus === "已出库" && outboundMissing) riskTips.push(createRisk("export", `${label} 出口出库状态已确认但明细流水缺失。`, "高", "export_batches"));
+      if (batch.exportStatus === "已出库" && outboundMissing) riskTips.push({ ...createRisk("export", `${label} 已确认出库，部分明细缺少库存记录。`, "高", "export_batches"), ...source });
     }
     return {
       id: batch.id,
       title: label,
+      shipmentKind,
       evidenceExempt,
       hasFormalEvidence,
       description: `买方：${batch.buyerName || "-"}；目的地：${batch.destinationCountryOrRegion || "-"}；贸易术语：${batch.tradeTerm || "-"}`,
       status: `${batch.exportStatus || "-"} / ${batch.customsDeclarationStatus || "-"} / ${batch.documentStatus || "-"}`,
-      quantityInfo: `出口明细 ${batch.items?.length || 0} 项；报关单号 ${batch.declarationNo || "-"}`,
+      quantityInfo: `出货明细 ${batch.items?.length || 0} 项；报关单号 ${batch.declarationNo || "-"}`,
     };
   });
 
@@ -540,7 +545,7 @@ function buildExportSection(data, attachments) {
     attachments,
     missingItems,
     riskTips,
-    links: [{ label: "进入出口批次", route: "p1-export-batches" }, { label: "进入库存流水", route: "p1-inventory-movements" }],
+    links: [{ label: "查看出货批次", route: "p1-export-batches" }, { label: "进入库存流水", route: "p1-inventory-movements" }],
   });
 }
 
@@ -583,7 +588,7 @@ function buildCommunicationSection(data, attachments) {
 function buildAlertsSection(data, attachments) {
   const missingItems = [];
   const highAlerts = (data.alerts || []).filter((alert) => alert.alertLevel === "高");
-  const riskTips = highAlerts.map((alert) => createRisk("alertsRisks", `该资料包存在高风险倒挂预警：${alert.title}，请先进行人工复核。`, "高", alert.sourceModule));
+  const riskTips = highAlerts.map((alert) => createRisk("alertsRisks", `该资料包存在高风险业务异常提醒：${alert.title}，请先进行人工复核。`, "高", alert.sourceModule));
   const openTasks = (data.tasks || []).filter((task) => !CLOSED_TASK_STATUSES.includes(task.status));
   const openRisks = (data.risks || []).filter((risk) => !CLOSED_RISK_STATUSES.includes(risk.status));
   if (highAlerts.length && !attachments.length) missingItems.push(createMissing("alertsRisks", "存在高风险预警，但暂无风险处理或人工复核资料附件。"));
@@ -603,7 +608,7 @@ function buildAlertsSection(data, attachments) {
     attachments,
     missingItems,
     riskTips,
-    links: [{ label: "进入倒挂预警", route: "p1-alerts" }, { label: "进入手册余额", route: "p1-manual-balances" }, { label: "进入库存流水", route: "p1-inventory-movements" }],
+    links: [{ label: "进入业务异常提醒", route: "p1-alerts" }, { label: "进入手册余额", route: "p1-manual-balances" }, { label: "进入库存流水", route: "p1-inventory-movements" }],
   });
 }
 
@@ -691,8 +696,8 @@ function buildCustomsPackageFromData(data) {
       { label: "单耗管理", route: "consumptions" },
       { label: "外发加工", route: "p1-outsourcing-orders" },
       { label: "生产投入产出", route: "p1-production-records" },
-      { label: "出口批次", route: "p1-export-batches" },
-      { label: "倒挂预警", route: "p1-alerts" },
+      { label: "出货批次", route: "p1-export-batches" },
+      { label: "业务异常提醒", route: "p1-alerts" },
       { label: "任务管理", route: "tasks" },
       { label: "风险事项", route: "risks" },
     ],
@@ -743,7 +748,7 @@ async function loadCustomsPackageData(query) {
     }),
     prisma.exportBatch.findMany({
       where: { ...baseWhere, manualId: manual.id },
-      include: { items: { include: { productItem: true, inventoryMovement: true } } },
+      include: { salesOrderExportRoute: { select: { routeType: true } }, items: { include: { productItem: true, inventoryMovement: true } } },
     }),
     prisma.inventoryMovement.findMany({ where: { ...baseWhere, manualId: manual.id }, include: { material: true, productItem: true } }),
     prisma.importBatch.findMany({ where: { ...baseWhere, manualId: manual.id }, select: { id: true, importBatchNo: true } }),

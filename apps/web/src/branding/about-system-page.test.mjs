@@ -4,9 +4,10 @@ import test from "node:test";
 
 const jsxUrl = new URL("./AboutSystemPage.jsx", import.meta.url);
 const cssUrl = new URL("./AboutSystemPage.css", import.meta.url);
-const [jsx, css] = await Promise.all([
+const [jsx, css, modal] = await Promise.all([
   readFile(jsxUrl, "utf8"),
   readFile(cssUrl, "utf8"),
+  readFile(new URL("./AboutSystemModal.jsx", import.meta.url), "utf8"),
 ]);
 
 const oldGlobalClasses = [
@@ -71,13 +72,15 @@ test("About page uses only the page-local namespace", () => {
 test("About page keeps a semantic, read-only information hierarchy", () => {
   assert.equal((jsx.match(/<h1\b/g) || []).length, 1);
   assert.ok((jsx.match(/<h2\b/g) || []).length >= 5);
-  assert.ok((jsx.match(/<h3\b/g) || []).length >= 2);
-  assert.doesNotMatch(jsx, /<(button|a|input|select|textarea)\b/);
-  assert.doesNotMatch(jsx, /\b(onClick|href)=/);
-  assert.match(
-    jsx,
-    /网页、移动端与打印使用虚构业务场景。移动扫码和实物打印可在设备上单独核验。/,
-  );
+  for (const view of [jsx, modal]) {
+    assert.match(view, /<FirstUseGuides \/>/);
+    assert.match(view, /about.positioning/);
+    assert.match(view, /about.goal/);
+    assert.match(view, /about.contribution/);
+    assert.doesNotMatch(view, />\s*\{document.href\}\s*</);
+    assert.doesNotMatch(view, /<(input|select|textarea)\b/);
+  }
+  assert.match(jsx, /现场扫码和打印标签需要配套的手持终端和打印机/);
   assert.match(jsx, /getBrandingBoundaryText\(\)/);
   assert.match(jsx, /getP1TrialBoundaryText\(\)/);
 });

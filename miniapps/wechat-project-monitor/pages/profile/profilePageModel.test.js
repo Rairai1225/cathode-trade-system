@@ -54,7 +54,7 @@ test('describes API mode as seven read-only endpoints without login or binding',
 
   assert.equal(model.dataMode.mode, 'api');
   assert.match(model.dataMode.notice, /7 个移动端只读接口/);
-  assert.match(model.dataMode.options.find((item) => item.mode === 'api').summary, /7 个移动端只读接口/);
+  assert.match(model.dataMode.options.find((item) => item.mode === 'api').summary, /连接失败时会提示当前显示示例数据/);
   assert.ok(model.dataMode.usageNotes.some((note) => note.includes('不接微信登录')));
   assert.ok(model.dataMode.usageNotes.some((note) => note.includes('不绑定系统用户')));
   assert.ok(model.dataMode.usageNotes.some((note) => note.includes('演示角色不代表真实权限')));
@@ -106,7 +106,7 @@ test('personal demo profile explains prototype ownership and mock-only boundary'
   assert.equal(model.showcaseEntry.title, '查看四端联合演示');
   assert.match(model.header.summary, /四端协同目标流程/);
   assert.ok(model.fullBoundary.items.some((item) => item.includes('统一演示数据')));
-  assert.ok(model.fullBoundary.items.some((item) => item.includes('共享 ID')));
+  assert.ok(model.fullBoundary.items.some((item) => item.includes('同一个批号查到完整记录')));
   assert.ok(model.fullBoundary.items.some((item) => item.includes('只读')));
   assert.equal(JSON.stringify(model).includes('API / 主系统数据'), false);
   assert.equal(JSON.stringify(model).includes('Mock / 演示数据'), false);

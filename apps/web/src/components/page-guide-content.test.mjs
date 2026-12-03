@@ -65,7 +65,7 @@ test("each page guide includes page type, purpose, owner, impact and limitation"
     assert.ok(guide.purpose, `${key} missing purpose`);
     assert.ok(guide.owner, `${key} missing owner`);
     assert.ok(guide.impact, `${key} missing impact`);
-    assert.match(guide.limitations, /不|暂不|仅记录/, `${key} should explain P0 limitation`);
+    assert.ok(guide.limitations?.trim(), `${key} should explain who or what determines the outcome`);
   }
 });
 
@@ -90,13 +90,10 @@ test("product item guide explains P0 material type wording", () => {
 
 test("material, dashboard and bonded-loop boundary wording is explicit", () => {
   assert.match(Object.values(pageGuideContent.materials).join(" "), /不记录实际库存数量/);
-  assert.match(Object.values(pageGuideContent.dashboard).join(" "), /P1 保税闭环入口与提醒/);
-  assert.match(Object.values(pageGuideContent.dashboard).join(" "), /主闭环已开放/);
-  assert.match(Object.values(pageGuideContent.dashboard).join(" "), /本周总结和领导驾驶舱第一版均为规则型汇总/);
-  assert.match(Object.values(pageGuideContent.dashboard).join(" "), /不接 AI/);
-  assert.match(Object.values(pageGuideContent.dashboard).join(" "), /不代表正式报告/);
-  assert.match(Object.values(pageGuideContent.dashboard).join(" "), /领导驾驶舱/);
-  assert.match(Object.values(pageGuideContent.dashboard).join(" "), /不代表海关、财务或税务结论/);
+  const guide = pageGuideContent.dashboard;
+  assert.match(guide.purpose, /手册快到期/);
+  assert.match(guide.impact, /对应业务页面核对或处理/);
+  assert.match(guide.limitations, /本系统内的记录.*海关、财务和税务数据.*核实/);
 });
 
 test("attachment guide explains ledger and traceability boundaries", () => {
@@ -163,7 +160,7 @@ test("sales order export route guide explains path ledger boundaries", () => {
   assert.match(guideText, /不生成库存流水/);
   assert.match(guideText, /不修改手册余额/);
   assert.match(guideText, /不影响保税扣减/);
-  assert.match(guideText, /不影响倒挂预警/);
+  assert.match(guideText, /不影响业务异常提醒/);
   assert.match(guideText, /不代表合同、收汇、税务或海关最终结论/);
 });
 
@@ -245,7 +242,7 @@ test("manual overview guide explains read-only supervision boundaries", () => {
   assert.match(guideText, /外发加工/);
   assert.match(guideText, /生产投入产出/);
   assert.match(guideText, /出口批次/);
-  assert.match(guideText, /倒挂预警/);
+  assert.match(guideText, /业务异常提醒/);
   assert.match(guideText, /卡点/);
   assert.match(guideText, /只读汇总和跳转/);
   assert.match(guideText, /不自动生成正式资料/);
@@ -260,7 +257,7 @@ test("manual timeline guide explains read-only process replay boundaries", () =>
   assert.match(guideText, /资料准备/);
   assert.match(guideText, /单耗确认/);
   assert.match(guideText, /库存流水/);
-  assert.match(guideText, /倒挂预警/);
+  assert.match(guideText, /业务异常提醒/);
   assert.match(guideText, /卡点/);
   assert.match(guideText, /只读汇总和来源跳转/);
   assert.match(guideText, /不自动重算手册余额/);
@@ -283,7 +280,7 @@ test("export batch guide explains outbound, declaration and document boundaries"
   assert.match(guideText, /收汇核销/);
   assert.match(guideText, /财税自动测算/);
   assert.match(guideText, /海关单一窗口/);
-  assert.match(guideText, /倒挂预警由独立看板实时计算/);
+  assert.match(guideText, /业务异常提醒由独立看板实时计算/);
 });
 
 test("consumption guide explains filing, write-off and finance tax boundaries", () => {
@@ -298,13 +295,10 @@ test("consumption guide explains filing, write-off and finance tax boundaries", 
 });
 
 test("alerts dashboard guide explains rule-based alert boundaries", () => {
-  const guideText = Object.values(pageGuideContent.alertsDashboard).join(" ");
-  assert.match(guideText, /预警看板/);
-  assert.match(guideText, /基础倒挂/);
-  assert.match(guideText, /不自动修改业务数据/);
-  assert.match(guideText, /不做 AI 判断/);
-  assert.match(guideText, /不自动生成正式风险事项/);
-  assert.match(guideText, /不代表海关正式认定/);
+  const guide = pageGuideContent.alertsDashboard;
+  assert.match(guide.purpose, /账面数量对不上.*加工品未返厂.*手册快到期/);
+  assert.match(guide.impact, /原始单据.*对应业务页面/);
+  assert.match(guide.limitations, /库存调整和风险登记需要人工办理.*海关认定以正式结果为准/);
 });
 
 test("qr object code guide explains code library boundaries", () => {
@@ -535,24 +529,10 @@ test("workshop simplified guide explains site operation boundaries", () => {
 });
 
 test("flow navigation guide explains read-only internal navigation boundaries", () => {
-  const guideText = Object.values(pageGuideContent.flowNavigation).join(" ");
-  assert.match(guideText, /流程导航/);
-  assert.match(guideText, /内部管理辅助/);
-  assert.match(guideText, /基础档案/);
-  assert.match(guideText, /手册备案/);
-  assert.match(guideText, /保税进口/);
-  assert.match(guideText, /外发加工/);
-  assert.match(guideText, /生产投入产出/);
-  assert.match(guideText, /出口批次/);
-  assert.match(guideText, /倒挂预警/);
-  assert.match(guideText, /只读说明/);
-  assert.match(guideText, /入口跳转/);
-  assert.match(guideText, /不生成库存流水/);
-  assert.match(guideText, /不重算手册余额/);
-  assert.match(guideText, /不确认生产、出口或报关/);
-  assert.match(guideText, /不做 PDA 扫码/);
-  assert.match(guideText, /不生成二维码或标签/);
-  assert.match(guideText, /不代表海关正式认定/);
+  const guide = pageGuideContent.flowNavigation;
+  assert.match(guide.purpose, /手册备案.*保税进口.*外发加工.*生产.*成品出库/);
+  assert.match(guide.impact, /由谁负责.*何时更新库存.*查看说明不会改动记录/);
+  assert.match(guide.limitations, /登记和确认在对应业务页面办理.*关务人员另行办理/);
 });
 
 test("bottleneck guide explains internal coordination boundaries", () => {

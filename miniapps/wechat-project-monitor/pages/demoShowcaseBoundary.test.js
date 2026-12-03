@@ -157,7 +157,7 @@ test('home and progress visible pages use the Demo two-path leadership structure
 
   assert.deepEqual(
     appConfig.tabBar.list.map((item) => item.text),
-    ['首页', '路径', '提醒', '资料', '说明']
+    ['首页', '交付进度', '提醒', '资料', '说明']
   );
   assert.ok(appConfig.pages.includes('pages/pathDetail/index'));
 });
@@ -169,7 +169,7 @@ test('Demo visible pages use leader-friendly copy without priority codes', () =>
 
   assert.deepEqual(
     appConfig.tabBar.list.map((item) => item.text),
-    ['首页', '路径', '提醒', '资料', '说明']
+    ['首页', '交付进度', '提醒', '资料', '说明']
   );
 
   ['P0', 'P1', 'P2', 'P3', 'P0/P1', 'warning', 'overdue'].forEach((phrase) => {
@@ -196,12 +196,17 @@ test('Demo tab pages reset on tab display while detail pages reset on entry', ()
   ].forEach((filePath) => {
     const content = readMiniappFile(filePath);
     assert.match(content, /onShow\(\)[\s\S]*?scrollTabToTop\(this\)/, `${filePath} should reset on tab display`);
-    assert.match(content, /success: \(\) => preserveScrollOnReturn\(this\)/, `${filePath} should preserve position after detail return`);
+    if (filePath.includes('risks/') || filePath.includes('profile/')) {
+      assert.match(content, /preserveScrollOnReturn\(this\)/);
+    } else {
+      assert.match(content, /\.\.\.recordDialogMethods/);
+    }
   });
+
+  assert.match(readMiniappFile('pages/alerts/index.js'), /scrollTabToTop\(this\)/);
 
   [
     'pages/pathDetail/index.js',
-    'pages/alerts/index.js',
     'pages/showcase/index.js',
     'pages/topics/manual/index.js',
     'pages/topics/documents/index.js',

@@ -1,3 +1,4 @@
+const { getShipmentKind } = require("./shipment-kind");
 const { prisma } = require("./db");
 const { ok, fail } = require("./response");
 const {
@@ -95,15 +96,15 @@ function activeItems(items = []) {
   return items.filter((item) => !item.deletedAt);
 }
 
-function sumBy(items, field) {
-  return items.reduce((sum, item) => sum + decimalToNumber(item[field]), 0);
-}
-
 function calculateExportSummary(batch) {
   const items = activeItems(batch.items || []);
+  const units = new Set(items.map((item) => item.unit?.trim() || ""));
+  const canTotal = units.size === 1 && (items.length === 1 || !units.has("")) &&
+    items.every((item) => item.exportQuantity != null && item.exportQuantity !== "" && Number.isFinite(Number(item.exportQuantity)));
   return {
     exportItemCount: items.length,
-    exportQuantitySummary: sumBy(items, "exportQuantity"),
+    exportQuantitySummary: canTotal ? items.reduce((sum, item) => sum + decimalToNumber(item.exportQuantity), 0) : null,
+    exportQuantityUnit: canTotal ? [...units][0] : null,
   };
 }
 
@@ -272,6 +273,7 @@ function serializeExportBatch(batch, detail = false) {
   return {
     id: batch.id,
     exportBatchNo: batch.exportBatchNo,
+    shipmentKind: getShipmentKind(batch.salesOrderExportRoute?.routeType),
     manualId: batch.manualId,
     manual: serializeManual(batch.manual),
     projectId: batch.projectId,
@@ -348,8 +350,24 @@ async function buildSalesOrderLinkData(data) {
   };
 }
 
+function assertDomesticDeliveryData(route, data, existing = {}) {
+  if (getShipmentKind(route?.routeType) !== "domestic") return;
+  // Preserve historical entries on unrelated edits, while preventing new false export confirmations.
+  const sameRoute = route.id === existing.salesOrderExportRouteId;
+  const status = data.exportStatus === undefined ? existing.exportStatus : data.exportStatus;
+  const date = data.actualExportDate === undefined ? existing.actualExportDate : data.actualExportDate;
+  const changedStatus = status === "已出口" && (!sameRoute || existing.exportStatus !== status);
+  const changedDate = date && (!sameRoute || !existing.actualExportDate || Number(new Date(existing.actualExportDate)) !== Number(new Date(date)));
+  if (changedStatus || changedDate) {
+    businessError("这批货交给境内收货方，不能登记为本企业已出口。", 409, "DOMESTIC_DELIVERY_NOT_EXPORT");
+  }
+}
+
 async function buildSalesOrderExportRouteLinkData(data, existing = {}) {
-  if (data.salesOrderExportRouteId === undefined) return data;
+  if (data.salesOrderExportRouteId === undefined) {
+    assertDomesticDeliveryData(existing.salesOrderExportRoute, data, existing);
+    return data;
+  }
   if (!data.salesOrderExportRouteId) {
     return {
       ...data,
@@ -368,6 +386,7 @@ async function buildSalesOrderExportRouteLinkData(data, existing = {}) {
   });
   if (!route) businessError("来源出口路径不存在或已停用", 400, "INVALID_SALES_ORDER_EXPORT_ROUTE");
 
+  assertDomesticDeliveryData(route, data, existing);
   const batchSalesOrderId = data.salesOrderId !== undefined ? data.salesOrderId : existing.salesOrderId;
   if (batchSalesOrderId && route.salesOrderId !== batchSalesOrderId) {
     businessError("来源出口路径不属于当前出口批次关联的销售订单", 400, "EXPORT_ROUTE_SALES_ORDER_MISMATCH");
@@ -742,6 +761,9 @@ async function confirmExported(req, res, batchId, readJson) {
   const batch = await findExportBatch(batchId);
   if (!batch) return fail(res, 404, "NOT_FOUND", "出口批次不存在");
   assertBatchCanRunAction(batch);
+  if (getShipmentKind(batch.salesOrderExportRoute?.routeType) === "domestic") {
+    businessError("这批货交给境内收货方，不能登记为本企业已出口。", 409, "DOMESTIC_DELIVERY_NOT_EXPORT");
+  }
 
   const item = await prisma.exportBatch.update({
     where: { id: batch.id },
@@ -876,6 +898,7 @@ async function handleP1ExportApi(req, res, path, url, readJson, apiPrefix) {
 }
 
 module.exports = {
+  assertDomesticDeliveryData,
   assertExportItemCanChange,
   buildExportMovementNo,
   calculateExportSummary,

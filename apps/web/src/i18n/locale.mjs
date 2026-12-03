@@ -97,3 +97,15 @@ export function translateUI(value, locale = current) {
   }
   return translated === key ? value : value.match(/^\s*/u)[0]+translated+value.match(/\s*$/u)[0];
 }
+
+// Translate composite JSX labels as a sentence while preserving record names and markup.
+export function translateChildren(value, locale) {
+  if (typeof value === "string") return translateUI(value, locale);
+  if (!Array.isArray(value)) return value;
+  if (value.every(part => typeof part === "string" || typeof part === "number")) {
+    const source = value.join("");
+    const full = translateUI(source, locale);
+    if (full !== source) return full;
+  }
+  return value.map(part => translateChildren(part, locale));
+}

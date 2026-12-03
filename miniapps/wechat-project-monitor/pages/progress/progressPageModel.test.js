@@ -7,7 +7,7 @@ const { buildProgressPageModel } = require('./progressPageModel');
 test('builds progress page model as a two-path view', () => {
   const model = buildProgressPageModel(progress);
 
-  assert.equal(model.header.title, '两路径摘要');
+  assert.equal(model.header.title, '按交付方式查看进度');
   assert.equal(model.productName, 'NCM-D01');
   assert.equal(model.pathSummaries.length, 2);
   assert.deepEqual(

@@ -41,8 +41,9 @@ test("source module and alert type labels are business readable", () => {
   assert.equal(getSourceModuleLabel("export_batches"), "出口批次");
   assert.equal(getSourceModuleLabel("unknown"), "unknown");
   assert.equal(getAlertTypeLabel("手册余额为负"), "手册余额为负");
-  const review = buildAlertSummaryCards({ quantityReviewCount: 3 }).find((card) => card.label === "计量依据待核");
+  const review = buildAlertSummaryCards({ quantityReviewCount: 3 }).find((card) => card.key === "quantityReviewCount");
   assert.equal(review.value, 3);
+  assert.equal(review.label, getAlertTypeLabel("计量依据待核"));
 });
 
 test("quantity information has a safe empty display", () => {
@@ -52,8 +53,8 @@ test("quantity information has a safe empty display", () => {
 });
 
 test("boundary notice explains alerts are not customs determinations", () => {
-  assert.match(ALERT_BOUNDARY_NOTICE, /不代表海关正式认定/);
-  assert.match(ALERT_BOUNDARY_NOTICE, /不会自动修改业务数据/);
+  assert.match(ALERT_BOUNDARY_NOTICE, /不能代替海关认定/);
+  assert.match(ALERT_BOUNDARY_NOTICE, /不会改动库存/);
 });
 
 test("default filters are empty and summary cards keep zero values", () => {
@@ -87,16 +88,15 @@ test("default filters are empty and summary cards keep zero values", () => {
   assert.ok(cards.some((card) => card.label === "手册临期"));
 });
 
-test("summary cards tolerate null summary data", () => {
-  const cards = buildAlertSummaryCards(null);
-
-  assert.equal(cards[0].label, "总预警数");
-  assert.equal(cards[0].value, 0);
-  assert.equal(cards.find((card) => card.key === "documentMissingCount")?.value, 0);
+test("an unavailable summary or omitted counter is not reported as zero", () => {
+  assert.ok(buildAlertSummaryCards(null).every(card => card.value === null));
+  const cards = buildAlertSummaryCards({ totalAlertCount: 0 });
+  assert.equal(cards.find(card => card.key === "totalAlertCount").value, 0);
+  assert.equal(cards.find(card => card.key === "documentMissingCount").value, null);
 });
 
 test("high risk helper and empty text are explicit", () => {
   assert.equal(isHighRiskAlert({ alertLevel: "高" }), true);
   assert.equal(isHighRiskAlert({ alertLevel: "中" }), false);
-  assert.match(ALERT_EMPTY_TEXT, /暂无倒挂预警/);
+  assert.match(ALERT_EMPTY_TEXT, /没有业务异常提醒/);
 });

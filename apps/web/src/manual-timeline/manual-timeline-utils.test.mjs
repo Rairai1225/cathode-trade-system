@@ -28,8 +28,8 @@ test("manual timeline maps source modules for all P1 event sources", () => {
     ["inventory", "库存流水"],
     ["outsourcing", "外发"],
     ["production", "生产"],
-    ["export", "出口"],
-    ["alert", "倒挂预警"],
+    ["export", "出货"],
+    ["alert", "业务异常提醒"],
     ["bottleneck", "卡点"],
     ["task", "任务"],
     ["risk", "风险"],
@@ -97,5 +97,5 @@ test("manual timeline labels, routes, empty text and boundary stay read-only", (
   assert.equal(formatTimelineDate("2026-03-01T12:00:00.000Z"), "2026-03-01");
   assert.match(MANUAL_TIMELINE_EMPTY_TEXT, /请选择一本进料加工手册/);
   assert.match(MANUAL_TIMELINE_BOUNDARY_NOTE, /不自动重算手册余额/);
-  assert.match(MANUAL_TIMELINE_BOUNDARY_NOTE, /倒挂预警和卡点为当前规则型计算结果/);
+  assert.match(MANUAL_TIMELINE_BOUNDARY_NOTE, /业务异常提醒和卡点为当前规则型计算结果/);
 });

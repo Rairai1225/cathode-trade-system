@@ -5,7 +5,7 @@ const path = require('node:path');
 const test = require('node:test');
 
 const ROOT = path.resolve(__dirname, '..');
-const EXPECTED_RUNTIME_DIGEST = '0527347556c5630614dae3aeaa593417d03dc0ac1f0abc57e98c6c5f6a475cbc';
+const EXPECTED_RUNTIME_DIGEST = 'be3f46cb9b60c29f49af4d2d73e5d816f733691ecf5455926186f55306256bb9';
 const RUNTIME_EXTENSIONS = new Set(['.js', '.json', '.wxml', '.wxss', '.wxs']);
 const EXCLUDED_NAMES = new Set([
   'README.md',
@@ -83,7 +83,7 @@ test('Demo keeps candidate versions, tabs and Personal Demo lock unchanged', () 
   const personalDemoSource = fs.readFileSync(path.join(ROOT, 'config/personalDemo.js'), 'utf8');
   const mobileServiceSource = fs.readFileSync(path.join(ROOT, 'services/mobileDataService.js'), 'utf8');
 
-  assert.deepEqual(appConfig.tabBar.list.map((item) => item.text), ['首页', '路径', '提醒', '资料', '说明']);
+  assert.deepEqual(appConfig.tabBar.list.map((item) => item.text), ['首页', '交付进度', '提醒', '资料', '说明']);
   assert.match(scenarioSource, /scenarioVersion:\s*'demo-v1'/);
   assert.match(readModelSource, /mobile-read-model-v1/);
   ['loading', 'ready', 'partial', 'empty', 'pending-sync', 'error', 'fallback'].forEach((stateCode) => {

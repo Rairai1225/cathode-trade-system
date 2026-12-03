@@ -1,3 +1,4 @@
+<import src="../../components/record-dialog.wxml" />
 <wxs module="ui" src="../../utils/strings.wxs" />
 <view class="page home-dashboard">
   <view class="locale-toolbar"><picker mode="selector" range="{{languageNames}}" value="{{languageIndex}}" bindchange="onLanguageChange" aria-label="{{ui.t('界面语言', lang)}}"><view class="locale-trigger"><text aria-hidden="true">🌐</text><text>{{languageNames[languageIndex]}}</text></view></picker></view>
@@ -24,7 +25,7 @@
       <text class="overall-card__impact">{{ui.t('出口影响：{0}', lang, overallCard.exportImpact)}}</text>
     </view>
     <view class="overall-card__stats">
-      <text>{{ui.t('路径 {0} 条', lang, overallCard.pathCount)}}</text>
+      <text>{{ui.t('交付方式：{0} 种', lang, overallCard.pathCount)}}</text>
       <text>{{ui.t('今日重点 {0} 条', lang, overallCard.todayFocusCount)}}</text>
     </view>
     <text class="overall-card__summary">{{ui.record(overallCard.summary, lang, demoCopy)}}</text>
@@ -41,7 +42,7 @@
         <text class="focus-card__title">{{ui.record(item.title, lang, demoCopy)}}</text>
         <text class="focus-card__badge">{{ui.t(item.severityLabel, lang)}}</text>
       </view>
-      <text class="focus-card__path">{{ui.t('{0} · {1}', lang, item.pathName, item.departmentLabel)}}</text>
+      <text class="focus-card__path">{{ui.record(item.pathName, lang, demoCopy)}} · {{ui.t(item.departmentLabel, lang)}}</text>
       <text class="focus-card__suggestion">{{ui.suggestion(item.suggestionText, lang, demoCopy)}}</text>
       <text wx:if="{{item.isOverdue}}" class="focus-card__overdue">{{ui.t('已超期', lang)}}</text>
     </view>
@@ -49,17 +50,17 @@
 
   <view class="home-section">
     <view class="home-section__head">
-      <text class="home-section__title">{{ui.t('加工路径', lang)}}</text>
-      <text class="home-section__hint">{{ui.t('{0} 条路径', lang, tradePathCards.length)}}</text>
+      <text class="home-section__title">{{ui.t('交付进度', lang)}}</text>
+      <text class="home-section__hint">{{ui.t('{0} 种交付方式', lang, tradePathCards.length)}}</text>
     </view>
     <view class="path-card-grid">
       <view
         wx:for="{{tradePathCards}}"
         wx:key="id"
-        class="path-card path-card--{{item.tone}}"
-        aria-role="button"
+        class="path-card path-card--{{item.tone}} {{lastRecordId === item.id ? 'record-origin--returned' : ''}}"
+        aria-role="{{item.route ? 'button' : 'text'}}" aria-label="{{ui.record(item.name, lang, demoCopy)}}"
         hover-class="field-row-pressed"
-        data-route="{{item.route}}"
+        data-id="{{item.id}}" aria-expanded="{{activeRecordId === item.id && recordVisible}}"
         bindtap="onTopicTap"
       >
         <view class="path-card__head">
@@ -68,7 +69,7 @@
         </view>
         <text class="path-card__counterpart">{{ui.record(item.counterpart, lang, demoCopy)}}</text>
         <view class="path-card__rows">
-          <text>{{ui.t('当前：{0}', lang, item.currentNode)}}</text>
+          <text>{{ui.field('当前：{0}', lang, item.currentNode, demoCopy)}}</text>
           <text>{{ui.t('风险：{0}', lang, item.riskLevel)}}</text>
           <text>{{ui.field('本周：{0}', lang, item.weeklyAction, demoCopy)}}</text>
         </view>
@@ -82,4 +83,5 @@
 
   </view>
 
+  <template is="recordDialogPanel" data="{{recordDialog, recordVisible, lang, demoCopy}}" />
 </view>

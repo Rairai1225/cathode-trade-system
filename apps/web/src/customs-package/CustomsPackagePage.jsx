@@ -1,3 +1,5 @@
+import { ShipmentSourceDialog } from "../export/ExportBatchManagementPage";
+import { getShipmentCopy } from "../export/shipment-copy.mjs";
 import RecordDialog from "../components/RecordDialog.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ResponsiveRecordTable, { RecordCell } from "../components/ResponsiveRecordTable";
@@ -51,13 +53,23 @@ function SummaryCards({ summary }) {
   );
 }
 
-function ExportTicketLink({ id, label, location = "record" }) {
+function ExportTicketLink({ id, shipmentKind, location = "record" }) {
   const { access, canViewPage } = usePermissions();
+  const [open, setOpen] = useState(false);
   if (!id || !canViewPage("p1-export-batches")) return null;
   const focusKey = `${location}:${id}`;
-  return <a className="link-button" data-ticket-focus={focusKey}
-    onClick={() => rememberRecordWorkspace("customs-package", access.user?.id, { focusKey })}
-    href={`#/p1-export-batches?${new URLSearchParams({ exportBatchId: id })}`}>{label || "查看该出口票"}</a>;
+  const href = `#/p1-export-batches?${new URLSearchParams({ exportBatchId: id })}`;
+  function openHere(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    setOpen(true);
+  }
+  return <>
+    <a className="link-button" data-ticket-focus={focusKey} href={href} onClick={openHere}
+      aria-haspopup="dialog" aria-expanded={open}>{getShipmentCopy(shipmentKind).link}</a>
+    {open && <ShipmentSourceDialog id={id} shipmentKind={shipmentKind} href={href} onClose={() => setOpen(false)}
+      onOpenLedger={() => rememberRecordWorkspace("customs-package", access.user?.id, { focusKey })} />}
+  </>;
 }
 
 function MessageList({ emptyText, items, location = "section" }) {
@@ -68,7 +80,7 @@ function MessageList({ emptyText, items, location = "section" }) {
         <li key={item.id || item.message}>
           <span className={item.level === "高" ? "status-badge danger" : "status-badge warning"}>{item.level || "提示"}</span>
           <span>{item.message}</span>
-          {item.exportBatchId && <ExportTicketLink id={item.exportBatchId} location={location} />}
+          {item.exportBatchId && <ExportTicketLink id={item.exportBatchId} shipmentKind={item.shipmentKind} location={location + ":" + (item.id || item.message)} />}
         </li>
       ))}
     </ul>
@@ -104,11 +116,12 @@ function RecordList({ records, sectionKey }) {
         <article className="mini-card" key={record.id || record.title}>
           <div>
             <strong>{record.title}</strong>
+            {sectionKey === "export" && <span className="status-badge">{getShipmentCopy(record.shipmentKind).label}</span>}
             <p>{record.description}</p>
           </div>
           <span className="status-badge">{record.status}</span>
           <small>{record.quantityInfo}</small>
-          {sectionKey === "export" && <ExportTicketLink id={record.id} label={`查看出口票 ${record.title}`} />}
+          {sectionKey === "export" && <ExportTicketLink id={record.id} shipmentKind={record.shipmentKind} />}
           {typeof record.hasFormalEvidence === "boolean" && (
             <small>{record.evidenceExempt ? "本记录免核附件" : record.hasFormalEvidence ? "已关联正式版依据" : "待关联正式版依据"}</small>
           )}
@@ -291,7 +304,7 @@ export default function CustomsPackagePage({ initialManualId = "" }) {
           </div>
           <div>
             <h4>风险提示</h4>
-            <MessageList emptyText="暂无风险提示。" items={packageData.riskTips} />
+            <MessageList emptyText="暂无风险提示。" items={packageData.riskTips} location="summaryRisk" />
           </div>
         </div>
         <LinkButtons links={packageData.relatedLinks} manualId={filters.manualId} />
@@ -309,7 +322,7 @@ export default function CustomsPackagePage({ initialManualId = "" }) {
         <p className="eyebrow">资料包汇总 / 海关视角资料索引</p>
         <h2>海关资料包</h2>
         <p>
-          按手册汇总资料库、手册资料、单耗、外发、生产、出口、倒挂预警、任务和风险，帮助内部核对资料是否齐全。
+          按手册汇总资料库、手册资料、单耗、外发、生产、出口、业务异常提醒、任务和风险，帮助内部核对资料是否齐全。
         </p>
       </div>
 
@@ -354,7 +367,7 @@ export default function CustomsPackagePage({ initialManualId = "" }) {
             进入资料库 / 附件中心
           </button>
           <button className={`ghost-button ${getActionButtonClassName("viewDetail")}`} onClick={() => navigateTo("p1-alerts")} type="button">
-            查看倒挂预警
+            查看业务异常提醒
           </button>
         </div>
         <StatusText error={error} message={message} />

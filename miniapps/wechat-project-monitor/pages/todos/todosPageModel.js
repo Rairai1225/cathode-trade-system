@@ -10,19 +10,19 @@ const CATEGORY_CONFIG = {
   export: {
     title: '出口资料',
     departmentLabel: '销售 / 关务',
-    suggestedAction: '先看出口资料缺口。',
+    suggestedAction: '确认还缺哪些出口资料。',
     route: '/pages/topics/documents/index'
   },
   manual: {
     title: '手册资料',
     departmentLabel: '关务',
-    suggestedAction: '核对手册摘要和余额关注项。',
+    suggestedAction: '核对加工贸易手册上的剩余数量。',
     route: '/pages/topics/manual/index'
   },
   quality: {
     title: '质检资料',
     departmentLabel: '品质',
-    suggestedAction: '提前确认质检资料口径。',
+    suggestedAction: '确认质检需要哪些资料。',
     route: '/pages/topics/documents/index'
   },
   archive: {
@@ -46,14 +46,13 @@ function buildMaterialSummaryCards(documentsSummary) {
     .filter((item) => item && CATEGORY_CONFIG[item.id])
     .map((item) => {
       const config = CATEGORY_CONFIG[item.id];
-      const hasGapCount = Number.isFinite(item.missingCount) && item.missingCount >= 0;
+      const hasGapCount = Number.isSafeInteger(item.missingCount) && item.missingCount >= 0;
       const statusLabel = safeStatusLabel('document', item.statusLabel);
       return {
         id: item.id,
         title: safeDisplayText(item.title, config.title),
         statusLabel,
         gapCount: hasGapCount ? item.missingCount : null,
-        gapCountLabel: hasGapCount ? `${item.missingCount} 项` : '待同步',
         departmentLabel: config.departmentLabel,
         suggestionText: suggestionText(config.suggestedAction),
         route: config.route,
@@ -92,7 +91,7 @@ function buildTodosPageModel(sourceData) {
     header: {
       title: '出口前资料齐不齐',
       statusLabel: headerStatus,
-      summary: '只看出口、手册、质检和归档资料。',
+      summary: '查看出口、加工贸易手册、质检和归档资料的准备情况。',
       updatedAt: documentsSummary.updatedAt || '',
       tone: gapTotal === null ? 'neutral' : gapTotal > 1 ? 'warning' : 'normal'
     },

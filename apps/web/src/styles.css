@@ -531,7 +531,6 @@ textarea:focus {
   background: #20645d;
   border-color: #20645d;
   box-shadow: 0 8px 18px rgba(24, 77, 71, 0.18);
-  transform: translateY(-1px);
 }
 
 .primary-button:active:not(:disabled),
@@ -542,7 +541,6 @@ textarea:focus {
 .icon-button:active:not(:disabled),
 .nav-item:active:not(:disabled) {
   box-shadow: none;
-  transform: translateY(1px);
 }
 
 .primary-button:disabled,
@@ -567,7 +565,6 @@ textarea:focus {
   background: #e2f0ed;
   border-color: #91c4bb;
   box-shadow: 0 6px 14px rgba(31, 98, 92, 0.12);
-  transform: translateY(-1px);
 }
 
 .ghost-button {
@@ -582,7 +579,6 @@ textarea:focus {
   background: #f7faf9;
   border-color: #9fb0bd;
   box-shadow: 0 6px 14px rgba(40, 55, 70, 0.08);
-  transform: translateY(-1px);
 }
 
 .danger-button,
@@ -601,7 +597,6 @@ textarea:focus {
   background: #8f3030;
   border-color: #8f3030;
   box-shadow: 0 8px 18px rgba(163, 58, 58, 0.16);
-  transform: translateY(-1px);
 }
 
 .primary-button.compact,
@@ -624,7 +619,6 @@ textarea:focus {
 .link-button:hover,
 .icon-button:hover {
   background: #f1f5f4;
-  transform: translateY(-1px);
 }
 
 .link-button.danger {

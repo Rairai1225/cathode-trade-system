@@ -1,3 +1,4 @@
+<import src="../../components/record-dialog.wxml" />
 <wxs module="ui" src="../../utils/strings.wxs" />
 <view class="page todos-page">
   <view class="locale-toolbar"><picker mode="selector" range="{{languageNames}}" value="{{languageIndex}}" bindchange="onLanguageChange" aria-label="{{ui.t('界面语言', lang)}}"><view class="locale-trigger"><text aria-hidden="true">🌐</text><text>{{languageNames[languageIndex]}}</text></view></picker></view>
@@ -26,7 +27,7 @@
       <text class="todo-summary-pill__value">{{ui.t(summary.categoryCount, lang)}}</text>
     </view>
     <view class="todo-summary-pill todo-summary-pill--warning">
-      <text class="todo-summary-pill__label">{{ui.t('缺口', lang)}}</text>
+      <text class="todo-summary-pill__label">{{ui.t('待补资料', lang)}}</text>
       <text class="todo-summary-pill__value">{{ui.t(summary.gapTotalLabel, lang)}}</text>
     </view>
   </view>
@@ -35,8 +36,8 @@
     <view
       wx:for="{{summaryCards}}"
       wx:key="id"
-      class="material-card material-card--{{item.tone}}"
-      data-route="{{item.route}}"
+      class="material-card material-card--{{item.tone}} {{lastRecordId === item.id ? 'record-origin--returned' : ''}}"
+      data-id="{{item.id}}" aria-expanded="{{activeRecordId === item.id && recordVisible}}"
       bindtap="onMaterialDetailTap"
       aria-role="{{item.route ? 'button' : 'text'}}" aria-label="{{ui.t(item.title, lang)}}"
     >
@@ -45,8 +46,9 @@
         <text class="material-card__status">{{ui.t(item.statusLabel, lang)}}</text>
       </view>
       <view class="material-card__meta">
-        <text>{{ui.t('缺口：{0}', lang, item.gapCountLabel)}}</text>
-        <text>{{ui.t('谁关注：{0}', lang, item.departmentLabel)}}</text>
+        <text wx:if="{{item.gapCount !== null}}">{{ui.t('待补资料：{0} 份', lang, item.gapCount)}}</text>
+        <text wx:else>{{ui.t('待补数量尚未确认。', lang)}}</text>
+        <text>{{ui.t('负责部门：{0}', lang, item.departmentLabel)}}</text>
       </view>
       <text class="material-card__suggestion">{{ui.t(item.suggestionText, lang)}}</text>
       <text class="material-card__action">{{ui.t(item.actionLabel, lang)}}</text>
@@ -55,4 +57,5 @@
 
   </view>
 
+  <template is="recordDialogPanel" data="{{recordDialog, recordVisible, lang, demoCopy}}" />
 </view>

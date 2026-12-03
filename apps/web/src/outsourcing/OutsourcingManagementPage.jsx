@@ -1461,7 +1461,7 @@ export default function OutsourcingManagementPage({ initialOrderId = "" }) {
           <h3>风险与边界提示</h3>
         </div>
         <div className="field-help">
-          当前页面不处理加工费结算，不代表已完成海关外发加工申报；确认损耗/差异不自动生成库存流水，不自动生成风险事项；生产投入产出、出口批次和倒挂预警已在独立页面开放。
+          当前页面不处理加工费结算，不代表已完成海关外发加工申报；确认损耗/差异不自动生成库存流水，不自动生成风险事项；生产投入产出、出口批次和业务异常提醒已在独立页面开放。
         </div>
       </section>
 

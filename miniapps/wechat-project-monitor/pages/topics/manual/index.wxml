@@ -8,7 +8,6 @@
   <view wx:if="{{pageState.showContent}}">
 
   <view class="topic-hero topic-hero--{{header.tone}}">
-    <text class="topic-hero__eyebrow">{{ui.t('专题驾驶舱', lang)}}</text>
     <view class="topic-hero__head">
       <text class="topic-hero__title">{{ui.t(header.title, lang)}}</text>
       <text class="topic-hero__status">{{ui.t(header.statusLabel, lang)}}</text>

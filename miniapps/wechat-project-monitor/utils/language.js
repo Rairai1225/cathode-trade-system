@@ -1,12 +1,12 @@
 const locales = ['zh', 'en', 'ja'];
 const languageNames = ['简体中文', 'English', '日本語'];
 const key = 'cathode.monitor.displayLanguage';
-const tabs = ['首页', '路径', '提醒', '资料', '说明'];
+const tabs = ['首页', '交付进度', '提醒', '资料', '说明'];
 const nativeCopy = {
-  '首页': ['Home', 'ホーム'], '路径': ['Routes', 'ルート'], '查看路径': ['Route detail', 'ルート詳細'],
+  '首页': ['Home', 'ホーム'], '交付进度': ['Deliveries', '納品状況'], '交付详情': ['Delivery details', '納品の詳細'],
   '提醒': ['Alerts', '通知'], '资料': ['Records', '資料'], '说明': ['About', '説明'],
   '提醒中心': ['Alert center', '通知センター'], '联合演示': ['System walkthrough', '連携デモ'],
-  '手册余额专题': ['Handbook balance', '手冊残高'], '资料完整性专题': ['Document coverage', '資料整備状況'],
+  '手册余额专题': ['Handbook balance', '手冊残高'], '资料准备情况': ['Document checklist', '書類の準備状況'],
   '风险详情专题': ['Risk details', 'リスク詳細'], '部门待办详情': ['Department actions', '部門別対応'],
   '本周总结专题': ['Weekly summary', '週間サマリー'], '已切换演示角色': ['Demo role changed', 'デモの役割を変更しました'],
   '已切换 API 联调模式': ['API test mode selected', 'API連携テストに切り替えました'],

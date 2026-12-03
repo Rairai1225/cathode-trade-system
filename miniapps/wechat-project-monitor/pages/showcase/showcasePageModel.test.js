@@ -15,9 +15,9 @@ test('showcase page model provides readonly leadership demo path', () => {
 
   assert.equal(model.header.title, '四端联合演示');
   assert.equal(model.header.statusLabel, '演示版');
-  assert.match(model.modeNotice.summary, /只读查看/);
-  assert.match(model.modeNotice.summary, /只读查看/);
-  assert.match(model.header.summary, /各端现有能力/);
+  assert.match(model.modeNotice.summary, /查看示例/);
+  assert.match(model.modeNotice.summary, /不会实时出现/);
+  assert.match(model.header.summary, /网页、标签、手持机和小程序/);
   assert.equal(model.dataState.sourceLabel, 'API / 主系统数据');
   assert.deepEqual(
     model.demoSteps.map((step) => step.id),

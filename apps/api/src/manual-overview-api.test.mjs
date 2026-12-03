@@ -207,3 +207,15 @@ test("overview keeps distinct consumption sources with identical display fields"
   assert.equal(rows[0].title, rows[1].title);
   assert.deepEqual(rows.map(row => row.sourceId), ["sample-a", "sample-b"]);
 });
+
+test("domestic and unclassified shipments are excluded from company direct exports", () => {
+  const routes = ["direct_export", "transfer_delivery", "domestic_transfer_then_export", "other", undefined];
+  const batches = routes.map((routeType, i) => ({
+    id: "s-" + i, exportBatchNo: "S-" + i, salesOrderExportRoute: routeType && {routeType},
+    exportStatus: "已出口", customsDeclarationStatus: "不适用", documentStatus: "不适用",
+  }));
+  const section = buildManualOverviewFromData({ exportBatches: batches }).sections.find(s => s.key === "export");
+  assert.equal(section.metrics.find(m => m.label === "出货批次").value, 5);
+  assert.equal(section.metrics.find(m => m.label === "本企业已直接出口").value, 1);
+  assert.equal(section.tips.length, 0);
+});

@@ -20,7 +20,13 @@ public class FieldScreenTextTest {
             FieldScreenText.translate("当前动作：原料入库扫码\n动作代码：inbound", 1));
         equal("現在の操作：原料入庫スキャン\n操作コード：inbound",
             FieldScreenText.translate("当前动作：原料入库扫码\n动作代码：inbound", 2));
-        System.out.println("FieldScreenTextTest passed: 23 cases");
+        equal("This account can look up labels only.", FieldScreenText.translate("当前账号只可查询标签。", 1));
+        equal("このアカウントはラベルの照会専用です。", FieldScreenText.translate("当前账号只可查询标签。", 2));
+        equal("This account can save scans and submit work requests.", FieldScreenText.translate("当前账号可以保存扫码记录、提交作业申请。", 1));
+        equal("このアカウントではスキャン記録の保存と作業申請の提出ができます。", FieldScreenText.translate("当前账号可以保存扫码记录、提交作业申请。", 2));
+        equal("Signed in.", FieldScreenText.translate("登录成功。", 1));
+        equal("ログインしました。", FieldScreenText.translate("登录成功。", 2));
+        System.out.println("FieldScreenTextTest passed: 29 cases");
     }
 
     private static void equal(String expected, String actual) {

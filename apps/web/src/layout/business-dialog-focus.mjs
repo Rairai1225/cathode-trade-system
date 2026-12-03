@@ -95,7 +95,9 @@ export function manageBusinessDialogFocus(main) {
   }
   function remember(event) {
     const target=event.target.closest?.(controls+',tr,[role="button"]');
-    if(target) pending=capture(target);
+    if (target && (main.contains(target) || target.matches('[aria-haspopup="dialog"]'))) {
+      pending=capture(target);
+    }
   }
   function keydown(event) {
     const panel=stack.at(-1)?.panel;
@@ -117,12 +119,12 @@ export function manageBusinessDialogFocus(main) {
       [...change.addedNodes,...change.removedNodes].some(node=>node.nodeType===1 &&
         (node.matches(selector) || node.querySelector(selector))))) sync();
   });
-  main.addEventListener("click",remember,true);
+  document.addEventListener("click",remember,true);
   document.addEventListener("keydown",keydown);
   observer.observe(main,{subtree:true,childList:true,attributes:true,attributeFilter:["role","hidden","aria-modal"]});
   sync();
   return ()=>{
     observer.disconnect();clearInert();root.classList.remove("has-business-dialog");
-    main.removeEventListener("click",remember,true);document.removeEventListener("keydown",keydown);
+    document.removeEventListener("click",remember,true);document.removeEventListener("keydown",keydown);
   };
 }

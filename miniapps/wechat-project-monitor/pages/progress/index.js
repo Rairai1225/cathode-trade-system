@@ -1,6 +1,7 @@
+const { deliveryDetails, openRecord, recordDialogMethods } = require('../../utils/recordDialog');
 const { withLanguage } = require('../../utils/language');
 const mobileDataService = require('../../services/mobileDataService');
-const { preserveScrollOnReturn, scrollTabToTop } = require('../../utils/pageScroll');
+const { scrollTabToTop } = require('../../utils/pageScroll');
 const { buildProgressPageModel } = require('./progressPageModel');
 const { createLoadingPageState } = require('../../services/mobile-page-state/index.js');
 
@@ -11,8 +12,13 @@ const DEFAULT_DATA_STATE = {
   fallbackToMock: false
 };
 
-Page(withLanguage('路径', {
+Page(withLanguage('交付进度', {
+  ...recordDialogMethods,
   data: {
+    recordDialog: null,
+    recordVisible: false,
+    activeRecordId: '',
+    lastRecordId: '',
     header: {},
     productName: '',
     pathSummaries: [],
@@ -53,14 +59,9 @@ Page(withLanguage('路径', {
   },
 
   onPathDetailTap(event) {
-    const route = event.currentTarget.dataset.route;
-    if (!route) {
-      return;
-    }
-
-    wx.navigateTo({
-      url: route,
-      success: () => preserveScrollOnReturn(this)
-    });
+    const id = event.currentTarget.dataset.id;
+    const row = this.data.pathSummaries.find((item) => item.id === id);
+    if (!row || !row.route) return;
+    openRecord(this, id, deliveryDetails(row, this.progressSource));
   }
 }));

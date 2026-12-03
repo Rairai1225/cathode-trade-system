@@ -1,6 +1,6 @@
 import { createElement, forwardRef, Fragment, useContext } from "react";
 import { LocaleContext, LanguageMenu } from "./language-menu.mjs";
-import { translateUI } from "./locale.mjs";
+import { translateChildren, translateUI } from "./locale.mjs";
 
 import { DisclosureDialog } from "../components/record-dialog.mjs";
 import { readingSegments } from "../components/reading-segments.mjs";
@@ -16,20 +16,10 @@ function displayChild(value, locale, tag, buttonRole) {
   if (typeof value === "string" && Object.hasOwn(statusCopy,value) && locale !== "zh-CN") {
     return statusCopy[value][tag === "button" || buttonRole ? 1 : 0][locale === "en" ? 0 : 1];
   }
-  return localChildren(value,locale);
+  return translateChildren(value,locale);
 }
 
 const localizable = new Set("a abbr article aside b blockquote button caption code dd details dialog div dl dt em fieldset figcaption footer form h1 h2 h3 h4 h5 h6 header i input label legend li main nav ol optgroup option output p pre section select small span strong summary table tbody td textarea th thead time tr ul".split(" "));
-function localChildren(value, locale) {
-  if (typeof value === "string") return translateUI(value, locale);
-  if (!Array.isArray(value)) return value;
-  if (value.every(part => typeof part === "string" || typeof part === "number")) {
-    const source = value.join("");
-    const full = translateUI(source, locale);
-    if (full !== source) return full;
-  }
-  return value.map(part => localChildren(part, locale));
-}
 export function originalValue(value) {
   return typeof value === "string" && value ? createElement(Fragment, null, value) : value;
 }

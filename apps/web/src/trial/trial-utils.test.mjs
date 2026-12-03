@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import aboutCatalog from "../i18n/catalog-admin.mjs";
+import { registerCatalogs, translateUI } from "../i18n/locale.mjs";
 import {
-  P1_TRIAL_DOCUMENT_LINKS,
+  P1_TRIAL_GUIDES,
   P1_TRIAL_FEEDBACK_TYPES,
   P1_TRIAL_FORBIDDEN_ACTIONS,
   P1_TRIAL_PRIORITY_RULES,
@@ -16,15 +18,8 @@ import {
 } from "./trial-utils.mjs";
 
 test("P1 trial version and boundary are explicit", () => {
-  assert.equal(P1_TRIAL_VERSION_NAME, "本地作品集演示版");
-
-  const boundary = getP1TrialBoundaryText();
-  assert.match(boundary, /内部管理和试用反馈/);
-  assert.match(boundary, /不代表正式生产系统/);
-  assert.match(boundary, /不代表海关正式认定/);
-  assert.match(boundary, /不自动生成财税结论/);
-  assert.match(boundary, /不做真实文件上传/);
-  assert.match(boundary, /不建议直接用作正式唯一台账/);
+  assert.equal(P1_TRIAL_VERSION_NAME, "公开演示版");
+  assert.match(getP1TrialBoundaryText(), /演示账号只可查看记录/);
 });
 
 test("trial scope covers the current P1 main loop and management views", () => {
@@ -32,8 +27,8 @@ test("trial scope covers the current P1 main loop and management views", () => {
   assert.ok(P1_TRIAL_SCOPE_ITEMS.includes("保税流程导航"));
   assert.ok(P1_TRIAL_SCOPE_ITEMS.includes("资料库 / 附件中心"));
   assert.ok(P1_TRIAL_SCOPE_ITEMS.includes("海关资料包"));
-  assert.ok(P1_TRIAL_SCOPE_ITEMS.includes("倒挂预警"));
-  assert.ok(P1_TRIAL_SCOPE_ITEMS.includes("Dashboard 本周总结"));
+  assert.ok(P1_TRIAL_SCOPE_ITEMS.includes("业务异常提醒"));
+  assert.ok(P1_TRIAL_SCOPE_ITEMS.includes("本周总结"));
   assert.ok(P1_TRIAL_SCOPE_ITEMS.includes("领导驾驶舱"));
   assert.ok(P1_TRIAL_SCOPE_ITEMS.includes("关于系统"));
 });
@@ -41,7 +36,7 @@ test("trial scope covers the current P1 main loop and management views", () => {
 test("recommended path starts from login and ends with feedback", () => {
   assert.equal(P1_TRIAL_RECOMMENDED_PATH[0], "登录系统");
   assert.match(P1_TRIAL_RECOMMENDED_PATH.join(" "), /打开关于系统/);
-  assert.match(P1_TRIAL_RECOMMENDED_PATH.join(" "), /确认出口出库、报关、单证状态/);
+  assert.match(P1_TRIAL_RECOMMENDED_PATH.join(" "), /成品出库数量、交付方式和待补单据/);
   assert.equal(P1_TRIAL_RECOMMENDED_PATH.at(-1), "填写试用反馈");
 });
 
@@ -55,14 +50,16 @@ test("forbidden actions protect business data and trial boundaries", () => {
 });
 
 test("feedback document links and type labels are stable", () => {
-  assert.deepEqual(P1_TRIAL_DOCUMENT_LINKS.map((item) => item.label), [
-    "P1 内部试用说明",
-    "P1 试用反馈模板",
-    "P1 反馈汇总表说明",
-    "P1 反馈问题分级规则",
-    "P1 试用前检查清单",
-  ]);
-  assert.equal(getP1TrialDocumentLink("feedback").href, "/docs/p1-feedback-template.md");
+  registerCatalogs(aboutCatalog);
+  assert.deepEqual(P1_TRIAL_GUIDES.map(doc => doc.key), ["guide", "case"]);
+  assert.match(P1_TRIAL_GUIDES[0].steps.join(" "), /手册编号.*只读账号/);
+  assert.match(P1_TRIAL_GUIDES[1].steps.join(" "), /CASE-F01-ORDER.*240 kg.*95 kg.*125 kg.*20 kg/);
+  for (const item of P1_TRIAL_GUIDES) {
+    assert.equal(getP1TrialDocumentLink(item.key), item);
+    for (const source of [item.label, ...item.steps]) {
+      for (const language of ["en", "ja"]) assert.notEqual(translateUI(source, language), source);
+    }
+  }
   assert.ok(P1_TRIAL_FEEDBACK_TYPES.includes("看不懂"));
   assert.ok(P1_TRIAL_FEEDBACK_TYPES.includes("资料归档问题"));
 });
@@ -79,8 +76,8 @@ test("priority rules use P0 to P3 trial severity labels", () => {
 test("trial summary and checklist are ready for read-only frontend entry", () => {
   const summary = buildP1TrialSummary();
   assert.equal(summary.version, P1_TRIAL_VERSION_NAME);
-  assert.match(summary.goal, /验证三元正极进料加工系统 P1 主闭环/);
-  assert.equal(summary.documents.length, 5);
+  assert.match(summary.goal, /查一本手册.*核对一笔订单/);
+  assert.equal(summary.documents.length, 2);
   assert.ok(summary.scope.includes("任务管理"));
   assert.ok(summary.forbiddenActions.length >= 8);
 

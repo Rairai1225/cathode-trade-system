@@ -1,3 +1,4 @@
+import { getShipmentCopy } from "./shipment-copy.mjs";
 import RecordDialog from "../components/RecordDialog.jsx";
 import { LedgerOptionsNotice, useLedgerOptions } from "../options/useLedgerOptions";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -293,6 +294,8 @@ function ExportBatchForm({
   tradeTermOptions,
   transportModeOptions,
 }) {
+  const formRoute = salesOrderExportRoutes.find((route) => route.id === form.salesOrderExportRouteId);
+  const domestic = ["transfer_delivery", "domestic_transfer_then_export"].includes(formRoute?.routeType);
   function update(field, value) {
     const nextForm = { ...form, [field]: value };
     if (field === "salesOrderId") {
@@ -320,7 +323,7 @@ function ExportBatchForm({
   return (
     <div className="form-grid">
       <label>
-        出口批次号
+        出货批次号
         <div className="inline-input-action">
           <input
             disabled={locked}
@@ -350,7 +353,7 @@ function ExportBatchForm({
         <SalesOrderSelect disabled={locked} salesOrders={salesOrders} value={form.salesOrderId} onChange={(value) => update("salesOrderId", value)} />
       </label>
       <label>
-        来源出口路径
+        订单交付路线
         <SalesOrderExportRouteSelect
           disabled={locked}
           routes={salesOrderExportRoutes}
@@ -360,7 +363,7 @@ function ExportBatchForm({
         />
       </label>
       <div className="field-help wide-field">
-        来源出口路径只用于追溯销售订单到出口批次的执行路径；选择路径不会自动生成出口批次，不生成库存流水，不修改手册余额。
+        选择路线后，可从这批货查到对应的订单。确认出库时才会扣减库存。
       </div>
       <label>
         买方名称
@@ -381,7 +384,7 @@ function ExportBatchForm({
         出口批次状态
         <select disabled={locked} value={form.exportStatus} onChange={(event) => update("exportStatus", event.target.value)}>
           <option value="">请选择</option>
-          <OptionList options={exportStatusOptions} />
+          <OptionList options={domestic ? exportStatusOptions.filter((option) => option.value !== "已出口" || form.exportStatus === "已出口") : exportStatusOptions} />
         </select>
       </label>
       <label>
@@ -404,7 +407,7 @@ function ExportBatchForm({
       </label>
       <label>
         实际出口日期
-        <input type="date" value={form.actualExportDate} onChange={(event) => update("actualExportDate", event.target.value)} />
+        <input disabled={domestic && !form.actualExportDate} type="date" value={form.actualExportDate} onChange={(event) => update("actualExportDate", event.target.value)} />
       </label>
       <label>
         成品出库日期
@@ -555,17 +558,17 @@ function ExportBatchTable({ actionPermissions, batches, loading, onCopy, onDelet
 
   return (
     <ResponsiveRecordTable
-      label="出口批次列表"
-      columns={["出口批次号", "买方", "来源出口路径", "目的国家/地区", "出口状态", "实际出口", "操作"]}
+      label="出货批次列表"
+      columns={["出货批次号", "买方", "订单交付路线", "目的国家/地区", "台账登记状态", "实际出库日期", "操作"]}
     >
       {batches.map((batch) => (
         <tr role="row" className={selectedId === batch.id ? "selected-row" : ""} key={batch.id}>
-          <RecordCell label="出口批次号">{batch.exportBatchNo}</RecordCell>
+          <RecordCell label="出货批次号">{batch.exportBatchNo}</RecordCell>
           <RecordCell label="买方">{display(batch.buyerName)}</RecordCell>
-          <RecordCell label="来源出口路径">{display(batch.salesOrderExportRoute?.routeNo || batch.salesOrderExportRouteNoSnapshot)}</RecordCell>
+          <RecordCell label="订单交付路线">{display(batch.salesOrderExportRoute?.routeNo || batch.salesOrderExportRouteNoSnapshot)}</RecordCell>
           <RecordCell label="目的国家/地区">{display(batch.destinationCountryOrRegion)}</RecordCell>
-          <RecordCell label="出口状态"><span className={getStatusClass(batch.exportStatus)}>{batch.exportStatus}</span></RecordCell>
-          <RecordCell label="实际出口">{formatDate(batch.actualExportDate)}</RecordCell>
+          <RecordCell label="台账登记状态"><span className={getStatusClass(batch.exportStatus)}>{batch.exportStatus}</span></RecordCell>
+          <RecordCell label="实际出库日期">{formatDate(batch.outboundDate)}</RecordCell>
           <RecordCell actions>
             <div className="table-actions">
               <button aria-haspopup="dialog" className={`link-button ${getActionButtonClassName("viewDetail")}`} onClick={() => onSelect(batch)} type="button">详情</button>
@@ -589,20 +592,21 @@ function ExportBatchTable({ actionPermissions, batches, loading, onCopy, onDelet
 function DetailGrid({ batch }) {
   return (
     <div className="detail-grid">
-      <div><span>出口批次号</span><strong>{batch.exportBatchNo}</strong></div>
+      <div><span>出货批次号</span><strong>{batch.exportBatchNo}</strong></div>
+      <div><span>交付方式</span><strong>{getShipmentCopy(batch.shipmentKind).label}</strong></div>
       <div><span>所属手册</span><strong>{getManualLabel(batch.manual)}</strong></div>
       <div><span>关联项目</span><strong>{getProjectLabel(batch.project)}</strong></div>
       <div><span>关联客户</span><strong>{getCustomerLabel(batch.customer)}</strong></div>
       <div><span>来源销售订单</span><strong>{display(batch.salesOrder?.orderNo || batch.salesOrderNoSnapshot)}</strong></div>
-      <div><span>来源出口路径</span><strong>{display(batch.salesOrderExportRoute?.routeNo || batch.salesOrderExportRouteNoSnapshot)}</strong></div>
+      <div><span>订单交付路线</span><strong>{display(batch.salesOrderExportRoute?.routeNo || batch.salesOrderExportRouteNoSnapshot)}</strong></div>
       <div><span>买方名称</span><strong>{display(batch.buyerName)}</strong></div>
       <div><span>目的国家/地区</span><strong>{display(batch.destinationCountryOrRegion)}</strong></div>
       <div><span>贸易术语</span><strong>{display(batch.tradeTerm)}</strong></div>
-      <div><span>出口状态</span><strong className={getStatusClass(batch.exportStatus)}>{batch.exportStatus}</strong></div>
+      <div><span>台账登记状态</span><strong className={getStatusClass(batch.exportStatus)}>{batch.exportStatus}</strong></div>
       <div><span>报关状态</span><strong className={getStatusClass(batch.customsDeclarationStatus)}>{batch.customsDeclarationStatus}</strong></div>
       <div><span>单证状态</span><strong className={getStatusClass(batch.documentStatus)}>{batch.documentStatus}</strong></div>
-      <div><span>计划出口日期</span><strong>{formatDate(batch.plannedExportDate)}</strong></div>
-      <div><span>实际出口日期</span><strong>{formatDate(batch.actualExportDate)}</strong></div>
+      <div><span>计划出货日期</span><strong>{formatDate(batch.plannedExportDate)}</strong></div>
+      <div><span>台账登记的出口日期</span><strong>{formatDate(batch.actualExportDate)}</strong></div>
       <div><span>成品出库日期</span><strong>{formatDate(batch.outboundDate)}</strong></div>
       <div><span>报关单号</span><strong>{display(batch.declarationNo)}</strong></div>
       <div><span>运输方式</span><strong>{display(batch.transportMode)}</strong></div>
@@ -620,12 +624,12 @@ function SalesOrderExportRouteSection({ batch }) {
     <section className="sub-panel">
       <div className="section-title-row">
         <div>
-          <h3>来源出口路径</h3>
-          <p>该区块只展示出口批次与销售订单出口路径的追溯关系，不生成库存流水，不修改手册余额。</p>
+          <h3>订单交付路线</h3>
+          <p>可在这里核对订单指定的交付路线。</p>
         </div>
       </div>
       {!route ? (
-        <div className="section-empty">该出口批次暂未关联销售订单出口路径。</div>
+        <div className="section-empty">这批货尚未关联订单交付路线。</div>
       ) : (
         <div className="detail-grid">
           <div><span>路径编号</span><strong>{display(route.routeNo)}</strong></div>
@@ -649,7 +653,7 @@ function ShippingNodeSummarySection({ summary, batchId }) {
   return (
     <section className="sub-panel">
       <div className="section-title-row">
-        <div><h3>船务节点摘要</h3><p>只读展示船务归组和计划节点，不代表出口批次已出库或已报关。</p></div>
+        <div><h3>船务节点摘要</h3><p>在这里查看运输计划。出库和报关进度请核对本批次的业务记录。</p></div>
         <button className="ghost-button compact" type="button" onClick={() => navigateTo(`shipping-nodes?exportBatchId=${encodeURIComponent(batchId)}`)}>打开船务节点台账</button>
       </div>
       <div className="detail-grid">
@@ -692,12 +696,12 @@ function ExportItemLocation({ item }) {
 
 function ExportItemCards({ batchNo, items, permissions, onEdit, onDelete }) {
   return (
-    <ul className="export-item-cards" aria-label="出口明细记录">
+    <ul className="export-item-cards" aria-label="出货明细记录">
       {items.map(item => (
         <li key={item.id}>
           <div className="export-item-heading">
             <div><span>{batchNo}</span><h4>{getProductItemLabel(item.productItem)}</h4></div>
-            <p className="export-item-quantity"><span className="export-item-quantity-label">出口数量</span>{lineQuantity(item.exportQuantity)} <small>{item.unit || "单位待核"}</small></p>
+            <p className="export-item-quantity"><span className="export-item-quantity-label">出货数量</span>{lineQuantity(item.exportQuantity)} <small>{item.unit || "单位待核"}</small></p>
           </div>
           <dl className="export-item-facts">
             <div><dt>出库地点</dt><dd><ExportItemLocation item={item} /></dd></div>
@@ -727,15 +731,15 @@ function ExportItemsSection({ actionPermissions, batchNo, items, onDelete, onEdi
     <section className="sub-panel export-line-section">
       <div className="section-title-row">
         <div>
-          <h3>出口明细</h3>
+          <h3>出货明细</h3>
           <p>{exportLockHelpText}</p>
         </div>
         {actionPermissions.createRecord ? (
-          <button className="secondary-button" onClick={onNew} type="button">新增出口明细</button>
+          <button className="secondary-button" onClick={onNew} type="button">新增出货明细</button>
         ) : null}
       </div>
       {!items.length ? (
-        <div className="section-empty">暂无出口明细</div>
+        <div className="section-empty">暂无出货明细</div>
       ) : (
         <>
           <ExportItemCards batchNo={batchNo} items={items} permissions={actionPermissions} onEdit={onEdit} onDelete={onDelete} />
@@ -743,7 +747,7 @@ function ExportItemsSection({ actionPermissions, batchNo, items, onDelete, onEdi
             <table className="data-table compact-table">
               <thead>
                 <tr>
-                  <th>出口产品</th>
+                  <th>出货产品</th>
                   <th>订单来源</th>
                   <th>数量</th>
                   <th>单位</th>
@@ -837,16 +841,16 @@ function StatusSection({ batch }) {
     <section className="sub-panel">
       <div className="section-title-row">
         <div>
-          <h3>报关/出口/单证状态</h3>
+          <h3>出货、报关与单证状态</h3>
           <p>{exportStatusSectionHelpText}</p>
         </div>
       </div>
       <div className="detail-grid">
-        <div><span>出口状态</span><strong className={getStatusClass(batch.exportStatus)}>{batch.exportStatus}</strong></div>
+        <div><span>台账登记状态</span><strong className={getStatusClass(batch.exportStatus)}>{batch.exportStatus}</strong></div>
         <div><span>报关状态</span><strong className={getStatusClass(batch.customsDeclarationStatus)}>{batch.customsDeclarationStatus}</strong></div>
         <div><span>单证状态</span><strong className={getStatusClass(batch.documentStatus)}>{batch.documentStatus}</strong></div>
         <div><span>报关单号</span><strong>{display(batch.declarationNo)}</strong></div>
-        <div><span>实际出口日期</span><strong>{formatDate(batch.actualExportDate)}</strong></div>
+        <div><span>台账登记的出口日期</span><strong>{formatDate(batch.actualExportDate)}</strong></div>
         <div><span>物流/提单/运单号</span><strong>{display(batch.logisticsNo)}</strong></div>
       </div>
     </section>
@@ -860,15 +864,15 @@ function QualitySummarySection({ summary }) {
     <section className="sub-panel">
       <div className="section-title-row">
         <div>
-          <h3>出口前质检摘要</h3>
-          <p>该摘要只用于出口前质量复核提醒，不阻断出口出库，不生成 COA，也不改变出口批次状态。</p>
+          <h3>出货前质检摘要</h3>
+          <p>确认产品是否放行。需要放行时，请由品质人员在质检台账办理。</p>
         </div>
       </div>
       <div className="detail-grid">
         <div><span>最近质检</span><strong className={quality.className}>{quality.label}</strong></div>
         <div><span>处理口径</span><strong>只读提示，不自动冻结库存，不自动阻断出库。</strong></div>
       </div>
-      {warning ? <div className="inline-warning">质检未放行，出口前需质量复核；系统不会自动阻断出口出库。</div> : null}
+      {warning ? <div className="inline-warning">产品尚未放行，请联系品质人员复核后再出货。</div> : null}
     </section>
   );
 }
@@ -904,6 +908,91 @@ const optionSources = {
   tradeTermOptions: "贸易术语",
 };
 
+function useShipmentReader() {
+  const [detail, setDetail] = useState(null);
+  const [detailReader] = useState(() => createExportDetailReader({
+    readBatch: (id) => apiRequest(`/p1/export-batches/${encodeURIComponent(id)}`),
+    readQuality: (id) => apiRequest(`/quality-inspections/summary?exportBatchId=${encodeURIComponent(id)}`),
+    readShipping: (id) => getShippingNodeSummary({ exportBatchId: id }),
+    publish: setDetail,
+  }));
+  return { detail, setDetail, detailReader };
+}
+
+function shipmentQuantityText(batch) {
+  if (!batch.exportItemCount) return "暂无明细";
+  if (batch.exportQuantitySummary == null || !batch.exportQuantityUnit) return "请按明细核对数量和单位";
+  return [formatQuantity(batch.exportQuantitySummary), batch.exportQuantityUnit].join(" ");
+}
+
+function ShipmentDetailDialog({ detail, detailReader, onClose, actions, actionPermissions = {}, onDelete, onEdit, onNew }) {
+  const selectedBatch = detail?.batch;
+  const shipmentCopy = getShipmentCopy(selectedBatch?.shipmentKind ?? detail?.target.shipmentKind);
+  const inventoryMovements = useMemo(() => collectExportInventoryMovements(selectedBatch), [selectedBatch]);
+  return (
+      <RecordDialog open={Boolean(detail)} title={shipmentCopy.title} onClose={onClose}>
+      <section className="detail-panel">
+        <div className="section-title-row">
+          <div>
+            <h3>{selectedBatch?.exportBatchNo || detail?.target.exportBatchNo}</h3>
+            <p>{shipmentCopy.note}</p>
+          </div>
+          {actions}
+        </div>
+
+        {detail?.status === "loading" && <div className="section-empty" role="status">正在加载详情...</div>}
+        {detail?.status === "error" && <div className="section-error" role="alert">
+          {detail.error} <button className="ghost-button compact" type="button" onClick={() => detailReader.refresh(detail.target)}>重试详情</button>
+        </div>}
+        {selectedBatch ? (
+          <>
+            <div className="p1-summary-grid">
+              <SummaryCard label="出货明细" value={`${selectedBatch.exportItemCount || 0} 条`} />
+              <SummaryCard label="出货数量" value={shipmentQuantityText(selectedBatch)} />
+              <SummaryCard label="台账登记状态" value={selectedBatch.exportStatus || "-"} />
+              <SummaryCard label="单证状态" value={selectedBatch.documentStatus || "-"} />
+            </div>
+            <div className="field-help">{exportBoundaryText}</div>
+            <div className="inline-warning">{exportInventoryImpactText}</div>
+            <DetailGrid batch={selectedBatch} />
+            <SalesOrderExportRouteSection batch={selectedBatch} />
+            {detail.summariesPending ? <p role="status">正在读取…</p> : <>
+              {detail.shippingFailed ? <p className="section-error" role="alert"><span>船务节点摘要加载失败</span> <button className="ghost-button compact" type="button" onClick={() => detailReader.refresh(detail.target)}>重新加载</button></p>
+                : <ShippingNodeSummarySection summary={detail.shipping} batchId={selectedBatch.id} />}
+              {detail.qualityFailed ? <p className="section-error" role="alert"><span>出货前质检摘要</span> · <span>读取失败</span> <button className="ghost-button compact" type="button" onClick={() => detailReader.refresh(detail.target)}>重新加载</button></p>
+                : <QualitySummarySection summary={detail.quality} />}
+            </>}
+            <QualityInspectionReleaseSummaryPanel contextId={selectedBatch.id} contextType="exportBatch" />
+            <InsuranceSummaryPanel contextId={selectedBatch.id} contextType="exportBatch" />
+            <ExceptionCaseSummaryPanel params={{ exportBatchId: selectedBatch.id }} />
+            <ExportItemsSection
+              batchNo={selectedBatch.exportBatchNo}
+              actionPermissions={actionPermissions}
+              items={selectedBatch.items || []}
+              onDelete={onDelete}
+              onEdit={onEdit}
+              onNew={onNew}
+            />
+            <InventoryMovementsSection movements={inventoryMovements} />
+            <StatusSection batch={selectedBatch} />
+            <NotesSection batch={selectedBatch} />
+          </>
+        ) : null}
+      </section>
+      </RecordDialog>
+  );
+}
+
+export function ShipmentSourceDialog({ id, shipmentKind, href, onClose, onOpenLedger }) {
+  const { detail, detailReader } = useShipmentReader();
+  useEffect(() => {
+    void detailReader.select({ id, shipmentKind });
+    return () => { detailReader.cancel(); };
+  }, [id, shipmentKind, detailReader]);
+  return <ShipmentDetailDialog detail={detail} detailReader={detailReader} onClose={onClose}
+    actions={<a className="link-button" href={href} onClick={onOpenLedger}>打开出货台账</a>} />;
+}
+
 export default function ExportBatchManagementPage({ initialBatchId = "" }) {
   const { options, optionError, reloadOptions } = useLedgerOptions(optionSources);
   const { manuals, projects, customers, salesOrders, salesOrderExportRoutes, productItems, exportStatusOptions, customsDeclarationStatusOptions, documentStatusOptions, transportModeOptions, tradeTermOptions } = options;
@@ -911,14 +1000,8 @@ export default function ExportBatchManagementPage({ initialBatchId = "" }) {
   const actionPermissions = getExportBatchActionPermissions(canDo);
   const [batches, setBatches] = useState([]);
   const [selectedRow, setSelectedRow] = useState(null);
-  const [detail, setDetail] = useState(null);
+  const { detail, setDetail, detailReader } = useShipmentReader();
   const selectedBatch = detail?.batch;
-  const [detailReader] = useState(() => createExportDetailReader({
-    readBatch: (id) => apiRequest(`/p1/export-batches/${encodeURIComponent(id)}`),
-    readQuality: (id) => apiRequest(`/quality-inspections/summary?exportBatchId=${encodeURIComponent(id)}`),
-    readShipping: (id) => getShippingNodeSummary({ exportBatchId: id }),
-    publish: setDetail,
-  }));
   const listRequest = useRef(0);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -945,7 +1028,6 @@ export default function ExportBatchManagementPage({ initialBatchId = "" }) {
   const [formErrors, setFormErrors] = useState([]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const inventoryMovements = useMemo(() => collectExportInventoryMovements(selectedBatch), [selectedBatch]);
 
   function updateFilter(field, value) {
     setFilters((current) => ({ ...current, [field]: value }));
@@ -1060,7 +1142,7 @@ export default function ExportBatchManagementPage({ initialBatchId = "" }) {
     const actionPermissionByType = {
       confirmOutbound: actionPermissions.confirmExportOutbound,
       confirmDeclared: actionPermissions.confirmExportDeclared,
-      confirmExported: actionPermissions.confirmExported,
+      confirmExported: actionPermissions.confirmExported && selectedBatch.shipmentKind !== "domestic",
       updateDocuments: actionPermissions.updateExportDocuments,
       abnormalClose: actionPermissions.abnormalClose,
     };
@@ -1260,7 +1342,7 @@ export default function ExportBatchManagementPage({ initialBatchId = "" }) {
 
     if (modal.type === "item") {
       return (
-        <Modal title={modal.mode === "edit" ? "编辑出口明细" : "新增出口明细"} onClose={closeModal}>
+        <Modal title={modal.mode === "edit" ? "编辑出货明细" : "新增出货明细"} onClose={closeModal}>
           <form onSubmit={submitItemForm}>
             <ExportItemForm
               errors={formErrors}
@@ -1281,7 +1363,7 @@ export default function ExportBatchManagementPage({ initialBatchId = "" }) {
 
     if (modal.type === "confirmOutbound") {
       return (
-        <Modal title="确认出口出库并生成库存流水" onClose={closeModal}>
+        <Modal title="确认成品出库" onClose={closeModal}>
           <form className="modal-form" onSubmit={submitActionForm}>
             <OutboundQualityReview key={modal.batch.id} batch={modal.batch} />
             <div className="field-help">确认后，系统按尚未出库的明细扣减库存、重算手册余额并锁定已过账的数量及地点。重复确认不会重复记账。</div>
@@ -1302,7 +1384,7 @@ export default function ExportBatchManagementPage({ initialBatchId = "" }) {
             {formErrors.length ? <div className="form-error">{formErrors.join("；")}</div> : null}
             <div className="modal-actions">
               <button className="ghost-button" onClick={closeModal} type="button">取消</button>
-              <button className={`primary-button ${getActionButtonClassName("confirmExportOutbound")}`} type="submit">确认出口出库并生成库存流水</button>
+              <button className={`primary-button ${getActionButtonClassName("confirmExportOutbound")}`} type="submit">确认成品出库</button>
             </div>
           </form>
         </Modal>
@@ -1453,7 +1535,7 @@ export default function ExportBatchManagementPage({ initialBatchId = "" }) {
       <LedgerOptionsNotice error={optionError} onRetry={reloadOptions} />
 
       <section className="filter-panel">
-        {initialBatchId && <div className="section-title-row"><strong>当前关联出口批次{selectedRow ? ` · ${selectedRow.exportBatchNo}` : ""}</strong><button className="ghost-button compact" type="button" onClick={() => navigateTo("p1-export-batches")}>查看全部批次</button></div>}
+        {initialBatchId && <div className="section-title-row"><strong>当前关联出货批次{selectedRow ? ` · ${selectedRow.exportBatchNo}` : ""}</strong><button className="ghost-button compact" type="button" onClick={() => navigateTo("p1-export-batches")}>查看全部批次</button></div>}
         <form className="filter-form" onSubmit={handleSearch}>
           <label>
             关键词
@@ -1551,11 +1633,11 @@ export default function ExportBatchManagementPage({ initialBatchId = "" }) {
       <section className="list-panel">
         <div className="section-title-row">
           <div>
-            <h2>出口批次列表</h2>
-            <p>维护出口批次主单，关键确认动作请进入详情区操作。</p>
+            <h2>出货批次列表</h2>
+            <p>打开一批货可查看交付方式、出库记录和待补单证。</p>
           </div>
           {actionPermissions.createRecord ? (
-            <button className={`primary-button ${getActionButtonClassName("createRecord")}`} onClick={() => openBatchModal("new")} type="button">新增出口批次</button>
+            <button className={`primary-button ${getActionButtonClassName("createRecord")}`} onClick={() => openBatchModal("new")} type="button">新增出货批次</button>
           ) : null}
         </div>
         <ExportBatchTable
@@ -1575,77 +1657,33 @@ export default function ExportBatchManagementPage({ initialBatchId = "" }) {
         </div>
       </section>
 
-      <RecordDialog open={Boolean(detail)} title="出口批次详情" onClose={closeDetail}>
-      <section className="detail-panel">
-        <div className="section-title-row">
-          <div>
-            <h3>{detail?.target.exportBatchNo}</h3>
-            <p>确认出口出库会生成库存流水并重算手册余额；报关、出口完成和单证状态只更新业务状态。</p>
-          </div>
-          {selectedBatch ? (
+      <ShipmentDetailDialog
+        detail={detail} detailReader={detailReader} onClose={closeDetail}
+        actionPermissions={actionPermissions} onDelete={deleteItem}
+        onEdit={(item) => openItemModal("edit", item)} onNew={() => openItemModal("new")}
+        actions={selectedBatch ? (
             <div className="table-actions">
               {actionPermissions.confirmExportOutbound ? (
-                <button className={`primary-button ${getActionButtonClassName("confirmExportOutbound")}`} onClick={() => openActionModal("confirmOutbound")} type="button">确认出口出库并生成库存流水</button>
+                <button className={`primary-button ${getActionButtonClassName("confirmExportOutbound")}`} onClick={() => openActionModal("confirmOutbound")} type="button">确认成品出库</button>
               ) : null}
               {actionPermissions.confirmExportDeclared ? (
                 <button className={`secondary-button ${getActionButtonClassName("confirmExportDeclared")}`} onClick={() => openActionModal("confirmDeclared")} type="button">确认报关</button>
               ) : null}
-              {actionPermissions.confirmExported ? (
+              {actionPermissions.confirmExported && selectedBatch.shipmentKind !== "domestic" ? (
                 <button className={`secondary-button ${getActionButtonClassName("confirmExported")}`} onClick={() => openActionModal("confirmExported")} type="button">确认出口完成</button>
               ) : null}
               {actionPermissions.updateExportDocuments ? (
                 <button className={`ghost-button ${getActionButtonClassName("updateExportDocuments")}`} onClick={() => openActionModal("updateDocuments")} type="button">更新单证状态</button>
               ) : null}
               {actionPermissions.copyPreviousBatch ? (
-                <button className={`ghost-button ${getActionButtonClassName("copyPreviousBatch")}`} onClick={() => openCopyBatchModal(selectedBatch)} type="button">复制为新出口批次</button>
+                <button className={`ghost-button ${getActionButtonClassName("copyPreviousBatch")}`} onClick={() => openCopyBatchModal(selectedBatch)} type="button">复制为新出货批次</button>
               ) : null}
               {actionPermissions.abnormalClose ? (
                 <button className={`ghost-button danger ${getActionButtonClassName("abnormalClose")}`} onClick={() => openActionModal("abnormalClose")} type="button">异常关闭</button>
               ) : null}
             </div>
           ) : null}
-        </div>
-
-        {detail?.status === "loading" && <div className="section-empty" role="status">正在加载详情...</div>}
-        {detail?.status === "error" && <div className="section-error" role="alert">
-          {detail.error} <button className="ghost-button compact" type="button" onClick={() => detailReader.refresh(detail.target)}>重试详情</button>
-        </div>}
-        {selectedBatch ? (
-          <>
-            <div className="p1-summary-grid">
-              <SummaryCard label="出口明细" value={`${selectedBatch.exportItemCount || 0} 条`} />
-              <SummaryCard label="出口数量" value={formatQuantity(selectedBatch.exportQuantitySummary)} />
-              <SummaryCard label="出口状态" value={selectedBatch.exportStatus || "-"} />
-              <SummaryCard label="单证状态" value={selectedBatch.documentStatus || "-"} />
-            </div>
-            <div className="field-help">{exportBoundaryText}</div>
-            <div className="inline-warning">{exportInventoryImpactText}</div>
-            <DetailGrid batch={selectedBatch} />
-            <SalesOrderExportRouteSection batch={selectedBatch} />
-            {detail.summariesPending ? <p role="status">正在读取…</p> : <>
-              {detail.shippingFailed ? <p className="section-error" role="alert"><span>船务节点摘要加载失败</span> <button className="ghost-button compact" type="button" onClick={() => detailReader.refresh(detail.target)}>重新加载</button></p>
-                : <ShippingNodeSummarySection summary={detail.shipping} batchId={selectedBatch.id} />}
-              {detail.qualityFailed ? <p className="section-error" role="alert"><span>出口前质检摘要</span> · <span>读取失败</span> <button className="ghost-button compact" type="button" onClick={() => detailReader.refresh(detail.target)}>重新加载</button></p>
-                : <QualitySummarySection summary={detail.quality} />}
-            </>}
-            <QualityInspectionReleaseSummaryPanel contextId={selectedBatch.id} contextType="exportBatch" />
-            <InsuranceSummaryPanel contextId={selectedBatch.id} contextType="exportBatch" />
-            <ExceptionCaseSummaryPanel params={{ exportBatchId: selectedBatch.id }} />
-            <ExportItemsSection
-              batchNo={selectedBatch.exportBatchNo}
-              actionPermissions={actionPermissions}
-              items={selectedBatch.items || []}
-              onDelete={deleteItem}
-              onEdit={(item) => openItemModal("edit", item)}
-              onNew={() => openItemModal("new")}
-            />
-            <InventoryMovementsSection movements={inventoryMovements} />
-            <StatusSection batch={selectedBatch} />
-            <NotesSection batch={selectedBatch} />
-          </>
-        ) : null}
-      </section>
-      </RecordDialog>
+      />
 
       {renderModal()}
     </section>

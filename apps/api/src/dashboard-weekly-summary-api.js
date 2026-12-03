@@ -141,15 +141,15 @@ function maybeMine(where, scope, filters) {
 function buildWeeklyHeadline(metrics = {}) {
   const values = { ...ZERO_METRICS, ...metrics };
   if (values.alertHighCount > 0) {
-    return `本周保税闭环已形成关键节点记录，当前存在 ${values.alertHighCount} 条高风险预警，建议优先复核数量倒挂和资料状态。`;
+    return `当前有 ${values.alertHighCount} 条高风险预警。请打开提醒，核对对应的手册、数量和单据。`;
   }
   if (values.overdueTaskCount > 0) {
-    return `本周业务链路持续推进，当前存在 ${values.overdueTaskCount} 项逾期任务，建议责任部门优先处理。`;
+    return `有 ${values.overdueTaskCount} 项逾期任务，请负责人查看待办并更新处理进展。`;
   }
   if (values.exportOutboundConfirmedCount > 0) {
-    return "本周已发生出口出库确认，建议同步核对库存流水、手册余额和单证状态。";
+    return "本周已确认成品出库，请核对库存流水、手册余额和交付资料。";
   }
-  return "本周保税闭环运行平稳，暂无高风险预警，建议持续维护资料和库存流水。";
+  return "当前没有高风险预警。可继续核对手册余额和库存流水。";
 }
 
 function pushMetricItem(items, metricKey, metrics, title, description, level = "低") {
@@ -204,7 +204,7 @@ function buildPendingItems(metrics) {
 
 function buildRiskSummary(metrics) {
   const items = [];
-  pushMetricItem(items, "alertTotalCount", metrics, "倒挂预警总数", "当前规则型倒挂预警数量。", "中");
+  pushMetricItem(items, "alertTotalCount", metrics, "业务异常提醒总数", "当前所有业务异常提醒的数量。", "中");
   pushMetricItem(items, "alertHighCount", metrics, "高风险预警", "当前需要优先复核的高风险预警。", "高");
   pushMetricItem(items, "negativeBalanceCount", metrics, "手册余额为负", "存在手册余额或当前库存为负的物料。", "高");
   pushMetricItem(items, "overConsumptionCount", metrics, "数量倒挂", "减少方向流水累计大于增加方向流水。", "高");
@@ -221,7 +221,7 @@ function buildRiskSummary(metrics) {
 function buildNextActions(roleView, metrics) {
   const values = { ...ZERO_METRICS, ...metrics };
   const base = [];
-  if (values.alertHighCount > 0) base.push({ key: "review-high-alerts", title: "复核高风险预警", description: "请关务优先复核高风险倒挂预警。", level: "高" });
+  if (values.alertHighCount > 0) base.push({ key: "review-high-alerts", title: "复核高风险预警", description: "请关务优先核对高风险预警涉及的业务记录。", level: "高" });
   if (values.overdueTaskCount > 0) base.push({ key: "handle-overdue-tasks", title: "处理逾期任务", description: "请责任人处理逾期任务和未关闭风险。", level: "高" });
   if (values.bottleneckOverdueCount > 0) base.push({ key: "handle-overdue-bottlenecks", title: "处理逾期卡点", description: "请责任部门优先处理卡点管理中的逾期事项。", level: "高" });
   if (values.bottleneckUnclearOwnerCount > 0) base.push({ key: "assign-bottleneck-owners", title: "明确卡点责任人", description: "请试用组织人或管理人员补齐责任不清事项的责任部门和责任人。", level: "中" });
@@ -233,7 +233,7 @@ function buildNextActions(roleView, metrics) {
   const roleActions = {
     management: { key: "management-focus", title: "管理层关注卡点", description: "请管理人员关注高风险预警、逾期任务和跨部门卡点。", level: "中" },
     business: { key: "business-focus", title: "业务跟进出货节奏", description: "请业务跟进出口批次、客户沟通和单证状态。", level: "中" },
-    customs: { key: "customs-focus", title: "关务复核合规资料", description: "请关务复核手册、单耗、报关状态和倒挂预警。", level: "中" },
+    customs: { key: "customs-focus", title: "关务复核合规资料", description: "请关务复核手册、单耗、报关状态和业务异常提醒。", level: "中" },
     warehouse: { key: "warehouse-focus", title: "仓库核对库存流水", description: "请仓库核对已生成库存流水的出入库记录和库存地点。", level: "中" },
     production: { key: "production-focus", title: "生产/工艺补充损耗", description: "请生产/工艺补充损耗说明，并复核生产投入产出差异。", level: "中" },
     default: { key: "default-focus", title: "持续维护主闭环", description: "请相关责任人持续维护资料、库存流水和业务状态。", level: "低" },

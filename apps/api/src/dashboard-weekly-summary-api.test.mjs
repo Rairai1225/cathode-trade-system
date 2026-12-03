@@ -51,8 +51,8 @@ test("role view is inferred from current user role", () => {
 test("headline prioritizes high alerts, overdue tasks, export outbound and stable state", () => {
   assert.match(buildWeeklyHeadline({ alertHighCount: 2, overdueTaskCount: 0, exportOutboundConfirmedCount: 0 }), /2 条高风险预警/);
   assert.match(buildWeeklyHeadline({ alertHighCount: 0, overdueTaskCount: 3, exportOutboundConfirmedCount: 0 }), /3 项逾期任务/);
-  assert.match(buildWeeklyHeadline({ alertHighCount: 0, overdueTaskCount: 0, exportOutboundConfirmedCount: 1 }), /出口出库确认/);
-  assert.match(buildWeeklyHeadline({ alertHighCount: 0, overdueTaskCount: 0, exportOutboundConfirmedCount: 0 }), /运行平稳/);
+  assert.match(buildWeeklyHeadline({ alertHighCount: 0, overdueTaskCount: 0, exportOutboundConfirmedCount: 1 }), /已确认成品出库/);
+  assert.match(buildWeeklyHeadline({ alertHighCount: 0, overdueTaskCount: 0, exportOutboundConfirmedCount: 0 }), /没有高风险预警/);
 });
 
 test("weekly summary payload keeps complete structure for empty metrics", () => {

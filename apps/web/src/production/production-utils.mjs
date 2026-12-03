@@ -32,7 +32,7 @@ function positiveError(value, label) {
 }
 
 export const productionBoundaryText =
-  "当前生产投入产出页面不接 ERP/MES，不做生产设备报工、财务成本核算、自动单耗倒算；出口批次和倒挂预警由独立页面处理。";
+  "当前生产投入产出页面不接 ERP/MES，不做生产设备报工、财务成本核算、自动单耗倒算；出口批次和业务异常提醒由独立页面处理。";
 
 export const productionActionHelpText = {
   confirmProcess: "工艺确认只记录工艺复核状态、确认人和确认时间，不生成库存流水，也不重算手册余额。",

@@ -9,7 +9,7 @@ export const BOTTLENECK_SOURCE_MODULE_LABELS = {
   outsourcing: "外发加工",
   production: "生产投入产出",
   export: "出口批次",
-  alert: "倒挂预警",
+  alert: "业务异常提醒",
   task: "任务管理",
   risk: "风险事项",
 };

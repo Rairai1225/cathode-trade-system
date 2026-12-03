@@ -99,21 +99,34 @@ jobs:
             await expect(page.getByRole('heading', { name: 'CASE-F01', exact: true })).toBeVisible();
             await page.locator('.supervision-controls').getByRole('button', { name: '海关资料包', exact: true }).click();
             const missing = page.getByRole('listitem').filter({ hasText: 'CASE-F01-DEL-B 尚未关联' });
-            const ticket = missing.getByRole('link', { name: '查看该出口票', exact: true }).first();
+            const ticket = missing.getByRole('link', { name: '查看该境内交付单', exact: true }).first();
             await expect(ticket).toBeVisible();
             const batchId = new URLSearchParams((await ticket.getAttribute('href')).split('?')[1]).get('exportBatchId');
             expect(batchId).toBeTruthy();
             const detailUrl = api + '/p1/export-batches/' + encodeURIComponent(batchId);
             const loaded = page.waitForResponse(r => r.url() === detailUrl && r.request().method() === 'GET');
+            const origin = page.url();
             await ticket.click();
             const { data: batch } = await (await loaded).json();
             expect(batch.exportBatchNo).toBe('CASE-F01-DEL-B');
             expect(batch.manualId).toBe('case-f01-manual');
+            expect(batch.shipmentKind).toBe('domestic');
             expect(batch.documentStatus).toBe('待准备');
             expect(batch.items).toHaveLength(1);
             expect(batch.items[0].unit).toBe('kg');
             expect(Number(batch.items[0].exportQuantity)).toBe(125);
-            await expect(page.getByRole('dialog')).toContainText('CASE-F01-DEL-B');
+            await expect(page.getByRole('dialog', { name: '境内交付单详情' })).toContainText('CASE-F01-DEL-B');
+            await expect(page).toHaveURL(origin);
+            await page.keyboard.press('Escape');
+            await expect(ticket).toBeFocused();
+            await expect(page).toHaveURL(origin);
+            await ticket.click();
+            const sourceDialog = page.getByRole('dialog', { name: '境内交付单详情' });
+            await sourceDialog.getByRole('button', { name: '关闭', exact: true }).click();
+            await expect(ticket).toBeFocused();
+            const href = await ticket.getAttribute('href');
+            await page.goto(web + '/' + href);
+            await expect(page.getByRole('dialog', { name: '境内交付单详情' })).toContainText('CASE-F01-DEL-B');
             const denied = await page.request.patch(detailUrl, {
               headers: { Authorization: 'Bearer ' + viewer.token },
               data: {},

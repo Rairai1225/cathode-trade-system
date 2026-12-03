@@ -6,8 +6,10 @@ const { buildAlertsFromData, loadAlertData } = require("./p1-alerts-api");
 const { buildBottleneckPayload, loadBottleneckData } = require("./bottleneck-api");
 const { loadCustomsPackageData, serializeManualProject } = require("./customs-package-api");
 
+const { isCompanyExportComplete } = require("./shipment-kind");
+
 const MANUAL_TIMELINE_BOUNDARY_NOTE =
-  "手册全链路时间线为内部过程复盘视图，基于系统已有手册、资料、单耗、进口、库存流水、外发、生产、出口、倒挂预警、卡点、任务和风险记录生成。该页面只做只读汇总和来源跳转，不自动修改业务数据，不自动重算手册余额，不自动冲正库存流水，不自动生成任务或风险，不自动生成正式资料，不自动提交海关，也不代表海关正式认定。倒挂预警和卡点为当前规则型计算结果，不代表历史预警快照或绩效考核结论。";
+  "手册全链路时间线为内部过程复盘视图，基于系统已有手册、资料、单耗、进口、库存流水、外发、生产、出口、业务异常提醒、卡点、任务和风险记录生成。该页面只做只读汇总和来源跳转，不自动修改业务数据，不自动重算手册余额，不自动冲正库存流水，不自动生成任务或风险，不自动生成正式资料，不自动提交海关，也不代表海关正式认定。业务异常提醒和卡点为当前规则型计算结果，不代表历史预警快照或绩效考核结论。";
 
 const SOURCE_MODULES = [
   "manual",
@@ -763,7 +765,7 @@ function addExportEvents(events, batches = []) {
       sourceCode: item.exportBatchNo,
       eventType: "created",
       eventTime: item.createdAt,
-      title: `出口批次创建：${item.exportBatchNo}`,
+      title: `登记出货批次：${item.exportBatchNo}`,
       description: `买方：${item.buyerName || "-"}；目的地：${item.destinationCountryOrRegion || "-"}`,
       department: "业务",
     });
@@ -773,8 +775,8 @@ function addExportEvents(events, batches = []) {
       sourceCode: item.exportBatchNo,
       eventType: "deadline",
       eventTime: item.plannedExportDate,
-      title: `计划出口：${item.exportBatchNo}`,
-      description: `出口状态：${item.exportStatus || "-"}`,
+      title: `计划出货：${item.exportBatchNo}`,
+      description: `登记状态：${item.exportStatus || "-"}`,
       level: item.exportStatus === "已出口" ? "normal" : "warning",
       department: "业务",
     });
@@ -785,8 +787,8 @@ function addExportEvents(events, batches = []) {
         sourceCode: item.exportBatchNo,
         eventType: "outbound",
         eventTime: item.outboundDate,
-        title: `出口出库确认：${item.exportBatchNo}`,
-        description: "确认出口出库会生成出口出库库存流水。",
+        title: `仓库确认出货：${item.exportBatchNo}`,
+        description: "仓库确认出库后，系统记录发出的产品和数量。",
         department: "仓库",
         stockLocation: item.stockLocation,
         tags: ["业务动作"],
@@ -799,14 +801,14 @@ function addExportEvents(events, batches = []) {
         sourceCode: item.exportBatchNo,
         eventType: "declared",
         eventTime: item.customsConfirmedAt || item.updatedAt || item.createdAt,
-        title: `出口确认报关：${item.exportBatchNo}`,
+        title: `关务确认报关：${item.exportBatchNo}`,
         description: `报关单号：${item.declarationNo || "-"}`,
         department: "关务",
         ownerName: item.customsConfirmedBy?.name || "",
         tags: item.customsConfirmedAt ? [] : ["当前状态推导"],
       });
     }
-    if (item.actualExportDate || item.exportStatus === "已出口") {
+    if (isCompanyExportComplete(item)) {
       appendEvent(events, {
         sourceModule: "export",
         sourceId: item.id,
@@ -826,7 +828,7 @@ function addExportEvents(events, batches = []) {
         sourceCode: item.exportBatchNo,
         eventType: "document-submitted",
         eventTime: item.updatedAt || item.actualExportDate || item.createdAt,
-        title: `出口单证状态推进：${item.exportBatchNo}`,
+        title: `更新出货单证：${item.exportBatchNo}`,
         description: `当前单证状态：${item.documentStatus}`,
         department: "关务",
         tags: ["当前状态推导"],
@@ -839,8 +841,8 @@ function addExportEvents(events, batches = []) {
         sourceCode: item.exportBatchNo,
         eventType: "abnormal-closed",
         eventTime: item.updatedAt || item.createdAt,
-        title: `出口批次异常关闭：${item.exportBatchNo}`,
-        description: item.remark || "出口批次已异常关闭。",
+        title: `出货批次异常关闭：${item.exportBatchNo}`,
+        description: item.remark || "这批出货已异常关闭。",
         level: "warning",
         department: "业务",
       });
@@ -856,7 +858,7 @@ function addAlertEvents(events, alerts = [], now = new Date()) {
       sourceCode: item.sourceNo || item.sourceId,
       eventType: item.alertLevel === "高" ? "high-risk" : "warning",
       eventTime: item.detectedAt || now,
-      title: `倒挂预警：${item.title}`,
+      title: `业务异常提醒：${item.title}`,
       description: item.description || item.alertType,
       level: item.alertLevel === "高" ? "danger" : "warning",
       department: "关务",

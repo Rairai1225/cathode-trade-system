@@ -139,6 +139,7 @@ for (const width of [1440, 390]) {
     await expect(handoff.getByRole("listitem").filter({ hasText: /返厂.*SIM-RETURN/ })).toContainText("18 kg");
     await closeEvidence(handoff);
     const assay = await openEvidence("按化验报告试算折镍量");
+    await expect(assay.locator("strong")).toHaveText("本批投料折镍量待核");
     await assay.getByLabel("本料件检测报告").selectOption("lab");
     await assay.getByLabel("镍检测项目").selectOption("nickel");
     await assay.getByLabel("报告的计量基准").selectOption("wet");
@@ -161,6 +162,39 @@ for (const width of [1440, 390]) {
     expect(failures).toEqual([]);
   });
 }
+
+for (const [language, heading, pending, verified, elementTest] of [
+  ["English", "Estimate the mass from the assay report · Nickel", "Nickel in this batch: awaiting verification", "Nickel in this batch: 3.36 kg Ni", "Nickel test item"],
+  ["日本語", "分析結果からニッケルの量を試算", "このロットに投入したニッケルの量は確認待ちです。", "このロットに投入したニッケルの量：3.36 kg Ni", "ニッケルの分析項目"],
+]) {
+  test(`${language} 化验折算标题、数量单位及返回焦点`, async ({ page }) => {
+    const failures = await openDashboard(page, true);
+    await page.goto(`${origin}/${reviewHash}`);
+    const opener = page.getByRole("button", { name: /V2.*NCM-D01/ });
+    await opener.click();
+    const parent = page.getByRole("dialog");
+    await parent.locator(".language-trigger").first().click();
+    await page.getByRole("menuitemradio", { name: language, exact: true }).click();
+    const trigger = parent.locator("summary").filter({ hasText: heading });
+    await trigger.click();
+    const assay = page.getByRole("dialog", { name: heading, exact: true });
+    await expect(assay.getByRole("heading", { name: heading, exact: true })).toBeVisible();
+    const selects = assay.getByRole("combobox");
+    await expect(assay.locator("strong")).toHaveText(pending);
+    await selects.nth(0).selectOption("lab");
+    await assay.getByRole("combobox", { name: elementTest, exact: true }).selectOption("nickel");
+    await selects.nth(2).selectOption("wet");
+    const confirmation = assay.getByRole("checkbox", { name: language === "English" ? /^Nickel: I checked/ : /^ニッケルの分析項目、/ });
+    await confirmation.check();
+    await expect(assay.locator("strong")).toHaveText(verified);
+    await page.keyboard.press("Escape");
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(opener).toBeFocused();
+    expect(failures).toEqual([]);
+  });
+}
+
 const dialogLabels = [
   { language: "简体中文", details: "详情", title: "外发加工单详情", close: "关闭" },
   { language: "English", details: "Details", title: "Subcontract order details", close: "Close" },
@@ -171,6 +205,7 @@ for (const { language, details, title, close } of dialogLabels) {
   for (const width of [1440, 390]) {
     test(`${language} ${width}px 外发单首次打开只显示详情，领料来源按层返回原位置`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ reducedMotion: width === 390 ? "reduce" : "no-preference" });
       const failures = await openDashboard(page, true);
       await page.goto(`${origin}/#/p1-outsourcing-orders`);
       await page.locator(".language-trigger").first().click();
@@ -178,11 +213,20 @@ for (const { language, details, title, close } of dialogLabels) {
 
       const opener = page.getByRole("button", { name: details, exact: true });
       await opener.scrollIntoViewIfNeeded();
-      const position = (locator) => locator.evaluate((node) => {
+      const position = locator => locator.evaluate(node => {
         const { x, y } = node.getBoundingClientRect();
-        return { x: Math.round(x), y: Math.round(y) };
+        const scroll = [];
+        for (let parent = node.parentElement; parent; parent = parent.parentElement) {
+          if (parent.scrollHeight > parent.clientHeight || parent.scrollWidth > parent.clientWidth) {
+            scroll.push([parent.scrollLeft, parent.scrollTop]);
+          }
+        }
+        return { x, y, scroll };
       });
       const listPosition = await position(opener);
+      await opener.hover();
+      await expect(opener).toHaveCSS("transform", "none");
+      await expect.poll(() => position(opener)).toEqual(listPosition);
       await opener.click();
 
       const parent = page.getByRole("dialog", { name: title, exact: true });
@@ -209,6 +253,8 @@ for (const { language, details, title, close } of dialogLabels) {
       await closeDialog(parent);
       await expect(dialogs).toHaveCount(0);
       await expect(opener).toBeFocused();
+      await expect(opener).toHaveCSS("transform", "none");
+      if (width === 1440) await expect(opener).toHaveCSS("outline-style", "solid");
       await expect.poll(() => position(opener)).toEqual(listPosition);
       expect(failures).toEqual([]);
     });

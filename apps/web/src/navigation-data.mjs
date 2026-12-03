@@ -18,7 +18,7 @@ export const menuSections = [
   },
   {
     label: "业务主线",
-    description: "围绕进料加工主链路组织业务入口：客户项目、销售订单、采购测算、进口采购、进口、手册、外发、生产、质检和出口。",
+    description: "按订单查看采购、进口、外发加工、生产、质检和成品交付记录。",
     collapsible: true,
     items: [
       { key: "p1-flow-navigation", label: "保税流程导航", api: "/dashboard/p1-summary", permission: "page.p1-flow-navigation" },
@@ -64,10 +64,10 @@ export const menuSections = [
   },
   {
     label: "风险与协同",
-    description: "集中处理倒挂预警、卡点、异常处置、任务和风险。",
+    description: "查看哪些业务需要核对、哪一步遇到问题，以及由谁跟进。",
     collapsible: true,
     items: [
-      { key: "p1-alerts", label: "倒挂预警", api: "/p1/alerts", permission: "page.p1-alerts" },
+      { key: "p1-alerts", label: "业务异常提醒", api: "/p1/alerts", permission: "page.p1-alerts" },
       { key: "bottlenecks", label: "卡点管理", api: "/p1/bottlenecks", permission: "page.bottlenecks" },
       { key: "exception-cases", label: "异常处置", api: "/exception-cases", permission: "page.exception-cases" },
       { key: "tasks", label: "任务管理", api: "/tasks", permission: "page.tasks" },

@@ -44,7 +44,7 @@
         <text class="demo-step__summary">{{ui.t('{0} · {1}', lang, item.platformLabel, item.implementationStatus)}}</text>
         <text class="demo-step__summary">{{ui.t(item.summary, lang)}}</text>
         <text class="demo-step__focus">{{ui.t('演示重点：{0}', lang, item.leaderFocus)}}</text>
-        <text class="demo-step__focus">{{ui.t('当前边界：{0}', lang, item.truthBoundary)}}</text>
+        <text class="demo-step__focus">{{ui.t('演示说明：{0}', lang, item.truthBoundary)}}</text>
       </view>
     </view>
   </view>

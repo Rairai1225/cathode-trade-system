@@ -1,26 +1,15 @@
 export const SYSTEM_NAME = "三元正极进料加工系统";
-export const SYSTEM_SUBTITLE = "三元正极材料的手册、库存与批次追溯";
+export const SYSTEM_SUBTITLE = "面向电池正极材料等化工企业，按订单管理进口原料、加工和交付。";
 export const SHORT_SYSTEM_NAME = "三元正极进料加工系统";
-export const BRANDING_VERSION = "本地作品集演示版";
-export const CONTRIBUTION_TEXT = "演示范围：手册、库存、工艺与追溯";
-export const COLLABORATION_TEXT = "适用角色：业务、关务、仓库及生产人员";
+export const BRANDING_VERSION = "公开演示版";
+export const CONTRIBUTION_TEXT = "公开版中的订单、工厂和数量都是虚构的。";
+export const COLLABORATION_TEXT = "采购、仓库、生产、质量和关务人员可以按订单或批次查询记录。";
 
 export const SYSTEM_CAPABILITIES = [
-  "保税流程导航",
-  "P1 主闭环",
-  "手册余额",
-  "进口批次",
-  "库存流水",
-  "外发加工",
-  "生产投入产出",
-  "出口批次",
-  "倒挂预警",
-  "Dashboard 本周总结",
-  "领导驾驶舱",
-  "资料库 / 附件中心",
-  "海关资料包",
-  "关于系统",
-  "任务和风险闭环",
+  "核对进口原料的到货量和库存",
+  "核对发往合作工厂的原料和收回的前驱体",
+  "查看每批成品的原料用量和质检结果",
+  "查询成品交付情况和待补的海关资料",
 ];
 
 export const BRANDING_FORBIDDEN_PHRASES = [
@@ -38,9 +27,9 @@ export const SYSTEM_ABOUT_CONTENT = {
   subtitle: SYSTEM_SUBTITLE,
   version: BRANDING_VERSION,
   positioning:
-    "面向新能源三元正极材料进料加工业务的内部协同管理平台，用于支持手册备案、保税进口、外发加工、生产投入产出、出口批次、库存流水、手册余额、倒挂预警、任务风险和资料台账管理。",
+    "这套系统适合开展加工贸易的化工企业，尤其适合三元锂电池正极材料生产企业。进料加工是指企业自行采购进口原料，再加工成供出口的产品。",
   goal:
-    "将进料加工业务中的手册、进口、外发、生产、出口、库存流水、手册余额、倒挂预警、任务风险和资料台账形成统一协同视图，减少人工重复整理和信息断点。",
+    "例如，把硫酸镍、硫酸钴送到合作工厂，制成前驱体（生产正极材料的中间品）。前驱体运回后，与氢氧化锂混合、烧结，制成正极材料。",
   contribution: CONTRIBUTION_TEXT,
   collaboration: COLLABORATION_TEXT,
 };
@@ -54,11 +43,11 @@ export function getContributionText() {
 }
 
 export function getBrandingBoundaryText() {
-  return "本系统为内部管理工具，不代表海关正式认定，不自动完成海关申报，不自动生成财税结论，不代表财务或税务结论，不自动修改业务事实。涉及正式申报、核销、补税、单证和合规判断时，仍需关务、财务、业务和管理人员结合原始资料人工复核。";
+  return "系统可帮助关务人员整理和核对资料。正式申报、手册核销和税务处理仍由相关人员根据原始单据办理。";
 }
 
 export function getBrandingIntroText() {
-  return "围绕进口、外发、生产、出口、倒挂预警和任务风险闭环，沉淀进料加工业务的数量、资料和流程追溯能力。";
+  return SYSTEM_ABOUT_CONTENT.positioning;
 }
 
 export function buildAboutSystemContent() {

@@ -165,16 +165,16 @@ function PlaceholderPage({ item }) {
   return (
     <section className="placeholder-page">
       <div className="page-heading">
-        <p className="eyebrow">{isPlanning ? "后续规划" : "P0 模块"}</p>
+        <p className="eyebrow">{isPlanning ? "后续规划" : "业务功能"}</p>
         <h2>{item.label}</h2>
       </div>
       <div className="module-surface">
         <div>
-          <strong>{isPlanning ? "当前仅供管理员查看路线图" : "待接入"}</strong>
+          <strong>{isPlanning ? "功能规划" : "功能准备中"}</strong>
           <p>
             {isPlanning
-              ? "该入口尚未进入当前 RC2 smoke 范围，不对普通角色展示，也不会触发业务写入。"
-              : `对应接口：${item.api}`}
+              ? "这项功能仍在规划中，目前仅管理员可以查看。"
+              : "这个页面暂未开放办理业务。"}
           </p>
         </div>
       </div>
@@ -218,8 +218,6 @@ function AppShell({ access, currentRoute, onLogout }) {
   const linkedManualId = getRouteSearchParams(currentRoute).get("manualId") || "";
   const labelPrintRecordDetailId = parseLabelPrintRecordDetailId(currentRoute);
   const [aboutOpen, setAboutOpen] = useState(false);
-  const aboutTriggerRef = useRef(null);
-  const aboutDialogRef = useRef(null);
   const workspaceRef = useRef(null);
   const contentRef = useRef(null);
   useEffect(() => manageBusinessDialogFocus(contentRef.current), []);
@@ -235,28 +233,7 @@ function AppShell({ access, currentRoute, onLogout }) {
     onNavigate: navigateTo,
   });
   const currentPageTitle = canViewCurrentRoute ? currentItem.label : "无权限访问";
-  useEffect(() => {
-    if (!aboutOpen) return undefined;
-    const dialogRoot = aboutDialogRef.current;
-    const closeButton = dialogRoot?.querySelector("button");
-    const opener = aboutTriggerRef.current;
-    closeButton?.focus();
-    function handleDialogKey(event) {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setAboutOpen(false);
-      } else if (event.key === "Tab") {
-        // The information dialog has one interactive control.
-        event.preventDefault();
-        closeButton?.focus();
-      }
-    }
-    dialogRoot?.addEventListener("keydown", handleDialogKey);
-    return () => {
-      dialogRoot?.removeEventListener("keydown", handleDialogKey);
-      opener?.focus({ preventScroll: true });
-    };
-  }, [aboutOpen]);
+
 
   return (
     <div className="app-shell global-navigation-shell">
@@ -295,7 +272,7 @@ function AppShell({ access, currentRoute, onLogout }) {
               <span className="workspace-user-copy"><strong>{user.name || "当前用户"}</strong><small>{normalizedAccess.role?.name || user.role || "未分配角色"}</small></span>
             </span>
             <LanguageMenu />
-            <button aria-label="关于系统" title="关于系统" className="workspace-tool" onClick={() => setAboutOpen(true)} ref={aboutTriggerRef} type="button">
+            <button aria-label="关于系统" title="关于系统" className="workspace-tool" aria-haspopup="dialog" aria-expanded={aboutOpen} onClick={event => { event.currentTarget.focus({ preventScroll: true }); setAboutOpen(true); }} type="button">
               <CircleHelp aria-hidden="true" size={18} strokeWidth={1.7} />
             </button>
             <button aria-label="退出" title="退出" className="workspace-tool" onClick={onLogout} type="button">
@@ -447,9 +424,9 @@ function AppShell({ access, currentRoute, onLogout }) {
           ) : null}
             </>
           ) : null}
+          {aboutOpen && <AboutSystemModal onClose={() => setAboutOpen(false)} />}
         </main>
       </div>
-      {aboutOpen ? <div ref={aboutDialogRef}><AboutSystemModal onClose={() => setAboutOpen(false)} /></div> : null}
     </div>
   );
 }

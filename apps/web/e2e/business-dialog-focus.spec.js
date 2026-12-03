@@ -9,7 +9,8 @@ test("nested business dialogs trap keyboard focus and restore the exact opener",
   await page.route(base + "/focus.mjs", (route) => route.fulfill({ path: source, contentType: "text/javascript" }));
   await page.route(base + "/", (route) => route.fulfill({ contentType: "text/html; charset=utf-8", body: `
     <meta charset="utf-8">
-    <main tabindex="-1"><button id="launch">打开单据</button></main>
+    <header><button id="launch" aria-haspopup="dialog">打开单据</button></header>
+    <main tabindex="-1"><button id="background">筛选记录</button></main>
     <script type="module">
       import { manageBusinessDialogFocus } from "./focus.mjs";
       const main = document.querySelector("main");
@@ -34,6 +35,8 @@ test("nested business dialogs trap keyboard focus and restore the exact opener",
     </script>` }));
   await page.goto(base + "/");
   const launch = page.getByRole("button", { name: "打开单据" });
+  // A previous interaction inside the list must not replace a new opener in the header.
+  await page.getByRole("button", { name: "筛选记录" }).click();
   await launch.focus();
   await page.keyboard.press("Enter");
   const parent = page.getByRole("dialog", { name: "单据" });

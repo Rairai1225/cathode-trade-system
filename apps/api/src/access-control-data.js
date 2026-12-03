@@ -136,7 +136,7 @@ const PAGE_PERMISSIONS = [
   ["p1-outsourcing-orders", "外发加工"],
   ["p1-production-records", "生产投入产出"],
   ["p1-export-batches", "出口批次"],
-  ["p1-alerts", "倒挂预警"],
+  ["p1-alerts", "业务异常提醒"],
   ["bottlenecks", "卡点管理"],
   ["tasks", "任务管理"],
   ["risks", "风险事项"],

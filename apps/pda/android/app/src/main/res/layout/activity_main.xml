@@ -967,6 +967,11 @@
                 android:padding="14dp"
                 android:textColor="@color/text_secondary"
                 android:textSize="16sp" />
+            <LinearLayout
+                android:id="@+id/recentRecordRows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
         </LinearLayout>
     </ScrollView>
 
@@ -1440,14 +1445,13 @@
             android:gravity="center"
             android:orientation="vertical">
 
-            <TextView
-                android:layout_width="match_parent"
+            <Button
+                android:id="@+id/closeLabelPreviewButton"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center"
+                android:minHeight="48dp"
                 android:text="@string/full_screen_label_preview_close_hint"
-                android:textColor="@android:color/white"
-                android:textSize="16sp"
-                android:textStyle="bold" />
+                android:textAllCaps="false" />
 
             <FrameLayout
                 android:id="@+id/fullScreenLabelPreviewViewport"

@@ -18,8 +18,8 @@ test("flow steps cover the P1 bonded business chain in order", () => {
     "外发加工",
     "生产投入产出",
     "出口批次",
-    "倒挂预警",
-    "任务和风险闭环",
+    "业务异常提醒",
+    "跟进待办和风险",
   ]);
 });
 
@@ -40,9 +40,13 @@ test("production, export and alerts steps explain critical boundaries", () => {
   const exportStep = steps.find((step) => step.key === "export");
   const alerts = steps.find((step) => step.key === "alerts");
 
-  assert.match([production.notice, ...production.actions].join(" "), /工艺确认不生成库存流水/);
-  assert.match([exportStep.notice, ...exportStep.actions].join(" "), /确认出口出库.*生成.*库存流水/);
-  assert.match([alerts.notice, ...alerts.actions].join(" "), /不代表海关正式认定/);
+  assert.match([production.notice, ...production.actions].join(" "), /工艺人员确认投料和产量时，库存不变。关务确认后，系统扣减领用的物料/);
+  assert.match([exportStep.notice, ...exportStep.actions].join(" "), /出库后，系统扣减成品库存.*只更新对应状态/);
+  assert.match(alerts.notice, /原始单据核对/);
+  assert.ok(alerts.tags.includes("customsBoundary"));
+  for (const step of [production, exportStep]) {
+    assert.ok(!(step.tags.includes("createsInventory") && step.tags.includes("noInventory")));
+  }
 });
 
 test("flow step tag labels and classes are stable", () => {
@@ -72,7 +76,7 @@ test("status cards combine dashboard and alert summaries in display order", () =
     "余额异常",
     "进口待入库",
     "近 7 天流水",
-    "倒挂预警",
+    "业务异常提醒",
     "高风险预警",
   ]);
   assert.deepEqual(cards.map((card) => card.value), [2, 3, 4, 5, 1]);

@@ -13,7 +13,7 @@
       <text class="path-detail-hero__title">{{ui.t(header.title, lang)}}</text>
       <text class="path-detail-hero__status">{{ui.t(header.statusLabel, lang)}}</text>
     </view>
-    <text wx:if="{{isLoading}}" class="path-detail-hero__summary">{{ui.t('正在读取路径摘要', lang)}}</text>
+    <text wx:if="{{isLoading}}" class="path-detail-hero__summary">{{ui.t('正在读取交付记录', lang)}}</text>
   </view>
 
   <view>
@@ -25,19 +25,19 @@
       <text class="path-detail-card__counterpart">{{ui.record(path.counterpart, lang, demoCopy)}}</text>
       <view class="path-detail-card__grid">
         <view>
-          <text class="path-detail-card__label">{{ui.t('当前节点', lang)}}</text>
-          <text class="path-detail-card__value">{{ui.t(path.currentNode, lang)}}</text>
+          <text class="path-detail-card__label">{{ui.t('目前进展', lang)}}</text>
+          <text class="path-detail-card__value">{{ui.record(path.currentNode, lang, demoCopy)}}</text>
         </view>
         <view>
-          <text class="path-detail-card__label">{{ui.t('下一节点', lang)}}</text>
-          <text class="path-detail-card__value">{{ui.t(path.nextNode, lang)}}</text>
+          <text class="path-detail-card__label">{{ui.t('下一步', lang)}}</text>
+          <text class="path-detail-card__value">{{ui.record(path.nextNode, lang, demoCopy)}}</text>
         </view>
         <view>
           <text class="path-detail-card__label">{{ui.t('出口影响', lang)}}</text>
           <text class="path-detail-card__value">{{ui.t(path.exportImpact, lang)}}</text>
         </view>
         <view>
-          <text class="path-detail-card__label">{{ui.t('本周动作', lang)}}</text>
+          <text class="path-detail-card__label">{{ui.t('本周要办的事', lang)}}</text>
           <text class="path-detail-card__value">{{ui.record(path.weeklyAction, lang, demoCopy)}}</text>
         </view>
       </view>
@@ -46,7 +46,7 @@
     <view class="path-detail-node-list">
       <view wx:for="{{nodes}}" wx:key="id" class="path-detail-node path-detail-node--{{item.tone}}">
         <view class="path-detail-node__head">
-          <text class="path-detail-node__name">{{ui.t(item.nodeName, lang)}}</text>
+          <text class="path-detail-node__name">{{ui.record(item.nodeName, lang, demoCopy)}}</text>
           <text class="path-detail-node__status">{{ui.t(item.statusLabel, lang)}}</text>
         </view>
         <text class="path-detail-node__department">{{ui.t(item.departmentLabel, lang)}}</text>

@@ -38,8 +38,8 @@ export const CUSTOMS_PACKAGE_SECTIONS = [
   },
   {
     key: "export",
-    title: "出口报关资料",
-    description: "核对出口批次、出口明细、出口出库流水、报关状态、单证状态和出口报关资料台账。",
+    title: "出货资料（境内交付或直接出口）",
+    description: "按批次核对出货明细、库存记录和单证，并区分境内交付和直接出口。",
     primaryRoute: "p1-export-batches",
   },
   {
@@ -50,8 +50,8 @@ export const CUSTOMS_PACKAGE_SECTIONS = [
   },
   {
     key: "alertsRisks",
-    title: "倒挂预警和风险复核",
-    description: "核对倒挂预警、手册余额异常、库存流水异常、任务和风险处理资料。",
+    title: "业务异常提醒和风险复核",
+    description: "核对业务异常提醒、手册余额异常、库存流水异常、任务和风险处理资料。",
     primaryRoute: "p1-alerts",
   },
 ];
@@ -76,7 +76,7 @@ const RELATED_OBJECT_LABELS = {
   Consumption: "单耗",
   OutsourcingOrder: "外发加工",
   ProductionRecord: "生产投入产出",
-  ExportBatch: "出口批次",
+  ExportBatch: "出货批次",
   TaskItem: "任务",
   RiskItem: "风险事项",
   Customer: "客户",
@@ -92,13 +92,13 @@ const LINK_CONFIGS = {
   "route-templates": { label: "加工路径", route: "route-templates" },
   "p1-outsourcing-orders": { label: "外发加工", route: "p1-outsourcing-orders" },
   "p1-production-records": { label: "生产投入产出", route: "p1-production-records" },
-  "p1-export-batches": { label: "出口批次", route: "p1-export-batches" },
-  "p1-alerts": { label: "倒挂预警", route: "p1-alerts" },
+  "p1-export-batches": { label: "出货批次", route: "p1-export-batches" },
+  "p1-alerts": { label: "业务异常提醒", route: "p1-alerts" },
   "p1-manual-balances": { label: "手册余额", route: "p1-manual-balances" },
   "p1-inventory-movements": { label: "库存流水", route: "p1-inventory-movements" },
   tasks: { label: "任务管理", route: "tasks" },
   risks: { label: "风险事项", route: "risks" },
-  alerts: { label: "倒挂预警", route: "p1-alerts" },
+  alerts: { label: "业务异常提醒", route: "p1-alerts" },
 };
 
 function cleanText(value) {

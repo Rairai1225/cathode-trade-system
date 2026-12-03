@@ -1,7 +1,7 @@
 export const MANUAL_OVERVIEW_EMPTY_TEXT = "请选择一本进料加工手册后查看一页式监管视图。";
 
 export const MANUAL_OVERVIEW_BOUNDARY_NOTE =
-  "手册一页式监管视图为内部监管汇总页面，基于系统已有手册、资料、单耗、进口、库存、外发、生产、出口、倒挂预警、卡点、任务和风险记录生成。该页面只用于内部复核、领导汇报、海关沟通准备和试用反馈。不代表海关正式认定，不自动生成正式资料，不自动提交海关，不自动修改业务数据，不自动冲正库存流水，也不代表财务、税务或绩效考核结论。";
+  "手册一页式监管视图为内部监管汇总页面，基于系统已有手册、资料、单耗、进口、库存、外发、生产、出口、业务异常提醒、卡点、任务和风险记录生成。该页面只用于内部复核、领导汇报、海关沟通准备和试用反馈。不代表海关正式认定，不自动生成正式资料，不自动提交海关，不自动修改业务数据，不自动冲正库存流水，也不代表财务、税务或绩效考核结论。";
 
 export const MANUAL_OVERVIEW_SECTIONS = [
   { key: "manualBase", title: "手册基础信息", route: "manuals" },
@@ -12,8 +12,8 @@ export const MANUAL_OVERVIEW_SECTIONS = [
   { key: "import", title: "进口情况", route: "p1-import-batches" },
   { key: "outsourcing", title: "外发加工情况", route: "p1-outsourcing-orders" },
   { key: "production", title: "生产投入产出情况", route: "p1-production-records" },
-  { key: "export", title: "出口批次情况", route: "p1-export-batches" },
-  { key: "alertsBottlenecks", title: "倒挂预警和卡点", route: "p1-alerts" },
+  { key: "export", title: "出货批次情况", route: "p1-export-batches" },
+  { key: "alertsBottlenecks", title: "业务异常提醒和卡点", route: "p1-alerts" },
   { key: "tasksRisks", title: "任务和风险闭环", route: "tasks" },
 ];
 
@@ -42,8 +42,8 @@ const LINK_CONFIGS = {
   "p1-import-batches": { label: "进口批次", route: "p1-import-batches" },
   "p1-outsourcing-orders": { label: "外发加工", route: "p1-outsourcing-orders" },
   "p1-production-records": { label: "生产投入产出", route: "p1-production-records" },
-  "p1-export-batches": { label: "出口批次", route: "p1-export-batches" },
-  "p1-alerts": { label: "倒挂预警", route: "p1-alerts" },
+  "p1-export-batches": { label: "出货批次", route: "p1-export-batches" },
+  "p1-alerts": { label: "业务异常提醒", route: "p1-alerts" },
   bottlenecks: { label: "卡点管理", route: "bottlenecks" },
   tasks: { label: "任务管理", route: "tasks" },
   risks: { label: "风险事项", route: "risks" },
@@ -136,7 +136,7 @@ export function buildManualOverviewSummaryCards(summary) {
     metric("documentCompletionRate", "资料完成率", "%"),
     metric("customsPackageCompletenessPercent", "海关资料包完整度", "%"),
     metric("negativeBalanceCount", "余额异常", "", "danger"),
-    metric("alertTotalCount", "倒挂预警", "", "danger", "highAlertCount"),
+    metric("alertTotalCount", "业务异常提醒", "", "danger", "highAlertCount"),
     metric("bottleneckTotalCount", "卡点总数", "", "warning"),
     metric("overdueBottleneckCount", "逾期卡点", "", "danger"),
     metric("openTaskCount", "未完成任务"),

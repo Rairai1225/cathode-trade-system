@@ -28,7 +28,7 @@ function buildDemoSteps() {
       summary: '查看 NCM-D01 项目、订单、手册和业务记录。',
       leaderFocus: '先了解业务对象和当前进展。',
       implementationStatus: '已实现并可演示',
-      truthBoundary: '网页端有稳定页面和接口，但尚未与小程序演示 ID 建立正式映射。',
+      truthBoundary: '网页和小程序各用自己的示例订单，同一笔订单暂时不能在两处对照查看。',
       route: '',
       navigationType: null,
       actionLabel: '',
@@ -38,11 +38,11 @@ function buildDemoSteps() {
       id: 'label-record',
       stepNo: 2,
       platformLabel: '标签端',
-      title: '标签身份与打印记录',
+      title: '原料标签和打印记录',
       summary: '展示 YL 原料标签示例和打印记录。',
       leaderFocus: '说明现场物料身份和打印留痕能力。',
       implementationStatus: '已实现并可演示',
-      truthBoundary: '示例限定为 YL 原料标签。NCM-D01 成品标签未联调。',
+      truthBoundary: '此处展示 YL 原料标签。NCM-D01 成品标签尚未与该演示连接。',
       route: '',
       navigationType: null,
       actionLabel: '',
@@ -53,10 +53,10 @@ function buildDemoSteps() {
       stepNo: 3,
       platformLabel: 'PDA',
       title: '现场查询与记录',
-      summary: '展示查询、扫码事实和工作请求记录。',
+      summary: '查看手持机上的扫码记录和作业申请。',
       leaderFocus: '说明现场记录如何回到系统中留痕。',
       implementationStatus: '已实现并可演示',
-      truthBoundary: 'PDA 可独立提交事实和请求，默认演示不执行库存变更。',
+      truthBoundary: '有登记权限时，可在手持机上保存扫码记录和提交作业申请。扫码记录本身不会增减库存。',
       route: '',
       navigationType: null,
       actionLabel: '',
@@ -67,10 +67,10 @@ function buildDemoSteps() {
       stepNo: 4,
       platformLabel: '网页端',
       title: '标签与现场记录追溯',
-      summary: '查看标签、扫码事件和 PDA 工作请求。',
+      summary: '在网页上查看标签、扫码记录和手持机作业申请。',
       leaderFocus: '确认现场事实已有网页端查看入口。',
       implementationStatus: '已实现并可演示',
-      truthBoundary: '现有记录可独立查看，与 NCM-D01 小程序场景的同对象聚合待联调。',
+      truthBoundary: '网页上可以分别查看标签和扫码记录。小程序目前还不能按同一批材料把这些记录放在一起查看。',
       route: '',
       navigationType: null,
       actionLabel: '',
@@ -80,8 +80,8 @@ function buildDemoSteps() {
       id: 'mobile-paths',
       stepNo: 5,
       platformLabel: '小程序',
-      title: 'NCM-D01 两条路径',
-      summary: '查看直接出口和结转交付两条路径的进展。',
+      title: 'NCM-D01 交付进度',
+      summary: '分别查看直接出口和交给境内工厂继续加工的进度。',
       leaderFocus: '先看走到哪、下一步和出口影响。',
       implementationStatus: '已实现但仅独立端模拟',
       truthBoundary: '路径数据来自小程序统一演示场景，尚未对接网页端实时数据。',
@@ -150,7 +150,7 @@ function buildValueCards() {
     {
       id: 'pda',
       title: 'PDA',
-      summary: '记录现场查询、扫码事实和工作请求。'
+      summary: '查询物料、保存扫码记录和提交作业申请。'
     },
     {
       id: 'mobile',
@@ -167,20 +167,20 @@ function buildShowcasePageModel({ profile } = {}) {
     header: {
       title: '四端联合演示',
       statusLabel: '演示版',
-      summary: '按业务顺序查看各端现有能力和待联调边界。',
+      summary: '按业务顺序了解网页、标签、手持机和小程序分别能做什么。',
       updatedAt: dataState.updatedAt
     },
     modeNotice: {
-      title: '联合演示口径',
-      summary: '各端按顺序展示，小程序只读查看，不代表同一对象已实时联动。',
-      tags: ['现有能力', '独立演示', '待跨端联调']
+      title: '各端怎样配合',
+      summary: '小程序可以查看示例。网页和手持机上的操作不会实时出现在这个示例中。',
+      tags: ['只读查看', '各端分别演示']
     },
     dataState,
     demoSteps: buildDemoSteps(),
     valueCards: buildValueCards(),
     boundaryNotes: [
       '小程序当前使用统一演示数据，不代表同一对象已实时联动。',
-      '四端正式关联仍需确认共享 ID、节点和状态字典、聚合接口。',
+      '目前还不能在四个端按同一个批号查到完整记录。',
       '当前小程序只读，不提供现场或业务状态变更。'
     ]
   };

@@ -25,8 +25,8 @@ test("manual overview sections cover the one-page supervision scope", () => {
   assert.ok(titles.includes("进口情况"));
   assert.ok(titles.includes("外发加工情况"));
   assert.ok(titles.includes("生产投入产出情况"));
-  assert.ok(titles.includes("出口批次情况"));
-  assert.ok(titles.includes("倒挂预警和卡点"));
+  assert.ok(titles.includes("出货批次情况"));
+  assert.ok(titles.includes("业务异常提醒和卡点"));
   assert.ok(titles.includes("任务和风险闭环"));
 });
 
