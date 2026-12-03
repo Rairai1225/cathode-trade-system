@@ -1,0 +1,10 @@
+{
+  "name": "Battery cathode processing trade",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:5.0.2-24-bookworm",
+  "forwardPorts": [3000],
+  "portsAttributes": {
+    "3000": { "label": "Browser demo", "onAutoForward": "notify" },
+    "3001": { "onAutoForward": "ignore" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}

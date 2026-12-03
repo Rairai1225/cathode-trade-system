@@ -1,3 +1,5 @@
+import { translateUI } from "../i18n/locale.mjs";
+
 function cleanText(value) {
   if (value === undefined || value === null) return "";
   return String(value).trim();
@@ -201,16 +203,16 @@ export function getQualityReleaseWarning(summary) {
   return `${reportNo} 质检未放行，出口或继续流转前需质量复核。`;
 }
 
-export function formatQualitySummary(summary) {
+export function formatQualitySummary(summary, locale) {
   if (!summary || summary.status === "empty") {
-    return { label: "未关联质检报告", status: "empty", className: "status-badge muted" };
+    return { label: translateUI("未关联质检报告", locale), status: "empty", className: "status-badge muted" };
   }
-  const reportNo = summary.reportNo || summary.report?.reportNo || "质检报告";
+  const reportNo = summary.reportNo || summary.report?.reportNo || translateUI("质检报告", locale);
   const qualityConclusion = summary.qualityConclusion || summary.report?.qualityConclusion || "待判定";
   const releaseStatus = summary.releaseStatus || summary.report?.releaseStatus || "未放行";
   const status = summary.status || (["不合格", "冻结"].includes(qualityConclusion) ? "danger" : releaseStatus === "已放行" ? "ready" : "warning");
   return {
-    label: `${reportNo} / ${qualityConclusion} / ${releaseStatus}`,
+    label: [reportNo, translateUI(qualityConclusion, locale), translateUI(releaseStatus, locale)].join(" / "),
     status,
     className: status === "danger" ? "status-badge danger" : status === "warning" ? "status-badge warning" : "status-badge success",
   };

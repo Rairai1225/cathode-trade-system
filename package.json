@@ -8,6 +8,7 @@
     "packages/*"
   ],
   "scripts": {
+    "demo:browser": "node scripts/start-browser-demo.mjs",
     "dev:ready": "npm run dev:doctor && npm run dev:ports",
     "dev:api": "npm --workspace apps/api run dev",
     "dev:web": "npm --workspace apps/web run dev",

@@ -1,10 +1,15 @@
 # 电池正极材料进料加工管理系统
 
-**中文**
+[简体中文](README.md) · [English](README.en.md) · [日本語](README.ja.md)
+
+[看实际界面](#screenshots) · [在浏览器里试用](#browser-trial) · [在自己电脑上运行](#quick-start)
 
 这套系统帮助化工企业管理加工贸易，尤其适合生产三元锂电池正极材料的企业。在进料加工业务中，企业自行采购进口原料，再把原料加工成供出口的产品。以三元正极材料为例，工厂把硫酸镍、硫酸钴等原料送到合作工厂，制成前驱体（生产正极材料的中间品）。前驱体运回后，再与氢氧化锂混合、烧结，制成正极材料。
 
 采购、仓库、生产、质量和关务人员可以按订单、批次或加工贸易手册查账。比如，合作工厂收到了多少原料、送回多少前驱体，这批成品检验合格了没有、交给了谁，办理海关手续还缺哪份资料。系统可分别记录成品直接出口和交给境内工厂继续加工的情况。公开版使用虚构订单演示，网页、安卓手持机和微信小程序各有分工。
+
+<details>
+<summary>English introduction · 日本語の紹介</summary>
 
 **English**
 
@@ -17,6 +22,29 @@ Purchasing, warehouse, production, quality and customs teams can look up records
 中国で加工貿易を行う化学メーカー向けの管理システムです。なかでも、リチウムイオン電池用の三元系正極材を製造する企業に適しています。中国の「進料加工」では、企業が自ら原料を買い付けて輸入し、輸出向けの製品に加工します。このデモでは、まず協力工場が硫酸ニッケルや硫酸コバルトなどを加工し、正極材の中間原料となる前駆体を製造します。正極材メーカーは戻ってきた前駆体を水酸化リチウムと混合し、焼成して正極材に仕上げます。
 
 購買・倉庫・製造・品質管理・通関の各担当者は、受注番号、ロット、加工貿易手冊（税関に登録した原材料・製品の管理台帳）ごとに記録を確認できます。協力工場に渡した原料の量、戻ってきた前駆体の量、製品の検査結果や納品先、通関に必要な書類の不足を確認できます。直接輸出した製品と、中国国内の工場に引き渡してさらに加工する製品は区別して記録します。公開デモでは架空の注文を使い、Web、Android ハンディ端末、WeChat ミニプログラムの役割を確認できます。
+
+</details>
+
+<a id="screenshots"></a>
+
+## 先看一张交付单
+
+这家虚构的正极材料厂接了一笔 240 千克的订单，分两次交货。图中是第二次交付的 **125 千克**，收货方是境内另一家工厂，还缺交接凭据。点图可放大。桌面和手机视口展示的是同一张单据。
+
+[![桌面网页中的第二张境内交付单，125 千克](docs/screenshots/zh-delivery-desktop.png)](docs/screenshots/zh-delivery-desktop.png)
+
+[查看手机布局](docs/screenshots/zh-delivery-mobile.png) · [查看微信小程序的交付进度](miniapps/wechat-project-monitor/README.md#preview)
+
+<a id="browser-trial"></a>
+
+## 在浏览器里试用
+
+1. [打开 GitHub 试用入口](https://codespaces.new/Rairai1225/cathode-trade-system?quickstart=1)，登录 GitHub，创建或恢复自己的 Codespace。它相当于一台临时电脑。
+2. 在页面下方的终端输入 `npm run demo:browser`。第一次会安装组件、创建虚构订单并生成网页。等终端显示网页地址。
+3. 在 **Ports（端口）** 中打开 **3000**。用登录页上的地球按钮选择语言，输入只读账号 `viewer@example.test` 和密码 `portfolio-demo`。
+4. 登录后，点终端里的 **CASE-F01** 网址，直接打开示例手册。进入「海关资料包」，在缺少交接凭据的记录旁打开第二张境内交付单，核对 **125 千克**。按 Esc 或点关闭，回到原来的缺项。
+
+试用使用独立的虚构数据。端口可见性保留 **Private（私有）**。结束时在终端按 Ctrl+C，再从 [GitHub 工作区列表](https://github.com/codespaces)停止工作区。Codespaces 使用你账户的额度。
 
 ## 第一次看，可以从这三个问题入手
 
@@ -101,7 +129,7 @@ node scripts/start-manual-case.mjs ../manual-case
 
 ## 开发与验证
 
-网页、后台、安卓手持扫码机和微信小程序分别在 `apps/web`、`apps/api`、`apps/pda` 和 `miniapps/wechat-project-monitor`。小程序可用游客设置和示例数据查看。手持机的实体扫码和打印效果需要在相应设备上确认。网站中仍在规划的功能会在菜单中标出。
+各端的详细说明见[后台与演示数据](apps/api/README.md)、[安卓手持机](apps/pda/README.md)和[微信小程序](miniapps/wechat-project-monitor/README.md)。网页、后台、安卓手持扫码机和微信小程序分别在 `apps/web`、`apps/api`、`apps/pda` 和 `miniapps/wechat-project-monitor`。小程序可用游客设置和示例数据查看。手持机的实体扫码和打印效果需要在相应设备上确认。网站中仍在规划的功能会在菜单中标出。
 
 完成演示数据库初始化后，可从项目根目录运行以下检查。
 

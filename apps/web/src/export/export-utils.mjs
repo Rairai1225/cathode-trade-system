@@ -1,3 +1,6 @@
+import { getLocale } from "../i18n/locale.mjs";
+import { firstCaseName } from "./first-case-display.mjs";
+
 function cleanText(value) {
   if (value === undefined || value === null) return "";
   return String(value).trim();
@@ -54,9 +57,6 @@ function nonNegativeError(value, label) {
   if (!Number.isFinite(number) || number < 0) return `${label}不能小于 0`;
   return "";
 }
-
-export const exportBoundaryText =
-  "这里登记出货和单证进度。商业发票、装箱单、提单和报关单需在相应业务渠道办理。";
 
 export const exportActionHelpText = {
   confirmOutbound:
@@ -239,19 +239,19 @@ export function getManualLabel(manual) {
   return [manual.manualNo, manual.unifiedNo].filter(Boolean).join(" / ") || manual.id || "-";
 }
 
-export function getProjectLabel(project) {
+export function getProjectLabel(project, locale = getLocale()) {
   if (!project) return "-";
-  return [project.code, project.name].filter(Boolean).join(" / ") || project.id || "-";
+  return [project.code, firstCaseName(project.code, project.name, locale)].filter(Boolean).join(" / ") || project.id || "-";
 }
 
-export function getCustomerLabel(customer) {
+export function getCustomerLabel(customer, locale = getLocale()) {
   if (!customer) return "-";
-  return [customer.code, customer.name].filter(Boolean).join(" / ") || customer.id || "-";
+  return [customer.code, firstCaseName(customer.code, customer.name, locale)].filter(Boolean).join(" / ") || customer.id || "-";
 }
 
-export function getProductItemLabel(productItem) {
+export function getProductItemLabel(productItem, locale = getLocale()) {
   if (!productItem) return "-";
-  return [productItem.code, productItem.name].filter(Boolean).join(" / ") || productItem.id || "-";
+  return [productItem.code, firstCaseName(productItem.code, productItem.name, locale)].filter(Boolean).join(" / ") || productItem.id || "-";
 }
 
 export function formatSalesOrderExportRouteOptionLabel(route = {}) {
@@ -516,12 +516,12 @@ export function exportBatchHasInventoryMovement(batch) {
   return (batch?.items || []).some((item) => item.inventoryMovementId);
 }
 
-export function collectExportInventoryMovements(batch) {
+export function collectExportInventoryMovements(batch, locale = getLocale()) {
   return (batch?.items || [])
     .filter((item) => item.inventoryMovement)
     .map((item) => ({
       ...item.inventoryMovement,
-      itemName: getProductItemLabel(item.productItem),
+      itemName: getProductItemLabel(item.productItem, locale),
       sourceItemType: "出口明细",
       sourceItemId: item.id,
     }));
