@@ -13,9 +13,9 @@ import {
 import { getShortSystemName } from "../branding/branding-utils.mjs";
 import { MOBILE_NAVIGATION_MEDIA_QUERY } from "../mobile-navigation-utils.mjs";
 import {
+  expandGroup,
   getCurrentCollapsibleGroupLabel,
-  getExpandedGroupLabels,
-  toggleTemporaryGroupLabel,
+  toggleGroup,
 } from "./single-window-navigation-state.mjs";
 import "./GlobalNavigation.css";
 
@@ -45,6 +45,23 @@ function getFocusableElements(container) {
   )).filter((element) => element.getClientRects().length > 0 && !element.closest('[hidden], [aria-hidden="true"]'));
 }
 
+// Keep the current scroll offset reachable when collapsing removes the bottom of the menu.
+function preserveMenuScroll(container) {
+  if (container.scrollTop > 0) {
+    container.style.setProperty("--menu-scroll-floor", `${Math.ceil(container.scrollTop + container.clientHeight)}px`);
+  } else {
+    container.style.removeProperty("--menu-scroll-floor");
+  }
+}
+
+function trimMenuScrollFloor(event) {
+  const container = event.currentTarget;
+  const floor = Number.parseFloat(container.style.getPropertyValue("--menu-scroll-floor"));
+  if (container.clientHeight > 0 && container.scrollTop + container.clientHeight < floor) {
+    preserveMenuScroll(container);
+  }
+}
+
 export function useSingleWindowNavigation({
   currentRouteKey,
   sections,
@@ -52,7 +69,6 @@ export function useSingleWindowNavigation({
   contentRef,
   onNavigate,
 }) {
-  const [temporaryExpandedGroupLabel, setTemporaryExpandedGroupLabel] = useState("");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const isMobile = useMediaQuery(MOBILE_NAVIGATION_MEDIA_QUERY);
   const triggerRef = useRef(null);
@@ -64,18 +80,15 @@ export function useSingleWindowNavigation({
   const focusAfterCloseRef = useRef("trigger");
   const previousBodyOverflowRef = useRef("");
   const previousRouteRef = useRef(currentRouteKey);
+  const menuDestinationRef = useRef(null);
+  const revealCurrentItemRef = useRef(false);
 
   const currentGroupLabel = useMemo(
     () => getCurrentCollapsibleGroupLabel(currentRouteKey, sections),
     [currentRouteKey, sections],
   );
-  const expandedGroupLabels = useMemo(
-    () => getExpandedGroupLabels({
-      currentRouteKey,
-      sections,
-      temporaryExpandedGroupLabel,
-    }),
-    [currentRouteKey, sections, temporaryExpandedGroupLabel],
+  const [expandedGroupLabels, setExpandedGroupLabels] = useState(
+    () => expandGroup([], currentGroupLabel),
   );
 
   const closeDrawer = useCallback((focusTarget = "trigger") => {
@@ -88,31 +101,33 @@ export function useSingleWindowNavigation({
     setDrawerOpen(true);
   }, []);
 
-  const toggleGroup = useCallback((sectionLabel) => {
-    setTemporaryExpandedGroupLabel((currentLabel) => toggleTemporaryGroupLabel({
-      currentRouteKey,
-      sections,
-      sectionLabel,
-      temporaryExpandedGroupLabel: currentLabel,
-    }));
-  }, [currentRouteKey, sections]);
+  const toggleMenuGroup = useCallback((sectionLabel) => {
+    revealCurrentItemRef.current = false;
+    if (menuScrollRef.current) preserveMenuScroll(menuScrollRef.current);
+    setExpandedGroupLabels((labels) => toggleGroup(labels, sectionLabel));
+  }, []);
 
   const navigateFromMenu = useCallback((routeKey) => {
-    setTemporaryExpandedGroupLabel("");
+    menuDestinationRef.current = routeKey === currentRouteKey ? null : routeKey;
+    revealCurrentItemRef.current = false;
     if (isMobile) closeDrawer("content");
     onNavigate(routeKey);
-  }, [closeDrawer, isMobile, onNavigate]);
+  }, [closeDrawer, currentRouteKey, isMobile, onNavigate]);
+
+  useLayoutEffect(() => {
+    revealCurrentItemRef.current = menuDestinationRef.current !== currentRouteKey;
+    menuDestinationRef.current = null;
+    setExpandedGroupLabels((labels) => expandGroup(labels, currentGroupLabel));
+  }, [currentGroupLabel, currentRouteKey]);
 
   useEffect(() => {
     if (previousRouteRef.current === currentRouteKey) return;
     previousRouteRef.current = currentRouteKey;
-    setTemporaryExpandedGroupLabel("");
     if (drawerOpen) closeDrawer("content");
   }, [closeDrawer, currentRouteKey, drawerOpen]);
 
   useEffect(() => {
     if (isMobile) return;
-    setTemporaryExpandedGroupLabel("");
     if (drawerOpen) closeDrawer("content");
   }, [closeDrawer, drawerOpen, isMobile]);
 
@@ -185,8 +200,9 @@ export function useSingleWindowNavigation({
   useLayoutEffect(() => {
     const container = menuScrollRef.current;
     const currentItem = currentItemRef.current;
-    if (!container || !currentItem) return;
+    if (!revealCurrentItemRef.current || !container || !currentItem?.getClientRects().length) return;
 
+    revealCurrentItemRef.current = false;
     const containerRect = container.getBoundingClientRect();
     const itemRect = currentItem.getBoundingClientRect();
     if (itemRect.top < containerRect.top) {
@@ -194,7 +210,7 @@ export function useSingleWindowNavigation({
     } else if (itemRect.bottom > containerRect.bottom) {
       container.scrollTop += itemRect.bottom - containerRect.bottom;
     }
-  }, [currentRouteKey, expandedGroupLabels]);
+  }, [currentGroupLabel, currentRouteKey, drawerOpen, expandedGroupLabels, isMobile]);
 
   useEffect(() => () => {
     if (workspaceRef.current) workspaceRef.current.inert = false;
@@ -215,8 +231,7 @@ export function useSingleWindowNavigation({
     menuScrollRef,
     navigateFromMenu,
     openDrawer,
-    temporaryExpandedGroupLabel,
-    toggleGroup,
+    toggleGroup: toggleMenuGroup,
     triggerRef,
   };
 }
@@ -262,6 +277,7 @@ export default function GlobalNavigation({
         <nav
           aria-label="主菜单"
           className="global-navigation-menu"
+          onScroll={trimMenuScrollFloor}
           ref={navigation.menuScrollRef}
         >
           {sections.map((section, sectionIndex) => {

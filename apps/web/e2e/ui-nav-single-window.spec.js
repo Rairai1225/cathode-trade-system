@@ -175,6 +175,19 @@ async function setRoute(page, routeKey, title) {
   await expect(page.locator(".topbar h1")).toHaveText(title);
 }
 
+async function clickMenuButtonInPlace(button, expectedAttributes) {
+  await button.scrollIntoViewIfNeeded();
+  const before = await button.boundingBox();
+  await button.click();
+  for (const [attribute, value] of Object.entries(expectedAttributes)) {
+    await expect(button).toHaveAttribute(attribute, value);
+  }
+  const after = await button.evaluate((element) => new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve(element.getBoundingClientRect().y)));
+  }));
+  expect(Math.abs(after - before.y)).toBeLessThan(1);
+}
+
 async function shellMetrics(page) {
   return page.evaluate(() => {
     const root = document.documentElement;
@@ -189,7 +202,7 @@ async function shellMetrics(page) {
       ),
     ].filter((element) => {
       const style = getComputedStyle(element);
-      return style.display !== "none" && style.visibility !== "hidden";
+      return element.getClientRects().length > 0 && style.visibility !== "hidden";
     });
     const undersizedTargets = targets.filter((element) => {
       const rect = element.getBoundingClientRect();
@@ -385,24 +398,39 @@ test("UI-NAV-02 passes route, role, responsive, focus, network, and evidence gat
   await capture(page, "desktop-about-current-group-1440.png", evidence, "桌面 About 当前组与当前项");
 
   const businessGroup = page.getByRole("button", { name: /业务主线/ });
-  await businessGroup.click();
-  await expect(businessGroup).toHaveAttribute("aria-expanded", "true");
-  await capture(page, "desktop-temporary-group-1440.png", evidence, "桌面当前组加一个临时组");
+  await clickMenuButtonInPlace(businessGroup, { "aria-expanded": "true" });
+  await capture(page, "desktop-open-groups-1440.png", evidence, "桌面同时展开业务主线和当前组");
 
   const masterDataGroup = page.getByRole("button", { name: /基础资料/ });
-  await masterDataGroup.click();
+  await clickMenuButtonInPlace(masterDataGroup, { "aria-expanded": "true" });
+  await expect(businessGroup).toHaveAttribute("aria-expanded", "true");
+  await capture(page, "desktop-independent-groups-1440.png", evidence, "桌面打开基础资料后，业务主线保持展开");
+  await clickMenuButtonInPlace(businessGroup, { "aria-expanded": "false" });
   await expect(masterDataGroup).toHaveAttribute("aria-expanded", "true");
-  await expect(businessGroup).toHaveAttribute("aria-expanded", "false");
-  await capture(page, "desktop-route-switch-1440.png", evidence, "桌面临时组替换");
-  interactionChecks.push({ id: "desktop-temporary-replacement", verdict: "PASS" });
+  interactionChecks.push({ id: "independent-group-toggles", verdict: "PASS" });
 
   await page.setViewportSize({ width: 1024, height: 640 });
-  await setRoute(page, "about", "系统说明");
+  const systemGroup = page.getByRole("button", { name: "系统管理", exact: true });
+  const menu = page.getByRole("navigation", { name: "主菜单" });
+  await menu.evaluate((element) => { element.scrollTop = element.scrollHeight; });
+  expect(await menu.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
   const mainScrollBefore = await page.evaluate(() => window.scrollY);
+  await clickMenuButtonInPlace(systemGroup, { "aria-expanded": "false" });
+  await expect(page.locator('[aria-current="page"]')).toBeHidden();
+  await clickMenuButtonInPlace(systemGroup, { "aria-expanded": "true" });
   await expect(page.locator('[aria-current="page"]')).toBeVisible();
   const mainScrollAfter = await page.evaluate(() => window.scrollY);
   expect(mainScrollAfter).toBe(mainScrollBefore);
   await capture(page, "desktop-scroll-restore-1024.png", evidence, "独立侧栏最小滚动且主页面不移动");
+  interactionChecks.push({ id: "scrolled-current-group-toggle", verdict: "PASS" });
+
+  const riskGroup = page.getByRole("button", { name: "风险与协同", exact: true });
+  await clickMenuButtonInPlace(riskGroup, { "aria-expanded": "true" });
+  const alerts = menu.getByRole("button", { name: "业务异常提醒", exact: true });
+  await clickMenuButtonInPlace(alerts, { "aria-current": "page" });
+  await expect(page.locator(".topbar h1")).toHaveText("业务异常提醒");
+  await expect(masterDataGroup).toHaveAttribute("aria-expanded", "true");
+  await expect(systemGroup).toHaveAttribute("aria-expanded", "true");
 
   roleState.current = "sales";
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -433,10 +461,13 @@ test("UI-NAV-02 passes route, role, responsive, focus, network, and evidence gat
   });
   await capture(page, "mobile-drawer-open-390.png", evidence, "390 移动抽屉打开与背景隔离");
 
-  await drawer.getByRole("button", { name: /业务主线/ }).click();
-  await expect(drawer.getByRole("button", { name: /业务主线/ })).toHaveAttribute("aria-expanded", "true");
-  await expect(drawer.getByRole("button", { name: /系统管理/ })).toHaveAttribute("aria-expanded", "true");
-  await capture(page, "mobile-current-and-temporary-group-390.png", evidence, "移动当前组加一个临时组");
+  const mobileBusiness = drawer.getByRole("button", { name: "业务主线", exact: true });
+  const mobileSystem = drawer.getByRole("button", { name: "系统管理", exact: true });
+  await clickMenuButtonInPlace(mobileBusiness, { "aria-expanded": "true" });
+  await clickMenuButtonInPlace(mobileSystem, { "aria-expanded": "false" });
+  await expect(mobileBusiness).toHaveAttribute("aria-expanded", "true");
+  await clickMenuButtonInPlace(mobileSystem, { "aria-expanded": "true" });
+  await capture(page, "mobile-independent-groups-390.png", evidence, "移动端可以单独收起或重新打开当前分组");
 
   await page.keyboard.press("Shift+Tab");
   const focusInside = await page.evaluate(() => Boolean(document.activeElement?.closest(".global-navigation-sidebar")));
@@ -456,6 +487,8 @@ test("UI-NAV-02 passes route, role, responsive, focus, network, and evidence gat
   await capture(page, "mobile-route-selected-390.png", evidence, "移动选择路由后关闭并聚焦工作区");
 
   await trigger.click();
+  await expect(mobileBusiness).toHaveAttribute("aria-expanded", "true");
+  await expect(mobileSystem).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
   interactionChecks.push({ id: "mobile-escape-focus-return", verdict: "PASS" });
@@ -467,6 +500,16 @@ test("UI-NAV-02 passes route, role, responsive, focus, network, and evidence gat
   expect(mobileMetrics.bodyScrollWidth).toBeLessThanOrEqual(321);
   expect(mobileMetrics.undersizedTargets).toBe(0);
   await capture(page, "mobile-320.png", evidence, "320 窄屏无横向溢出且触控目标达标");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await trigger.click();
+  await clickMenuButtonInPlace(mobileBusiness, { "aria-expanded": "true" });
+  await mobileBusiness.evaluate((button) => {
+    const menu = button.closest("nav");
+    menu.scrollTop += button.getBoundingClientRect().top - menu.getBoundingClientRect().top - 5;
+  });
+  await clickMenuButtonInPlace(mobileBusiness, { "aria-expanded": "false" });
+  await page.emulateMedia({ reducedMotion: null });
   await page.keyboard.press("Escape");
 
   await page.addStyleTag({ content: "html { font-size: 200%; }" });
