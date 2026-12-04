@@ -25,6 +25,36 @@ const manualId = "case-f01-manual";
 const delivery = "CASE-F01-DEL-B";
 const api = origin + "/api/v1";
 
+async function checkSidebar(page, viewport) {
+  if (viewport.name === "mobile") await page.getByRole("button", { name: "打开主菜单", exact: true }).click();
+  const menu = page.getByRole("navigation", { name: "主菜单", exact: true });
+  const business = menu.getByRole("button", { name: "业务主线", exact: true });
+  const risk = menu.getByRole("button", { name: "风险与协同", exact: true });
+  const current = menu.getByRole("button", { name: "资料与合规", exact: true });
+
+  async function toggleInPlace(button, expanded) {
+    await button.scrollIntoViewIfNeeded();
+    const before = await button.boundingBox();
+    if (viewport.name === "mobile") await button.tap();
+    else await button.click();
+    await expect(button).toHaveAttribute("aria-expanded", String(expanded));
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const after = await button.boundingBox();
+    expect(Math.abs(after.y - before.y)).toBeLessThan(1);
+  }
+
+  await expect(current).toHaveAttribute("aria-expanded", "true");
+  await toggleInPlace(business, true);
+  await toggleInPlace(risk, true);
+  await expect(business).toHaveAttribute("aria-expanded", "true");
+  await toggleInPlace(current, false);
+  await expect(risk).toHaveAttribute("aria-expanded", "true");
+  await toggleInPlace(current, true);
+  await toggleInPlace(risk, false);
+  await expect(business).toHaveAttribute("aria-expanded", "true");
+  console.log(viewport.name, "independent sidebar groups and stable button positions passed");
+}
+
 async function checkDelivery(page, language, viewport) {
   const manualUrl = origin + "/#/manual-overview?manualId=" + manualId;
   const opensBookmark = viewport.name === "mobile";
@@ -97,11 +127,13 @@ try {
     for (const viewport of viewports) {
       const page = await browser.newPage({
         locale: language.locale,
+        hasTouch: viewport.name === "mobile",
         reducedMotion: "reduce",
         viewport: { width: viewport.width, height: viewport.height },
       });
       try {
         await checkDelivery(page, language, viewport);
+        if (language.locale === "zh-CN") await checkSidebar(page, viewport);
       } finally {
         await page.close();
       }

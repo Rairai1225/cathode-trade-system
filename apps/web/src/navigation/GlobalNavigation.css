@@ -72,11 +72,24 @@
   gap: 4px;
   min-height: 0;
   min-width: 0;
+  overflow-anchor: none;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 12px;
+  position: relative;
   scrollbar-gutter: stable;
+}
+
+.global-navigation-menu::after {
+  content: "";
+  height: var(--menu-scroll-floor, 0px);
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  transition-property: none;
+  width: 1px;
 }
 
 .global-navigation-section {
